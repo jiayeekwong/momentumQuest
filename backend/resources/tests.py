@@ -32,7 +32,7 @@ from .file_validation import InvalidUpload, validate_document
 from .models import (
     Certificate,
     CertificateSkillEvidence, Course, CourseCatalogue, CourseSkill,
-    LearningResource,
+    LearningResource, ResumeImport, ResumeSkillEvidence,
     SubjectSkillMapping, TrainingProgramme, TranscriptSkillEvidence,
     TranscriptUpload,
 )
@@ -253,6 +253,219 @@ class SkillRecognitionTests(TestCase):
         self.assertEqual(StudentSkill.objects.filter(student=self.student).count(), 1)
         self.assertEqual(
             StudentSkillEvent.objects.filter(student=self.student).count(), 1)
+
+
+class ResumeSkillImportTests(TestCase):
+    """A resume contributes self-declared skills only after confirmation."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="resume-owner@test.com", password="pw", role="STUDENT")
+        self.student = Student.objects.create(
+            user=self.user, student_name="Resume Owner")
+        self.python = Skill.objects.create(skill_name="Python")
+        self.sql = Skill.objects.create(skill_name="SQL")
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def _parse(self, skills=None, filename="resume.pdf"):
+        skills = skills or [self.python]
+        parsed = {
+            "readable": True,
+            "skills": [
+                {
+                    "skill_id": skill.id,
+                    "skill_name": skill.skill_name,
+                    "skill_category": skill.skill_category,
+                }
+                for skill in skills
+            ],
+            "education": [],
+            "experience": [],
+        }
+        upload = SimpleUploadedFile(
+            filename, b"%PDF-1.4 resume", content_type="application/pdf")
+        with patch("job_listings.cv_parser.parse_cv", return_value=parsed):
+            return self.client.post(
+                reverse("resume-import-list"),
+                {"file": upload, "document_consent_ack": True},
+                format="multipart",
+            )
+
+    def _confirm(self, resume_id, claims):
+        return self.client.post(
+            reverse("resume-import-confirm", args=[resume_id]),
+            {"skills": claims},
+            format="json",
+        )
+
+    def test_parse_requires_per_upload_acknowledgement(self):
+        upload = SimpleUploadedFile(
+            "resume.pdf", b"%PDF-1.4 resume", content_type="application/pdf")
+
+        response = self.client.post(
+            reverse("resume-import-list"), {"file": upload}, format="multipart")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ResumeImport.objects.exists())
+
+    def test_parse_proposes_catalogue_skills_without_updating_profile(self):
+        response = self._parse([self.python, self.sql])
+
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(
+            {row["skill_name"] for row in response.data["skills"]},
+            {"Python", "SQL"},
+        )
+        self.assertFalse(StudentSkill.objects.filter(student=self.student).exists())
+        resume_import = ResumeImport.objects.get()
+        self.assertEqual(resume_import.status, ResumeImport.Status.PENDING)
+        self.assertEqual(resume_import.detected_skill_ids,
+                         [self.python.id, self.sql.id])
+        self.assertEqual(
+            resume_import.upload_consent.source,
+            UserConsent.Source.RESUME_SKILL_IMPORT,
+        )
+
+    def test_confirmation_immediately_adds_self_declared_skills(self):
+        parsed = self._parse([self.python, self.sql])
+
+        response = self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.sql.id, "claimed_level": "INTERMEDIATE"},
+        ])
+
+        self.assertEqual(response.status_code, 200, response.data)
+        levels = dict(
+            StudentSkill.objects.filter(student=self.student)
+            .values_list("skill__skill_name", "skill_level")
+        )
+        self.assertEqual(levels, {"Python": "ADVANCED", "SQL": "INTERMEDIATE"})
+        resume_import = ResumeImport.objects.get()
+        self.assertEqual(resume_import.status, ResumeImport.Status.ACTIVE)
+        self.assertEqual(resume_import.skill_evidence.count(), 2)
+        self.assertTrue(PrivacyAuditLog.objects.filter(
+            action=PrivacyAuditLog.Action.RESUME_SKILLS_CONFIRMED,
+            resource_id=resume_import.id,
+        ).exists())
+
+    def test_confirmation_rejects_a_skill_not_found_in_the_resume(self):
+        parsed = self._parse([self.python])
+
+        response = self._confirm(parsed.data["id"], [
+            {"skill_id": self.sql.id, "claimed_level": "ADVANCED"},
+        ])
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentSkill.objects.exists())
+        self.assertEqual(ResumeImport.objects.get().status, ResumeImport.Status.PENDING)
+
+    def test_confirmation_requires_an_explicit_self_declared_level(self):
+        parsed = self._parse([self.python])
+
+        response = self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id},
+        ])
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentSkill.objects.exists())
+
+    def test_another_student_cannot_confirm_the_resume_import(self):
+        parsed = self._parse([self.python])
+        other_user = User.objects.create_user(
+            email="resume-other@test.com", password="pw", role="STUDENT")
+        Student.objects.create(user=other_user, student_name="Other")
+        self.client.force_authenticate(user=other_user)
+
+        response = self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ])
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            ResumeImport.objects.get(pk=parsed.data["id"]).status,
+            ResumeImport.Status.PENDING,
+        )
+        self.assertFalse(StudentSkill.objects.exists())
+
+    def test_pending_resume_suggestions_can_be_discarded(self):
+        parsed = self._parse([self.python])
+
+        response = self.client.delete(
+            reverse("resume-import-detail", args=[parsed.data["id"]]))
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(
+            ResumeImport.objects.get(pk=parsed.data["id"]).status,
+            ResumeImport.Status.WITHDRAWN,
+        )
+        self.assertFalse(StudentSkill.objects.exists())
+
+    def test_new_resume_replaces_old_resume_evidence(self):
+        first = self._parse([self.python])
+        self._confirm(first.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ])
+        second = self._parse([self.sql], filename="new-resume.pdf")
+
+        response = self._confirm(second.data["id"], [
+            {"skill_id": self.sql.id, "claimed_level": "BEGINNER"},
+        ])
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertFalse(StudentSkill.objects.filter(
+            student=self.student, skill=self.python).exists())
+        self.assertEqual(
+            StudentSkill.objects.get(student=self.student, skill=self.sql).skill_level,
+            "BEGINNER",
+        )
+        self.assertEqual(
+            ResumeImport.objects.get(pk=first.data["id"]).status,
+            ResumeImport.Status.SUPERSEDED,
+        )
+
+    def test_removing_resume_falls_back_to_other_live_evidence(self):
+        certificate = Certificate.objects.create(
+            student=self.student,
+            cert_url="https://example.test/python",
+            verified_status=Certificate.VerifiedStatus.SELF_DECLARED,
+        )
+        CertificateSkillEvidence.objects.create(
+            certificate=certificate,
+            skill=self.python,
+            claimed_level="INTERMEDIATE",
+            review_status=CertificateSkillEvidence.ReviewStatus.SELF_DECLARED,
+        )
+        recalculate_student_skills(self.student, skills=[self.python])
+        parsed = self._parse([self.python])
+        self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ])
+
+        response = self.client.delete(
+            reverse("resume-import-detail", args=[parsed.data["id"]]))
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(
+            StudentSkill.objects.get(student=self.student, skill=self.python).skill_level,
+            "INTERMEDIATE",
+        )
+
+    def test_withdrawing_resume_upload_consent_removes_the_active_source(self):
+        parsed = self._parse([self.python])
+        self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ])
+        resume_import = ResumeImport.objects.get(pk=parsed.data["id"])
+
+        from accounts.withdrawal import withdraw_consent
+
+        withdraw_consent(resume_import.upload_consent, actor=self.user)
+
+        resume_import.refresh_from_db()
+        self.assertEqual(resume_import.status, ResumeImport.Status.WITHDRAWN)
+        self.assertFalse(StudentSkill.objects.filter(
+            student=self.student, skill=self.python).exists())
 
 
 class CertificateUploadTests(TestCase):

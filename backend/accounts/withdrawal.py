@@ -103,6 +103,16 @@ def withdraw_consent(consent, actor=None, request=None):
     if (student is not None
             and consent.consent_type ==
             UserConsent.ConsentType.DOCUMENT_VERIFICATION_CONSENT):
+        # A resume source has a one-active-per-student invariant. Marking the
+        # source withdrawn as well as its consent makes that state visible and
+        # lets a later, re-consented upload become the new active source.
+        from resources.models import ResumeImport
+
+        ResumeImport.objects.filter(
+            student=student,
+            upload_consent=consent,
+            status=ResumeImport.Status.ACTIVE,
+        ).update(status=ResumeImport.Status.WITHDRAWN)
         skills_removed = _recalculate_skills_for(student)
 
     record_privacy_event(

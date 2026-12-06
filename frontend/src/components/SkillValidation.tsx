@@ -69,6 +69,23 @@ interface Certificate {
   rejection_message: string;
 }
 
+interface ResumeSkillEvidence {
+  id: number;
+  skill: string;
+  skill_id: number;
+  claimed_level: ProficiencyLevel;
+  granted_level: ProficiencyLevel | null;
+}
+
+interface ResumeImport {
+  id: number;
+  original_name: string;
+  status: 'ACTIVE';
+  uploaded_time: string;
+  confirmed_at: string;
+  skill_evidence: ResumeSkillEvidence[];
+}
+
 /** Mirrors CertificateSkillEvidence.MAX_SKILLS_PER_CERTIFICATE. */
 const MAX_CLAIMED_SKILLS = 10;
 
@@ -84,7 +101,14 @@ interface SkillOption {
   skill_category: string;
 }
 
-type Tab = 'transcripts' | 'certificates';
+interface ParsedResume {
+  id: number;
+  original_name: string;
+  detail: string;
+  skills: SkillOption[];
+}
+
+type Tab = 'transcripts' | 'certificates' | 'resumes';
 
 const STATUS_BADGE: Record<string, { variant: 'primary' | 'success' | 'warning' | 'danger'; icon: typeof Clock }> = {
   SELF_DECLARED: { variant: 'primary', icon: Award },
@@ -567,13 +591,18 @@ function CertificateUploadForm({
 /**
  * Skill Validation, rendered inside the student's profile.
  *
- * `onSkillsChanged` fires whenever a transcript or certificate changes the
+ * `onSkillsChanged` fires whenever a transcript, certificate or resume changes the
  * materialized StudentSkill rows so the surrounding portfolio can refresh.
  */
 export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => void }) {
   const [tab, setTab] = useState<Tab>('transcripts');
   const [transcripts, setTranscripts] = useState<Transcript[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [resumes, setResumes] = useState<ResumeImport[]>([]);
+  const [parsedResume, setParsedResume] = useState<ParsedResume | null>(null);
+  const [resumeClaims, setResumeClaims] = useState<
+    { skillId: number; skillName: string; level: ProficiencyLevel }[]
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -583,9 +612,14 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
   // A transcript is an examination result and is the document most likely to
   // show an NRIC, so it is acknowledged before upload just like a certificate.
   const [transcriptConsent, setTranscriptConsent] = useState(false);
+  const [resumeConsent, setResumeConsent] = useState(false);
+  const [resumeUploading, setResumeUploading] = useState(false);
+  const [resumeConfirming, setResumeConfirming] = useState(false);
+  const [resumeDeleting, setResumeDeleting] = useState(false);
   const { notice } = usePrivacyNotice();
 
   const fileInput = useRef<HTMLInputElement>(null);
+  const resumeFileInput = useRef<HTMLInputElement>(null);
 
   const loadTranscripts = () =>
     apiFetch('/api/resources/skill-validation/transcripts/')
@@ -614,6 +648,12 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       .then((data: Certificate[]) => setCertificates(Array.isArray(data) ? data : []))
       .catch(() => {});
 
+  const loadResumes = () =>
+    apiFetch('/api/resources/skill-validation/resumes/')
+      .then(r => r.json())
+      .then((data: ResumeImport[]) => setResumes(Array.isArray(data) ? data : []))
+      .catch(() => {});
+
   /**
    * Remove a self-declared certificate and recalculate its covered skills.
    */
@@ -635,8 +675,118 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
     }
   };
 
+  const parseResume = async (file: File) => {
+    setResumeUploading(true);
+    setMessage(null);
+    const body = new FormData();
+    body.append('file', file);
+    body.append('document_consent_ack', 'true');
+
+    try {
+      const res = await apiFetch('/api/resources/skill-validation/resumes/', {
+        method: 'POST',
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage({ kind: 'err', text: data.detail || 'This resume could not be read.' });
+        return;
+      }
+      const parsed = data as ParsedResume;
+      setParsedResume(parsed);
+      setResumeClaims(parsed.skills.map(skill => ({
+        skillId: skill.id,
+        skillName: skill.skill_name,
+        level: 'BEGINNER',
+      })));
+      setMessage({ kind: 'ok', text: parsed.detail });
+    } catch {
+      setMessage({ kind: 'err', text: 'Resume upload failed. Please try again.' });
+    } finally {
+      setResumeUploading(false);
+      setResumeConsent(false);
+      if (resumeFileInput.current) resumeFileInput.current.value = '';
+    }
+  };
+
+  const confirmResume = async () => {
+    if (!parsedResume || resumeClaims.length === 0) return;
+    setResumeConfirming(true);
+    setMessage(null);
+    try {
+      const res = await apiFetch(
+        `/api/resources/skill-validation/resumes/${parsedResume.id}/confirm/`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            skills: resumeClaims.map(claim => ({
+              skill_id: claim.skillId,
+              claimed_level: claim.level,
+            })),
+          }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        const first = Object.values(data ?? {})[0];
+        setMessage({
+          kind: 'err',
+          text: data.detail
+            || (Array.isArray(first) ? String(first[0]) : 'Skills could not be updated.'),
+        });
+        return;
+      }
+      setParsedResume(null);
+      setResumeClaims([]);
+      setMessage({ kind: 'ok', text: data.detail || 'Resume skills added to your profile.' });
+      await loadResumes();
+      onSkillsChanged?.();
+    } catch {
+      setMessage({ kind: 'err', text: 'Skills could not be updated. Please try again.' });
+    } finally {
+      setResumeConfirming(false);
+    }
+  };
+
+  const removeResume = async (id: number) => {
+    setResumeDeleting(true);
+    setMessage(null);
+    try {
+      const res = await apiFetch(`/api/resources/skill-validation/resumes/${id}/`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        setMessage({ kind: 'err', text: 'Resume skills could not be removed.' });
+        return;
+      }
+      setResumes([]);
+      setMessage({ kind: 'ok', text: 'Resume skills removed and your profile recalculated.' });
+      onSkillsChanged?.();
+    } catch {
+      setMessage({ kind: 'err', text: 'Resume skills could not be removed.' });
+    } finally {
+      setResumeDeleting(false);
+    }
+  };
+
+  const discardResumeDraft = async () => {
+    if (!parsedResume) return;
+    try {
+      await apiFetch(`/api/resources/skill-validation/resumes/${parsedResume.id}/`, {
+        method: 'DELETE',
+      });
+    } finally {
+      // The PDF was already deleted by the server. Clearing this local draft
+      // simply discards the extracted suggestions the student did not confirm.
+      setParsedResume(null);
+      setResumeClaims([]);
+      setMessage(null);
+    }
+  };
+
   useEffect(() => {
-    Promise.all([loadTranscripts(), loadCertificates()]).finally(() => setIsLoading(false));
+    Promise.all([loadTranscripts(), loadCertificates(), loadResumes()])
+      .finally(() => setIsLoading(false));
     // The skill must be a real Skill row, not free text, or the certificate
     // could never be matched to a gap the student is trying to close.
     apiFetch('/api/scrape-jobs/skills/')
@@ -692,14 +842,15 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
             <ShieldCheck size={20} className="text-primary" /> Skill Validation
           </h3>
           <p className="text-sm text-neutral-500 mt-1">
-            Build your skill profile from examination results or self-declared certificates.
+            Build your skill profile from examination results, resumes or self-declared certificates.
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-neutral-200">
+        <div className="flex flex-wrap gap-1 border-b border-neutral-200">
           {([
             { key: 'transcripts',  label: 'Exam Results', icon: FileText, count: transcripts.length },
+            { key: 'resumes',      label: 'Resume',       icon: FileText, count: resumes.length },
             { key: 'certificates', label: 'Certificates', icon: Award,    count: certificates.length },
           ] as const).map(({ key, label, icon: Icon, count }) => (
             <button
@@ -783,6 +934,161 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
             ) : (
               transcripts.map(t => <TranscriptCard key={t.id} transcript={t} />)
             )}
+          </div>
+        )}
+
+        {/* Resume skills */}
+        {tab === 'resumes' && (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-neutral-100 bg-neutral-50 p-4 text-sm text-neutral-500">
+              Skills confirmed from your resume are self-declared and update your profile,
+              skill gaps and job matching immediately. The PDF is deleted after it is read.
+            </div>
+
+            <Card className="border-dashed border-2 border-neutral-200 bg-neutral-50/50 text-center py-8">
+              <Upload size={22} className="mx-auto text-neutral-400" />
+              <p className="mt-3 font-medium text-neutral-800">Upload your resume</p>
+              <p className="text-sm text-neutral-500 mt-1 max-w-md mx-auto">
+                Upload a text-based PDF. Review the recognised skills and choose your
+                level before they are added to your profile.
+              </p>
+              <input
+                ref={resumeFileInput}
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) parseResume(file);
+                }}
+              />
+              <div className="mx-auto mt-5 max-w-md">
+                <DocumentConsentPanel
+                  notice={notice?.resume_notice ?? null}
+                  checked={resumeConsent}
+                  onChange={setResumeConsent}
+                />
+              </div>
+              <Button
+                className="mt-4 mx-auto"
+                onClick={() => resumeFileInput.current?.click()}
+                isLoading={resumeUploading}
+                disabled={!resumeConsent || !notice?.resume_notice || resumeUploading
+                  || Boolean(parsedResume)}
+              >
+                {resumeUploading
+                  ? 'Reading resume…'
+                  : parsedResume
+                    ? 'Finish reviewing the resume below'
+                    : 'Choose PDF'}
+              </Button>
+            </Card>
+
+            {parsedResume && (
+              <Card className="p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-neutral-900">Review recognised skills</p>
+                    <p className="mt-1 text-sm text-neutral-500">
+                      Remove anything incorrect and choose the level you want to self-declare.
+                    </p>
+                  </div>
+                  <Badge variant="primary">SELF-DECLARED</Badge>
+                </div>
+                <ul className="mt-4 space-y-2">
+                  {resumeClaims.map(claim => (
+                    <li key={claim.skillId}
+                        className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-100 p-3">
+                      <span className="min-w-0 flex-1 font-medium text-neutral-800">
+                        {claim.skillName}
+                      </span>
+                      <select
+                        aria-label={`Level for ${claim.skillName}`}
+                        value={claim.level}
+                        onChange={e => setResumeClaims(current => current.map(item =>
+                          item.skillId === claim.skillId
+                            ? { ...item, level: e.target.value as ProficiencyLevel }
+                            : item))}
+                        className="h-9 rounded-lg border border-neutral-200 px-3 text-sm focus:border-primary focus:outline-none"
+                      >
+                        {(Object.keys(LEVEL_LABEL) as ProficiencyLevel[]).map(level => (
+                          <option key={level} value={level}>{LEVEL_LABEL[level]}</option>
+                        ))}
+                      </select>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="text-danger border-danger/30 hover:bg-danger/5"
+                        onClick={() => setResumeClaims(current =>
+                          current.filter(item => item.skillId !== claim.skillId))}
+                      >
+                        <X size={14} /> Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    onClick={confirmResume}
+                    isLoading={resumeConfirming}
+                    disabled={resumeClaims.length === 0 || resumeConfirming}
+                  >
+                    {resumeConfirming ? 'Updating…' : 'Confirm and update skillset'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={resumeConfirming}
+                    onClick={discardResumeDraft}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            {!parsedResume && !isLoading && resumes.length === 0 && (
+              <p className="py-4 text-center text-sm text-neutral-500">
+                You have not confirmed skills from a resume yet.
+              </p>
+            )}
+
+            {resumes.map(resume => (
+              <Card key={resume.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium text-neutral-900 truncate">
+                      {resume.original_name || 'Resume'}
+                    </p>
+                    <Badge variant="primary">SELF-DECLARED</Badge>
+                  </div>
+                  <p className="mt-0.5 text-sm text-neutral-500">
+                    Confirmed {formatDate(resume.confirmed_at || resume.uploaded_time)}
+                  </p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {resume.skill_evidence.map(evidence => (
+                      <li key={evidence.id}
+                          className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                        {evidence.skill}{' '}
+                        <span className="font-normal">{LEVEL_LABEL[evidence.claimed_level]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-danger border-danger/30 hover:bg-danger/5"
+                  disabled={resumeDeleting}
+                  onClick={() => removeResume(resume.id)}
+                >
+                  <Trash2 size={14} />
+                  {resumeDeleting ? 'Removing…' : 'Remove'}
+                </Button>
+              </Card>
+            ))}
           </div>
         )}
 

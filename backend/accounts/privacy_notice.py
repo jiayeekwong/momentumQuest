@@ -28,6 +28,10 @@ from datetime import date
 
 from django.conf import settings
 
+# 1.5 adds resume-derived skills to the profile as self-declared evidence. The
+# resume is deleted immediately after parsing and only confirmed catalogue
+# skills and levels are retained.
+#
 # 1.4 makes certificate skills self-declared and removes administrator access
 # to certificate files. New declarations are added to the skill profile and
 # used for recommendations immediately; they are not issuer-verified.
@@ -41,7 +45,7 @@ from django.conf import settings
 # document function asks for its acknowledgement at the point of use and
 # records it against whatever version is current, so the next upload is itself
 # the re-acknowledgement.
-CURRENT_VERSION = "1.4"
+CURRENT_VERSION = "1.5"
 
 # Shown on the sign-up screen above the consent checkboxes. Kept short on
 # purpose: the full notice is one click away, and a wall of text at the point
@@ -1090,6 +1094,86 @@ def _certificate_skills_are_self_declared(notice):
 NOTICES["1.4"] = _certificate_skills_are_self_declared(NOTICES["1.3"])
 
 
+def _resume_skills_are_self_declared(notice):
+    """1.5: a resume can immediately update the self-declared skill profile."""
+    import copy
+
+    updated = copy.deepcopy(notice)
+    updated["version"] = "1.5"
+    updated["effective_date"] = date(2026, 12, 6)
+    updated["summary"] = (
+        "MomentumQuest processes your personal and academic information to provide "
+        "skill profiles, learning recommendations and job-matching functions.\n\n"
+        "Skills you confirm from a resume or certificate are self-declared and "
+        "used in your profile and recommendations immediately. A resume uploaded "
+        "for skill recognition is deleted as soon as it is read; only the skills "
+        "and levels you confirm are retained.\n\n"
+        "When you apply for a job, the separate CV application flow keeps and "
+        "shares that CV only with the employer receiving the application."
+    )
+    updated["consent_statements"]["DOCUMENT_VERIFICATION_CONSENT"] = (
+        "I agree to MomentumQuest processing documents I submit to add "
+        "self-declared resume or certificate skills, or recognise transcript skills."
+    )
+    updated["resume_notice"] = {
+        "heading": "Self-declared resume skills",
+        "body": (
+            "MomentumQuest reads this resume to recognise skills from its standard "
+            "skill catalogue. The resume file is deleted immediately after reading; "
+            "its contact details, employment history and other text are not kept.\n\n"
+            "You review the recognised skills and choose each level before they are "
+            "added. Confirmed skills are self-declared, not independently verified, "
+            "and are used in your profile, skill gaps and job matching immediately. "
+            "A newly confirmed resume replaces skills declared from an older resume."
+        ),
+        "acknowledgement": (
+            "I agree to MomentumQuest reading and deleting this resume, and using "
+            "the skills and levels I confirm as self-declared profile information."
+        ),
+    }
+
+    for section in updated["sections"]:
+        heading = section.get("heading", "")
+        if heading.startswith("3. Document Processing"):
+            section["blocks"].insert(2, _p(
+                "A resume uploaded under Skill Validation is read only to suggest "
+                "catalogue skills. The file is deleted immediately, and the skills "
+                "change the profile only after the student confirms them and their "
+                "levels. Those claims are self-declared, not verified."
+            ))
+        elif heading.startswith("4. Certificates and Examination Results"):
+            section["heading"] = "4. Certificates, Examination Results and Resumes"
+            section["blocks"].append(_p(
+                "A resume submitted for skill recognition is not retained. MomentumQuest "
+                "keeps its original filename, the catalogue skills recognised from it, "
+                "the levels you confirm and the consent record for that processing."
+            ))
+        elif heading.startswith("5. Self-Declared Certificate Skills"):
+            section["heading"] = "5. Self-Declared Certificate and Resume Skills"
+            section["blocks"].append(_p(
+                "Resume skills work in the same self-declared profile: they are used "
+                "immediately after confirmation and are not presented as transcript-"
+                "verified. Confirming a new resume supersedes the older resume source; "
+                "other live certificate or transcript evidence is not removed."
+            ))
+        elif heading.startswith("6. CV Processing"):
+            section["blocks"].append(_p(
+                "The CV attached to a job application is a separate purpose and flow. "
+                "Unlike a resume submitted only for profile skill recognition, it may "
+                "be retained and sent to the selected employer under the CV notice."
+            ))
+        elif heading.startswith("11. Withdrawing Consent"):
+            section["blocks"].append(_p(
+                "You may also remove the active resume skill import. MomentumQuest then "
+                "recalculates affected skills from any remaining live evidence."
+            ))
+
+    return updated
+
+
+NOTICES["1.5"] = _resume_skills_are_self_declared(NOTICES["1.4"])
+
+
 def get_notice(version=None):
     """Return one notice version as a JSON-serialisable dict.
 
@@ -1113,6 +1197,9 @@ def get_notice(version=None):
         "consent_statements": notice.get("consent_statements", CONSENT_STATEMENTS),
         "upload_notice": notice.get("upload_notice", UPLOAD_NOTICE),
         "transcript_notice": notice.get("transcript_notice", TRANSCRIPT_NOTICE),
+        # Resume skill recognition was introduced in 1.5. Older versions did
+        # not describe that purpose and therefore return no notice for it.
+        "resume_notice": notice.get("resume_notice"),
         # 1.0 described neither CV processing nor employer disclosure, so these
         # are empty for it rather than being invented.
         "cv_notice": notice.get("cv_notice"),

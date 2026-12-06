@@ -443,6 +443,86 @@ class CertificateSkillEvidence(models.Model):
         return self.approved_level
 
 
+class ResumeImport(models.Model):
+    """A parsed resume used to add self-declared profile skills.
+
+    The uploaded PDF is never retained.  A pending row keeps only the skill
+    ids proposed by the parser while the student reviews them.  Confirming a
+    newer resume supersedes the previous active import so skills removed from
+    the resume do not live in the profile forever.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Awaiting confirmation"
+        ACTIVE = "ACTIVE", "Active"
+        SUPERSEDED = "SUPERSEDED", "Superseded"
+        WITHDRAWN = "WITHDRAWN", "Withdrawn"
+
+    student = models.ForeignKey(
+        Student, on_delete=models.CASCADE, related_name="resume_imports")
+    original_name = models.CharField(max_length=255, blank=True)
+    # Only catalogue ids are kept here.  The resume text, contact details,
+    # employment history and file bytes are deliberately not stored.
+    detected_skill_ids = models.JSONField(default=list, blank=True)
+    upload_consent = models.ForeignKey(
+        'accounts.UserConsent', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="resume_imports")
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING)
+    uploaded_time = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-uploaded_time"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student"],
+                condition=models.Q(status="ACTIVE"),
+                name="one_active_resume_import_per_student"),
+        ]
+
+    @property
+    def is_live(self):
+        return bool(
+            self.status == self.Status.ACTIVE
+            and (self.upload_consent is None
+                 or self.upload_consent.withdrawn_at is None)
+        )
+
+    def __str__(self):
+        return f"{self.student} - resume skills ({self.status})"
+
+
+class ResumeSkillEvidence(models.Model):
+    """One self-declared skill confirmed from a parsed resume."""
+
+    resume_import = models.ForeignKey(
+        ResumeImport, on_delete=models.CASCADE, related_name="skill_evidence")
+    skill = models.ForeignKey(
+        Skill, on_delete=models.CASCADE, related_name="resume_evidence")
+    claimed_level = models.CharField(
+        max_length=20, choices=StudentSkill.SkillLevel.choices,
+        default=StudentSkill.SkillLevel.BEGINNER)
+    created_time = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["resume_import", "skill"],
+                name="unique_resume_skill_evidence"),
+        ]
+        ordering = ["skill__skill_name"]
+        verbose_name_plural = "resume skill evidence"
+
+    @property
+    def effective_level(self):
+        return self.claimed_level if self.resume_import.is_live else None
+
+    def __str__(self):
+        return (f"{self.resume_import_id}: {self.skill.skill_name} "
+                f"= {self.claimed_level}")
+
+
 class SubjectSkillMapping(models.Model):
     """
     Maps a university module code (e.g. WIX1002) to a skill in the database.

@@ -461,6 +461,7 @@ class UserConsent(models.Model):
         SIGNUP = 'SIGNUP', 'Signup'
         CERTIFICATE_UPLOAD = 'CERTIFICATE_UPLOAD', 'Certificate upload'
         TRANSCRIPT_UPLOAD = 'TRANSCRIPT_UPLOAD', 'Transcript upload'
+        RESUME_SKILL_IMPORT = 'RESUME_SKILL_IMPORT', 'Resume skill import'
         CV_PARSE = 'CV_PARSE', 'CV parsing'
         JOB_APPLICATION = 'JOB_APPLICATION', 'Job application'
         # Accounts that existed before the privacy notice did. These rows carry
@@ -536,6 +537,9 @@ class PrivacyAuditLog(models.Model):
         # skills, so approving and rejecting are both recorded.
         TRANSCRIPT_VERIFIED        = 'TRANSCRIPT_VERIFIED',        'Transcript verified'
         TRANSCRIPT_REJECTED        = 'TRANSCRIPT_REJECTED',        'Transcript rejected'
+        RESUME_SKILLS_PARSED       = 'RESUME_SKILLS_PARSED',       'Resume skills parsed'
+        RESUME_SKILLS_CONFIRMED    = 'RESUME_SKILLS_CONFIRMED',    'Resume skills confirmed'
+        RESUME_SKILLS_WITHDRAWN    = 'RESUME_SKILLS_WITHDRAWN',    'Resume skills withdrawn'
         CONSENT_ACCEPTED           = 'CONSENT_ACCEPTED',           'Consent accepted'
         CONSENT_WITHDRAWN          = 'CONSENT_WITHDRAWN',          'Consent withdrawn'
         DEPARTMENT_CHANGED         = 'DEPARTMENT_CHANGED',         'Department changed'
@@ -543,6 +547,7 @@ class PrivacyAuditLog(models.Model):
     class ResourceType(models.TextChoices):
         CERTIFICATE = 'CERTIFICATE', 'Certificate'
         TRANSCRIPT  = 'TRANSCRIPT',  'Transcript'
+        RESUME      = 'RESUME',      'Resume'
         CONSENT     = 'CONSENT',     'Consent'
         PROFILE     = 'PROFILE',     'Profile'
 

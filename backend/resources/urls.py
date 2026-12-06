@@ -9,6 +9,9 @@ urlpatterns = [
     path("certificates/",                  views.CertificateListCreateView.as_view(), name="certificate-list"),
     path("certificates/<int:pk>/file/",    views.CertificateFileView.as_view(),       name="certificate-file"),
     path("certificates/<int:pk>/",         views.CertificateDetailView.as_view(),     name="certificate-detail"),
+    path("skill-validation/resumes/",      views.ResumeListCreateView.as_view(),       name="resume-import-list"),
+    path("skill-validation/resumes/<int:pk>/confirm/", views.ResumeConfirmView.as_view(), name="resume-import-confirm"),
+    path("skill-validation/resumes/<int:pk>/", views.ResumeDetailView.as_view(),       name="resume-import-detail"),
     # There is no transcript file route and no admin review queue: the PDF is
     # deleted as soon as its subjects are read, so there is nothing to serve
     # and nothing to review.

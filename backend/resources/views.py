@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.audit import record_privacy_event
-from accounts.models import AdminProfile, PrivacyAuditLog, UserConsent
+from accounts.models import AdminProfile, PrivacyAuditLog, Student, UserConsent
 from accounts.permissions import (
     IsAdminUserRole, IsCompany, IsStudent, admin_profile_for,
 )
@@ -37,6 +37,8 @@ from .file_validation import InvalidUpload, validate_document
 from .models import (
     Certificate,
     CertificateSkillEvidence,
+    ResumeImport,
+    ResumeSkillEvidence,
     TranscriptSkillEvidence,
     Course,
     LearningResource,
@@ -49,6 +51,8 @@ from .serializers import (
     CourseSerializer,
     CourseWriteSerializer,
     LearningResourceSerializer,
+    ResumeConfirmSerializer,
+    ResumeImportSerializer,
     TrainingProgrammeReviewSerializer,
     TrainingProgrammeSerializer,
     TranscriptUploadSerializer,
@@ -477,6 +481,259 @@ class CertificateFileView(APIView):
         response["Cache-Control"] = "private, no-store, max-age=0"
         response["X-Robots-Tag"] = "noindex, nofollow"
         return response
+
+
+class ResumeListCreateView(APIView):
+    """Parse a resume for self-declared profile skills without retaining it.
+
+    GET returns the one currently active resume import.  POST accepts a text
+    PDF, deletes it after parsing, and returns catalogue skills for the student
+    to confirm with levels.  Parsing alone never changes the profile.
+    """
+
+    permission_classes = [IsStudent]
+    ALLOWED_EXTENSIONS = {".pdf": {"application/pdf"}}
+
+    def get(self, request):
+        imports = (
+            ResumeImport.objects
+            .filter(
+                student=request.user.student_profile,
+                status=ResumeImport.Status.ACTIVE,
+            )
+            .exclude(upload_consent__withdrawn_at__isnull=False)
+            .prefetch_related("skill_evidence__skill")
+        )
+        return Response(ResumeImportSerializer(imports, many=True).data)
+
+    def post(self, request):
+        upload = request.FILES.get("file")
+        if not upload:
+            return Response(
+                {"detail": "No resume file provided."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            acknowledged = serializers.BooleanField().to_internal_value(
+                request.data.get("document_consent_ack", False))
+        except serializers.ValidationError:
+            acknowledged = False
+        if not acknowledged:
+            return Response(
+                {"document_consent_ack":
+                    "Acknowledge the resume skill notice before uploading."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        CertificateListCreateView._refuse_if_withdrawn(request.user)
+
+        try:
+            validate_document(
+                upload,
+                allowed_extensions=self.ALLOWED_EXTENSIONS,
+                max_bytes=MAX_UPLOAD_BYTES,
+            )
+        except InvalidUpload as exc:
+            message = str(exc).replace(
+                "A certificate must be a PDF file.", "Your resume must be a PDF.")
+            return Response({"detail": message}, status=status.HTTP_400_BAD_REQUEST)
+
+        consent = UserConsent.objects.create(
+            user=request.user,
+            consent_type=UserConsent.ConsentType.DOCUMENT_VERIFICATION_CONSENT,
+            notice_version=CURRENT_VERSION,
+            accepted=True,
+            accepted_at=timezone.now(),
+            source=UserConsent.Source.RESUME_SKILL_IMPORT,
+        )
+
+        try:
+            # Imported here to keep the shared resources app from depending on
+            # job-listing URL/view imports at module load time.  The parser
+            # itself stores only a short-lived temporary file and deletes it
+            # in a finally block.
+            from job_listings.cv_parser import parse_cv
+
+            upload.seek(0)
+            parsed = parse_cv(upload)
+        except Exception:
+            logger.exception(
+                "Resume skill parsing failed for student %s",
+                request.user.student_profile.pk,
+            )
+            return Response(
+                {"detail": "We could not read that PDF. Please export your resume "
+                           "as a text PDF and try again."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not parsed.get("readable"):
+            return Response(
+                {"detail": parsed.get("detail") or "This resume could not be read."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        detected = parsed.get("skills") or []
+        if not detected:
+            return Response(
+                {"detail": "No skills from the MomentumQuest catalogue were "
+                           "recognised in this resume."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        resume_import = ResumeImport.objects.create(
+            student=request.user.student_profile,
+            original_name=(upload.name or "")[:255],
+            detected_skill_ids=[row["skill_id"] for row in detected],
+            upload_consent=consent,
+        )
+        record_privacy_event(
+            PrivacyAuditLog.Action.RESUME_SKILLS_PARSED,
+            actor=request.user,
+            target=request.user,
+            resource_id=resume_import.pk,
+            resource_type=PrivacyAuditLog.ResourceType.RESUME,
+            request=request,
+        )
+
+        return Response(
+            {
+                "id": resume_import.pk,
+                "original_name": resume_import.original_name,
+                "skills": detected,
+                "detail": (
+                    "We deleted the resume after reading it. Review the skills "
+                    "and levels below, then confirm them to update your profile."
+                ),
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ResumeConfirmView(APIView):
+    """Confirm parsed resume skills and update StudentSkill immediately."""
+
+    permission_classes = [IsStudent]
+
+    def post(self, request, pk):
+        student = request.user.student_profile
+
+        with transaction.atomic():
+            # Serialise confirmations per student. Without this, two pending
+            # resumes confirmed at the same instant could both observe no
+            # active row before either superseded it.
+            student = Student.objects.select_for_update().get(pk=student.pk)
+            resume_import = get_object_or_404(
+                ResumeImport.objects.select_for_update(),
+                pk=pk,
+                student=student,
+            )
+            if resume_import.status != ResumeImport.Status.PENDING:
+                raise ValidationError(
+                    "This resume import has already been confirmed or withdrawn.")
+            if (resume_import.upload_consent is not None
+                    and resume_import.upload_consent.withdrawn_at is not None):
+                raise ValidationError(
+                    "Consent for this resume import has been withdrawn. Upload it "
+                    "again after restoring document processing in Settings.")
+
+            serializer = ResumeConfirmSerializer(
+                data=request.data,
+                context={"resume_import": resume_import},
+            )
+            serializer.is_valid(raise_exception=True)
+            claims = serializer.validated_data["skills"]
+
+            previous = list(
+                ResumeSkillEvidence.objects
+                .filter(
+                    resume_import__student=student,
+                    resume_import__status=ResumeImport.Status.ACTIVE,
+                )
+                .select_related("skill")
+            )
+            touched_ids = {row.skill_id for row in previous}
+            touched_ids.update(entry["skill"].id for entry in claims)
+
+            ResumeImport.objects.filter(
+                student=student,
+                status=ResumeImport.Status.ACTIVE,
+            ).exclude(pk=resume_import.pk).update(
+                status=ResumeImport.Status.SUPERSEDED)
+
+            ResumeSkillEvidence.objects.bulk_create([
+                ResumeSkillEvidence(
+                    resume_import=resume_import,
+                    skill=entry["skill"],
+                    claimed_level=entry["claimed_level"],
+                )
+                for entry in claims
+            ])
+            resume_import.status = ResumeImport.Status.ACTIVE
+            resume_import.confirmed_at = timezone.now()
+            resume_import.save(update_fields=["status", "confirmed_at"])
+
+            from scrape_jobs.models import Skill
+
+            touched = list(Skill.objects.filter(id__in=touched_ids))
+            changes = recalculate_student_skills(student, skills=touched)
+
+        record_privacy_event(
+            PrivacyAuditLog.Action.RESUME_SKILLS_CONFIRMED,
+            actor=request.user,
+            target=request.user,
+            resource_id=resume_import.pk,
+            resource_type=PrivacyAuditLog.ResourceType.RESUME,
+            request=request,
+        )
+        resume_import = (
+            ResumeImport.objects
+            .prefetch_related("skill_evidence__skill")
+            .get(pk=resume_import.pk)
+        )
+        return Response({
+            "resume": ResumeImportSerializer(resume_import).data,
+            "changes": changes,
+            "detail": "Self-declared resume skills were added to your profile.",
+        })
+
+
+class ResumeDetailView(APIView):
+    """Withdraw the active resume source and recalculate affected skills."""
+
+    permission_classes = [IsStudent]
+
+    def delete(self, request, pk):
+        student = request.user.student_profile
+        with transaction.atomic():
+            resume_import = get_object_or_404(
+                ResumeImport.objects.select_for_update(),
+                pk=pk,
+                student=student,
+                status__in=[ResumeImport.Status.PENDING,
+                            ResumeImport.Status.ACTIVE],
+            )
+            covered = []
+            if resume_import.status == ResumeImport.Status.ACTIVE:
+                covered = [
+                    row.skill
+                    for row in resume_import.skill_evidence.select_related("skill")
+                ]
+            resume_import.status = ResumeImport.Status.WITHDRAWN
+            resume_import.save(update_fields=["status"])
+            if covered:
+                recalculate_student_skills(student, skills=covered)
+
+        record_privacy_event(
+            PrivacyAuditLog.Action.RESUME_SKILLS_WITHDRAWN,
+            actor=request.user,
+            target=request.user,
+            resource_id=resume_import.pk,
+            resource_type=PrivacyAuditLog.ResourceType.RESUME,
+            request=request,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class TranscriptListCreateView(APIView):

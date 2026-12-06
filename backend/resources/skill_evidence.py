@@ -6,6 +6,7 @@ live right now:
 
     highest live certificate declaration
     highest accepted transcript level          -> StudentSkill.skill_level
+    highest active resume declaration
     (any future accepted evidence)
 
 ``apply_skills`` remains as the upgrade-only path used while a transcript is
@@ -19,6 +20,7 @@ change what evidence exists:
 
     certificate declaration, withdrawal or deletion
     transcript verification, rejection, withdrawal or deletion
+    resume confirmation, replacement or withdrawal
     an evidence-level correction
 
 A recalculation never consults the existing StudentSkill row, deliberately.
@@ -113,6 +115,35 @@ def transcript_levels(student, skills=None):
     return best
 
 
+def resume_levels(student, skills=None):
+    """{skill_id: level} from the student's current confirmed resume.
+
+    Resume claims are deliberately self-declared.  The parser recognises a
+    catalogue term; it does not verify that the student has the skill or infer
+    proficiency.  Only the levels the student confirmed contribute here, and
+    a superseded or withdrawn import contributes nothing.
+    """
+    from .models import ResumeImport, ResumeSkillEvidence
+
+    rows = (
+        ResumeSkillEvidence.objects
+        .filter(
+            resume_import__student=student,
+            resume_import__status=ResumeImport.Status.ACTIVE,
+        )
+        .exclude(resume_import__upload_consent__withdrawn_at__isnull=False)
+        .values_list("skill_id", "claimed_level")
+    )
+    if skills is not None:
+        rows = rows.filter(skill_id__in=[skill.id for skill in skills])
+
+    best = {}
+    for skill_id, level in rows:
+        if _rank(level) > _rank(best.get(skill_id)):
+            best[skill_id] = level
+    return best
+
+
 def live_skill_levels(student, skills=None):
     """{skill_id: level} the student's evidence currently supports.
 
@@ -124,7 +155,8 @@ def live_skill_levels(student, skills=None):
     """
     levels = {}
     for source in (certificate_levels(student, skills),
-                   transcript_levels(student, skills)):
+                   transcript_levels(student, skills),
+                   resume_levels(student, skills)):
         for skill_id, level in source.items():
             if _rank(level) > _rank(levels.get(skill_id)):
                 levels[skill_id] = level
@@ -144,7 +176,11 @@ def evidenced_skill_ids(student):
     skill it was the last support for: the skills are read off the document
     before it goes.
     """
-    from .models import CertificateSkillEvidence, TranscriptSkillEvidence
+    from .models import (
+        CertificateSkillEvidence,
+        ResumeSkillEvidence,
+        TranscriptSkillEvidence,
+    )
 
     return set(
         CertificateSkillEvidence.objects
@@ -153,6 +189,10 @@ def evidenced_skill_ids(student):
     ) | set(
         TranscriptSkillEvidence.objects
         .filter(transcript__student=student)
+        .values_list("skill_id", flat=True)
+    ) | set(
+        ResumeSkillEvidence.objects
+        .filter(resume_import__student=student)
         .values_list("skill_id", flat=True)
     )
 

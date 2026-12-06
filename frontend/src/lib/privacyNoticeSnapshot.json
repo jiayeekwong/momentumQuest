@@ -5,7 +5,7 @@
     "consent_statements": {
       "APPLICATION_DISCLOSURE_ACKNOWLEDGEMENT": "By submitting, you agree that the information in this application will be shared with the employer for recruitment purposes.",
       "CV_PROCESSING_CONSENT": "I agree to MomentumQuest reading this CV and sending it to the employer with my application. I can remove it at any time.",
-      "DOCUMENT_VERIFICATION_CONSENT": "I agree to MomentumQuest processing and privately storing documents I submit to add self-declared certificate skills or recognise transcript skills.",
+      "DOCUMENT_VERIFICATION_CONSENT": "I agree to MomentumQuest processing documents I submit to add self-declared resume or certificate skills, or recognise transcript skills.",
       "PRIVACY_NOTICE_ACKNOWLEDGEMENT": "I have read and understood the MomentumQuest Privacy Notice."
     },
     "contact_email": "momentumquest.system@gmail.com",
@@ -14,7 +14,12 @@
       "body": "Your CV is read so that MomentumQuest can suggest the skills, education and experience to include in your application. You can edit or remove anything that was read from it before you submit.\n\nThe file itself is kept and sent to the employer with your application, because reading a CV loses things a person would notice.\n\nOnly the employer you applied to can open it, and only for that application. It is deleted six months after you apply, and you can remove it yourself at any time without withdrawing your application.",
       "heading": "How we use your CV"
     },
-    "effective_date": "2026-11-19",
+    "effective_date": "2026-12-06",
+    "resume_notice": {
+      "acknowledgement": "I agree to MomentumQuest reading and deleting this resume, and using the skills and levels I confirm as self-declared profile information.",
+      "body": "MomentumQuest reads this resume to recognise skills from its standard skill catalogue. The resume file is deleted immediately after reading; its contact details, employment history and other text are not kept.\n\nYou review the recognised skills and choose each level before they are added. Confirmed skills are self-declared, not independently verified, and are used in your profile, skill gaps and job matching immediately. A newly confirmed resume replaces skills declared from an older resume.",
+      "heading": "Self-declared resume skills"
+    },
     "sections": [
       {
         "blocks": [
@@ -104,6 +109,10 @@
             "type": "paragraph"
           },
           {
+            "text": "A resume uploaded under Skill Validation is read only to suggest catalogue skills. The file is deleted immediately, and the skills change the profile only after the student confirms them and their levels. Those claims are self-declared, not verified.",
+            "type": "paragraph"
+          },
+          {
             "text": "You may withdraw document-processing consent later. This stops new document uploads but does not delete your account.",
             "type": "paragraph"
           }
@@ -131,9 +140,13 @@
           {
             "text": "From a certificate, MomentumQuest keeps the skills and levels you select. They are self-declared and used immediately. No administrator reads the certificate and MomentumQuest does not confirm it with the issuer.",
             "type": "paragraph"
+          },
+          {
+            "text": "A resume submitted for skill recognition is not retained. MomentumQuest keeps its original filename, the catalogue skills recognised from it, the levels you confirm and the consent record for that processing.",
+            "type": "paragraph"
           }
         ],
-        "heading": "4. Certificates and Examination Results"
+        "heading": "4. Certificates, Examination Results and Resumes"
       },
       {
         "blocks": [
@@ -148,9 +161,13 @@
           {
             "text": "You can remove a self-declared certificate. MomentumQuest then recalculates the affected skills from any other live certificate or transcript records you still have.",
             "type": "paragraph"
+          },
+          {
+            "text": "Resume skills work in the same self-declared profile: they are used immediately after confirmation and are not presented as transcript-verified. Confirming a new resume supersedes the older resume source; other live certificate or transcript evidence is not removed.",
+            "type": "paragraph"
           }
         ],
-        "heading": "5. Self-Declared Certificate Skills"
+        "heading": "5. Self-Declared Certificate and Resume Skills"
       },
       {
         "blocks": [
@@ -180,6 +197,10 @@
           },
           {
             "text": "Information taken from a CV and skills added from a certificate are treated as information you have declared, not as independently verified evidence.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The CV attached to a job application is a separate purpose and flow. Unlike a resume submitted only for profile skill recognition, it may be retained and sent to the selected employer under the CV notice.",
             "type": "paragraph"
           }
         ],
@@ -282,6 +303,10 @@
           {
             "text": "A withdrawn consent cannot authorise any further processing. Past processing that took place while the consent was live remains lawful and its record is kept.",
             "type": "paragraph"
+          },
+          {
+            "text": "You may also remove the active resume skill import. MomentumQuest then recalculates affected skills from any remaining live evidence.",
+            "type": "paragraph"
           }
         ],
         "heading": "11. Withdrawing Consent"
@@ -325,7 +350,7 @@
         "heading": "13. Changes to This Privacy Notice"
       }
     ],
-    "summary": "MomentumQuest processes your personal and academic information to provide skill profiles, learning recommendations and job-matching functions.\n\nSkills you add from a certificate are self-declared. They are added to your profile and used for recommendations immediately; MomentumQuest does not ask an administrator or the issuer to verify them. Certificate files are stored privately and can be opened only by you.\n\nWhen you apply for a job, a CV you upload is read to prepare your application, kept for that application, and shared only with that employer.",
+    "summary": "MomentumQuest processes your personal and academic information to provide skill profiles, learning recommendations and job-matching functions.\n\nSkills you confirm from a resume or certificate are self-declared and used in your profile and recommendations immediately. A resume uploaded for skill recognition is deleted as soon as it is read; only the skills and levels you confirm are retained.\n\nWhen you apply for a job, the separate CV application flow keeps and shares that CV only with the employer receiving the application.",
     "system": "MomentumQuest",
     "transcript_notice": {
       "acknowledgement": "I agree to MomentumQuest reading this document to recognise my skills. I understand the file is deleted immediately afterwards.",
@@ -337,6 +362,6 @@
       "body": "This certificate is stored privately and can be opened only by you. MomentumQuest does not ask an administrator or the issuing organisation to verify it.\n\nThe skills and levels you choose are self-declared. They are added to your skill profile and used for skill gaps and job recommendations immediately. MomentumQuest does not extract or store any identification number shown in the certificate.",
       "heading": "Self-declared certificate skills"
     },
-    "version": "1.4"
+    "version": "1.5"
   }
 }

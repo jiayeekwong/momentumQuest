@@ -22,6 +22,8 @@ from .models import (
     CertificateSkillEvidence,
     Course,
     LearningResource,
+    ResumeImport,
+    ResumeSkillEvidence,
     TrainingProgramme,
     TranscriptUpload,
 )
@@ -359,6 +361,70 @@ class CertificateUploadSerializer(serializers.ModelSerializer):
                 "Attach the certificate file or paste its credential URL."
             )
         return attrs
+
+
+class ResumeSkillEvidenceSerializer(serializers.ModelSerializer):
+    """One self-declared skill retained from the active resume import."""
+
+    skill = serializers.CharField(source="skill.skill_name", read_only=True)
+    skill_id = serializers.IntegerField(read_only=True)
+    granted_level = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ResumeSkillEvidence
+        fields = ["id", "skill", "skill_id", "claimed_level", "granted_level"]
+
+    def get_granted_level(self, obj):
+        return obj.effective_level
+
+
+class ResumeImportSerializer(serializers.ModelSerializer):
+    """The active self-declared resume source shown back to its owner."""
+
+    skill_evidence = ResumeSkillEvidenceSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ResumeImport
+        fields = [
+            "id", "original_name", "status", "uploaded_time", "confirmed_at",
+            "skill_evidence",
+        ]
+
+
+class ResumeConfirmSerializer(serializers.Serializer):
+    """Skills and levels a student confirms after their resume is parsed."""
+
+    MAX_SKILLS = 50
+    class ResumeClaimedSkillSerializer(serializers.Serializer):
+        skill_id = serializers.PrimaryKeyRelatedField(
+            queryset=Skill.objects.selectable(), source="skill")
+        # A parser cannot infer proficiency.  Requiring a value makes every
+        # level an explicit student declaration rather than a server guess.
+        claimed_level = serializers.ChoiceField(
+            choices=StudentSkill.SkillLevel.choices)
+
+    skills = ResumeClaimedSkillSerializer(many=True, allow_empty=False)
+
+    def validate_skills(self, value):
+        if len(value) > self.MAX_SKILLS:
+            raise serializers.ValidationError(
+                f"A resume may add at most {self.MAX_SKILLS} skills.")
+
+        seen = set()
+        for entry in value:
+            skill = entry["skill"]
+            if skill.id in seen:
+                raise serializers.ValidationError(
+                    f"'{skill.skill_name}' is listed more than once.")
+            seen.add(skill.id)
+
+        resume_import = self.context["resume_import"]
+        detected = set(resume_import.detected_skill_ids or [])
+        unknown = seen - detected
+        if unknown:
+            raise serializers.ValidationError(
+                "Confirm only skills that were recognised in this resume.")
+        return value
 
 
 class TranscriptUploadSerializer(serializers.ModelSerializer):

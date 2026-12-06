@@ -142,7 +142,7 @@ class PrivacyNoticeEndpointTests(TestCase):
         response = APIClient().get(reverse("privacy_notice_current"))
 
         self.assertTrue(response.data["summary"])
-        for key in ("upload_notice", "transcript_notice"):
+        for key in ("upload_notice", "transcript_notice", "resume_notice"):
             notice = response.data[key]
             self.assertTrue(notice["heading"])
             self.assertTrue(notice["body"])
