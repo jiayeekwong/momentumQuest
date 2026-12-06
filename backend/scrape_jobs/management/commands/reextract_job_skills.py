@@ -27,8 +27,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from job_listings.models import JobListing, JobSkill
-from scrape_jobs.skill_extractor import (
-    DIRECT_CANONICAL, build_skill_terms, infer_required_level)
+from scrape_jobs.skill_extractor import build_skill_terms
 from scrape_jobs.skill_pipeline import extract_description_skills
 from scrape_jobs.models import Skill
 from scrape_jobs.skill_taxonomy import SkillTaxonomyService
@@ -146,11 +145,9 @@ class Command(BaseCommand):
                             "matched_text": (
                                 suggestion.evidence or suggestion.skill_name),
                             "match_method": suggestion.match_method,
-                            "required_level": infer_required_level(
-                                skill_text,
-                                [(suggestion.evidence or suggestion.skill_name,
-                                  suggestion.match_method or DIRECT_CANONICAL),
-                                 (suggestion.skill_name, DIRECT_CANONICAL)]),
+                            "required_level": suggestion.required_level or None,
+                            "required_level_evidence": (
+                                suggestion.required_level_evidence),
                         }
                         for suggestion in outcome.skills
                         if (skill := skills_by_id.get(
@@ -181,6 +178,9 @@ class Command(BaseCommand):
                                 JobSkill.RequiredLevelSource.EXPLICIT_TEXT
                                 if evidence["required_level"] else
                                 JobSkill.RequiredLevelSource.NOT_STATED),
+                            required_level_evidence=(
+                                evidence["required_level_evidence"]
+                                if evidence["required_level"] else ""),
                         ) for skill_id, evidence in matched_by_id.items()
                          if skill_id in fresh],
                         ignore_conflicts=True)
@@ -211,6 +211,12 @@ class Command(BaseCommand):
                             if relation.required_level_source != source:
                                 relation.required_level_source = source
                                 update_fields.append("required_level_source")
+                            level_evidence = (
+                                evidence["required_level_evidence"]
+                                if level else "")
+                            if relation.required_level_evidence != level_evidence:
+                                relation.required_level_evidence = level_evidence
+                                update_fields.append("required_level_evidence")
 
                         if update_fields:
                             relation.save(update_fields=update_fields)

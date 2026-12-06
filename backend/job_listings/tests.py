@@ -320,11 +320,11 @@ class MatchScoreFormulaTests(TestCase):
 
         self.assertEqual(match_score(job, {}), 0)
 
-    def test_unstated_level_uses_intermediate_assumption(self):
+    def test_unstated_level_uses_skill_presence_only(self):
         job = self._job([(self.python, None)])
         self._hold(self.python, 'BEGINNER')
 
-        self.assertEqual(self._score(job), 50)
+        self.assertEqual(self._score(job), 100)
 
         self._hold(self.python, 'INTERMEDIATE')
         self.assertEqual(self._score(job), 100)
@@ -1825,9 +1825,8 @@ class SavedJobTests(TestCase):
 class SkillExtractionEndpointTests(TestCase):
     """Reading skills out of a draft description, for the post-a-job form.
 
-    A suggestion the company then edits. The extractor knows a skill is
-    wanted but never at what level, and the level is what candidates are
-    scored against -- so this fills names only.
+    A suggestion the company then edits. An evidence-backed level is prefilled
+    only when the description explicitly attaches one to the skill.
     """
 
     @classmethod
@@ -1855,16 +1854,17 @@ class SkillExtractionEndpointTests(TestCase):
         names = {row['skill_name'] for row in response.data['skills']}
         self.assertEqual(names, {'Python', 'Django', 'React'})
 
-    def test_it_returns_no_level(self):
-        """The level is the company's judgement, not the extractor's."""
+    def test_it_returns_only_an_explicit_skill_level(self):
         response = self.client.post(self.URL, {
             'text': 'Looking for a developer proficient in Python and Django '
                     'to build our internal tools.',
         }, format='json')
 
-        for row in response.data['skills']:
-            self.assertNotIn('required_level', row)
-            self.assertNotIn('level', row)
+        rows = {row['skill_name']: row for row in response.data['skills']}
+        self.assertEqual(rows['Python']['required_level'], 'INTERMEDIATE')
+        self.assertTrue(rows['Python']['required_level_evidence'])
+        self.assertIsNone(rows['Django']['required_level'])
+        self.assertEqual(rows['Django']['required_level_evidence'], '')
 
     def test_it_uses_the_same_rules_as_the_scraper(self):
         """"go live" is not the Go language here either."""

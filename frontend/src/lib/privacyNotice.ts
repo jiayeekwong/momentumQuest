@@ -34,6 +34,11 @@ export interface DocumentNotice {
   acknowledgement: string;
 }
 
+export interface ResumeNotice extends DocumentNotice {
+  accuracy_declaration: string;
+  accuracy_declaration_version: string;
+}
+
 export interface PrivacyNotice {
   version: string;
   effective_date: string;
@@ -43,7 +48,7 @@ export interface PrivacyNotice {
   consent_statements: Record<string, string>;
   upload_notice: DocumentNotice;
   transcript_notice: DocumentNotice;
-  resume_notice: DocumentNotice | null;
+  resume_notice: ResumeNotice | null;
   // Null on notice versions that predate CV processing — 1.0 never described
   // it, so it must not appear to have.
   cv_notice: DocumentNotice | null;

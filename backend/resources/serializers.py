@@ -382,13 +382,17 @@ class ResumeImportSerializer(serializers.ModelSerializer):
     """The active self-declared resume source shown back to its owner."""
 
     skill_evidence = ResumeSkillEvidenceSerializer(many=True, read_only=True)
+    accuracy_declaration_recorded = serializers.SerializerMethodField()
 
     class Meta:
         model = ResumeImport
         fields = [
             "id", "original_name", "status", "uploaded_time", "confirmed_at",
-            "skill_evidence",
+            "skill_evidence", "accuracy_declaration_recorded",
         ]
+
+    def get_accuracy_declaration_recorded(self, obj):
+        return hasattr(obj, "accuracy_declaration")
 
 
 class ResumeConfirmSerializer(serializers.Serializer):
@@ -404,6 +408,13 @@ class ResumeConfirmSerializer(serializers.Serializer):
             choices=StudentSkill.SkillLevel.choices)
 
     skills = ResumeClaimedSkillSerializer(many=True, allow_empty=False)
+    accuracy_declaration_ack = serializers.BooleanField(write_only=True)
+
+    def validate_accuracy_declaration_ack(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                "Confirm the accuracy declaration before adding these skills.")
+        return value
 
     def validate_skills(self, value):
         if len(value) > self.MAX_SKILLS:

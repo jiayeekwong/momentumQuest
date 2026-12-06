@@ -197,6 +197,12 @@ class JobSkill(models.Model):
     required_level_source = models.CharField(
         max_length=20, choices=RequiredLevelSource.choices,
         default=RequiredLevelSource.NOT_STATED)
+    # Exact plain-text excerpt supporting an extracted proficiency. Kept
+    # separately from matched_text because "Python" proves the skill exists
+    # while "advanced proficiency in Python" proves a level. Manual and
+    # unstated levels intentionally leave this blank.
+    required_level_evidence = models.CharField(
+        max_length=500, blank=True, default='', db_default='')
 
     class Meta:
         unique_together = ('job', 'skill')

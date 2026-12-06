@@ -6,11 +6,36 @@ from .models import (
     Course,
     LearningResource,
     ResourceScrapeLog,
+    ResumeAccuracyDeclaration,
     SubjectSkillMapping,
     TrainingProgramme,
     TranscriptSkillEvidence,
     TranscriptUpload,
 )
+
+
+@admin.register(ResumeAccuracyDeclaration)
+class ResumeAccuracyDeclarationAdmin(admin.ModelAdmin):
+    """Historical declaration evidence is browsable but never editable."""
+
+    list_display = (
+        "student", "resume_import", "declaration_version", "accepted_at",
+    )
+    search_fields = ("student__student_name", "student__user__email")
+    list_filter = ("declaration_version",)
+    readonly_fields = (
+        "resume_import", "student", "declaration_version", "declaration_text",
+        "claims_snapshot", "accepted_at", "created_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SubjectSkillMapping)

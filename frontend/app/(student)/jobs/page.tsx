@@ -95,10 +95,9 @@ const skillVerdict = (
   studentLevel: string | undefined,
 ): SkillVerdict => {
   if (!studentLevel) return 'missing';
+  if (!requiredLevel) return 'met';
   const held = PROFICIENCY_VALUE[studentLevel] ?? 0;
-  // Preserve null as "not stated" in the payload, but apply the same
-  // Intermediate assumption used by the server-side match percentage.
-  const needed = PROFICIENCY_VALUE[requiredLevel ?? 'INTERMEDIATE'] ?? 0;
+  const needed = PROFICIENCY_VALUE[requiredLevel] ?? 0;
   return held >= needed ? 'met' : 'partial';
 };
 
@@ -1181,7 +1180,7 @@ export default function JobListingsPage() {
                                   You are {LEVEL_LABEL[studentLevel!] ?? studentLevel} · asks for{' '}
                                   {requiredLevel
                                     ? LEVEL_LABEL[requiredLevel] ?? requiredLevel
-                                    : 'Intermediate (assumed)'}
+                                    : 'Level not stated'}
                                 </span>
                               )}
                               {verdict === 'met' && requiredLevel && (
@@ -1191,7 +1190,7 @@ export default function JobListingsPage() {
                               )}
                               {!requiredLevel && (
                                 <span className="text-[11px] font-semibold opacity-70">
-                                  Intermediate assumed · advert level not stated
+                                  Level not stated · skill presence matched
                                 </span>
                               )}
                             </div>

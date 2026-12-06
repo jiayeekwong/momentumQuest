@@ -23,7 +23,11 @@ from accounts.models import AdminProfile, PrivacyAuditLog, Student, UserConsent
 from accounts.permissions import (
     IsAdminUserRole, IsCompany, IsStudent, admin_profile_for,
 )
-from accounts.privacy_notice import CURRENT_VERSION
+from accounts.privacy_notice import (
+    CURRENT_VERSION,
+    RESUME_ACCURACY_DECLARATION,
+    RESUME_ACCURACY_DECLARATION_VERSION,
+)
 from .file_validation import MAX_BYTES as MAX_UPLOAD_BYTES
 from .pagination import ResourceCataloguePagination
 from . import private_storage
@@ -37,6 +41,7 @@ from .file_validation import InvalidUpload, validate_document
 from .models import (
     Certificate,
     CertificateSkillEvidence,
+    ResumeAccuracyDeclaration,
     ResumeImport,
     ResumeSkillEvidence,
     TranscriptSkillEvidence,
@@ -604,7 +609,8 @@ class ResumeListCreateView(APIView):
                 "skills": detected,
                 "detail": (
                     "We deleted the resume after reading it. Review the skills "
-                    "and levels below, then confirm them to update your profile."
+                    "below, explicitly choose each level, and accept the "
+                    "accuracy declaration to update your profile."
                 ),
             },
             status=status.HTTP_201_CREATED,
@@ -629,7 +635,14 @@ class ResumeConfirmView(APIView):
                 pk=pk,
                 student=student,
             )
-            if resume_import.status != ResumeImport.Status.PENDING:
+            declaration_exists = ResumeAccuracyDeclaration.objects.filter(
+                resume_import=resume_import).exists()
+            may_reconfirm_legacy = (
+                resume_import.status == ResumeImport.Status.ACTIVE
+                and not declaration_exists
+            )
+            if (resume_import.status != ResumeImport.Status.PENDING
+                    and not may_reconfirm_legacy):
                 raise ValidationError(
                     "This resume import has already been confirmed or withdrawn.")
             if (resume_import.upload_consent is not None
@@ -662,6 +675,12 @@ class ResumeConfirmView(APIView):
             ).exclude(pk=resume_import.pk).update(
                 status=ResumeImport.Status.SUPERSEDED)
 
+            # A pre-declaration active import is re-confirmed in place. Replace
+            # its old claims only after the complete new payload validates.
+            if may_reconfirm_legacy:
+                ResumeSkillEvidence.objects.filter(
+                    resume_import=resume_import).delete()
+
             ResumeSkillEvidence.objects.bulk_create([
                 ResumeSkillEvidence(
                     resume_import=resume_import,
@@ -670,8 +689,24 @@ class ResumeConfirmView(APIView):
                 )
                 for entry in claims
             ])
+            confirmed_at = timezone.now()
+            ResumeAccuracyDeclaration.objects.create(
+                resume_import=resume_import,
+                student=student,
+                declaration_version=RESUME_ACCURACY_DECLARATION_VERSION,
+                declaration_text=RESUME_ACCURACY_DECLARATION,
+                claims_snapshot=[
+                    {
+                        "skill_id": entry["skill"].id,
+                        "skill_name": entry["skill"].skill_name,
+                        "claimed_level": entry["claimed_level"],
+                    }
+                    for entry in claims
+                ],
+                accepted_at=confirmed_at,
+            )
             resume_import.status = ResumeImport.Status.ACTIVE
-            resume_import.confirmed_at = timezone.now()
+            resume_import.confirmed_at = confirmed_at
             resume_import.save(update_fields=["status", "confirmed_at"])
 
             from scrape_jobs.models import Skill

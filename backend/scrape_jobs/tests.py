@@ -1134,13 +1134,11 @@ class RequiredLevelInferenceTests(TestCase):
             self.infer("Strong proficiency in Python is essential."),
             "ADVANCED")
 
-    def test_skill_specific_years_are_mapped_conservatively(self):
-        self.assertEqual(
-            self.infer("At least 5 years of experience in Python."),
-            "ADVANCED")
-        self.assertEqual(
-            self.infer("Python: 3 years hands-on experience."),
-            "INTERMEDIATE")
+    def test_skill_specific_years_are_not_converted_to_proficiency(self):
+        self.assertIsNone(
+            self.infer("At least 5 years of experience in Python."))
+        self.assertIsNone(
+            self.infer("Python: 3 years hands-on experience."))
 
     def test_job_seniority_does_not_set_the_skill_level(self):
         self.assertIsNone(self.infer(

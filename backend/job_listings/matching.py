@@ -4,8 +4,7 @@
                                skill score) x 100
 
     Proficiency value: Beginner = 1, Intermediate = 2, Advanced = 3.
-    An advert that does not state a level is evaluated as Intermediate. The
-    database still keeps it as null so callers can disclose that assumption.
+    An advert that does not state a level is evaluated by skill presence only.
 
       * student has the skill and level >= required level -> full score
       * student has the skill but level <  required level -> partial score,
@@ -39,18 +38,18 @@ def proficiency_value(level):
 
 
 def effective_required_level(level):
-    """Return the level used for matching.
+    """Return an explicitly stated level without inventing a default.
 
     Null is preserved in the database as evidence that the advert did not
-    state a level. Only the comparison applies the product rule that an
-    unstated requirement means Intermediate.
+    state a level, and is also preserved here so callers cannot accidentally
+    present an assumption as an employer requirement.
     """
-    return level or StudentSkill.SkillLevel.INTERMEDIATE
+    return level
 
 
 def requirement_weight(level):
-    """Weight one requirement, defaulting an unstated level to Intermediate."""
-    return proficiency_value(effective_required_level(level))
+    """Weight a stated level, or one presence point when it is unstated."""
+    return proficiency_value(level) if level else 1
 
 
 def skill_score(required_level, student_level):
@@ -60,9 +59,11 @@ def skill_score(required_level, student_level):
     """
     if student_level is None:
         return 0
+    if not required_level:
+        return 1
     return min(
         proficiency_value(student_level),
-        proficiency_value(effective_required_level(required_level)),
+        proficiency_value(required_level),
     )
 
 

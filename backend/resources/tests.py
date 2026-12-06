@@ -32,7 +32,8 @@ from .file_validation import InvalidUpload, validate_document
 from .models import (
     Certificate,
     CertificateSkillEvidence, Course, CourseCatalogue, CourseSkill,
-    LearningResource, ResumeImport, ResumeSkillEvidence,
+    LearningResource, ResumeAccuracyDeclaration, ResumeImport,
+    ResumeSkillEvidence,
     SubjectSkillMapping, TrainingProgramme, TranscriptSkillEvidence,
     TranscriptUpload,
 )
@@ -292,10 +293,13 @@ class ResumeSkillImportTests(TestCase):
                 format="multipart",
             )
 
-    def _confirm(self, resume_id, claims):
+    def _confirm(self, resume_id, claims, *, declaration=True):
         return self.client.post(
             reverse("resume-import-confirm", args=[resume_id]),
-            {"skills": claims},
+            {
+                "skills": claims,
+                "accuracy_declaration_ack": declaration,
+            },
             format="json",
         )
 
@@ -344,6 +348,18 @@ class ResumeSkillImportTests(TestCase):
         resume_import = ResumeImport.objects.get()
         self.assertEqual(resume_import.status, ResumeImport.Status.ACTIVE)
         self.assertEqual(resume_import.skill_evidence.count(), 2)
+        declaration = ResumeAccuracyDeclaration.objects.get(
+            resume_import=resume_import)
+        self.assertEqual(declaration.student, self.student)
+        self.assertEqual(
+            declaration.claims_snapshot,
+            [
+                {"skill_id": self.python.id, "skill_name": "Python",
+                 "claimed_level": "ADVANCED"},
+                {"skill_id": self.sql.id, "skill_name": "SQL",
+                 "claimed_level": "INTERMEDIATE"},
+            ],
+        )
         self.assertTrue(PrivacyAuditLog.objects.filter(
             action=PrivacyAuditLog.Action.RESUME_SKILLS_CONFIRMED,
             resource_id=resume_import.id,
@@ -369,6 +385,59 @@ class ResumeSkillImportTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertFalse(StudentSkill.objects.exists())
+
+    def test_confirmation_requires_the_separate_accuracy_declaration(self):
+        parsed = self._parse([self.python])
+
+        response = self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ], declaration=False)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentSkill.objects.exists())
+        self.assertFalse(ResumeAccuracyDeclaration.objects.exists())
+
+    def test_legacy_active_resume_can_be_explicitly_reconfirmed(self):
+        resume_import = ResumeImport.objects.create(
+            student=self.student,
+            original_name="legacy.pdf",
+            detected_skill_ids=[self.python.id],
+            status=ResumeImport.Status.ACTIVE,
+            confirmed_at=timezone.now(),
+        )
+        ResumeSkillEvidence.objects.create(
+            resume_import=resume_import,
+            skill=self.python,
+            claimed_level="BEGINNER",
+        )
+        recalculate_student_skills(self.student, skills=[self.python])
+
+        response = self._confirm(resume_import.id, [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ])
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            resume_import.skill_evidence.get().claimed_level, "ADVANCED")
+        self.assertTrue(ResumeAccuracyDeclaration.objects.filter(
+            resume_import=resume_import).exists())
+        self.assertEqual(
+            StudentSkill.objects.get(
+                student=self.student, skill=self.python).skill_level,
+            "ADVANCED",
+        )
+
+    def test_accuracy_declaration_cannot_be_edited(self):
+        parsed = self._parse([self.python])
+        self._confirm(parsed.data["id"], [
+            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+        ])
+        declaration = ResumeAccuracyDeclaration.objects.get()
+        declaration.declaration_text = "changed"
+
+        with self.assertRaisesMessage(
+                ValueError, "Resume accuracy declarations are immutable."):
+            declaration.save()
 
     def test_another_student_cannot_confirm_the_resume_import(self):
         parsed = self._parse([self.python])

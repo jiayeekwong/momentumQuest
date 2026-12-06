@@ -25,6 +25,8 @@ interface SkillExtractionResponse {
     skill_name: string;
     skill_category: string;
     taxonomy_added: boolean;
+    required_level: SkillLevel | null;
+    required_level_evidence: string;
   }>;
   unverified: Array<{
     skill_name: string;
@@ -177,7 +179,10 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
         const next = [...current];
         for (const suggestion of newSuggestions) {
           if (!names.has(suggestion.skill_name.toLowerCase())) {
-            next.push({ name: suggestion.skill_name, level: null });
+            next.push({
+              name: suggestion.skill_name,
+              level: suggestion.required_level,
+            });
             names.add(suggestion.skill_name.toLowerCase());
           }
         }
@@ -187,7 +192,7 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
       const added = newSuggestions.length;
       const messages = [
         added > 0
-          ? `Added ${added} skill suggestion${added === 1 ? '' : 's'}. Set the required proficiency for each one.`
+          ? `Added ${added} skill suggestion${added === 1 ? '' : 's'}. Explicit proficiency wording was applied where available; review each suggestion.`
           : 'No new skill suggestions were found.',
       ];
       if (result.unverified?.length) {

@@ -84,6 +84,7 @@ interface ResumeImport {
   uploaded_time: string;
   confirmed_at: string;
   skill_evidence: ResumeSkillEvidence[];
+  accuracy_declaration_recorded: boolean;
 }
 
 /** Mirrors CertificateSkillEvidence.MAX_SKILLS_PER_CERTIFICATE. */
@@ -93,6 +94,12 @@ const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
   BEGINNER: 'Beginner',
   INTERMEDIATE: 'Intermediate',
   ADVANCED: 'Advanced',
+};
+
+const LEVEL_DESCRIPTION: Record<ProficiencyLevel, string> = {
+  BEGINNER: 'Understands fundamentals and completes basic tasks with guidance.',
+  INTERMEDIATE: 'Completes common real-world tasks independently and troubleshoots typical problems.',
+  ADVANCED: 'Designs or optimises complex work and solves unfamiliar problems.',
 };
 
 interface SkillOption {
@@ -601,7 +608,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
   const [resumes, setResumes] = useState<ResumeImport[]>([]);
   const [parsedResume, setParsedResume] = useState<ParsedResume | null>(null);
   const [resumeClaims, setResumeClaims] = useState<
-    { skillId: number; skillName: string; level: ProficiencyLevel }[]
+    { skillId: number; skillName: string; level: ProficiencyLevel | '' }[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -616,6 +623,8 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
   const [resumeUploading, setResumeUploading] = useState(false);
   const [resumeConfirming, setResumeConfirming] = useState(false);
   const [resumeDeleting, setResumeDeleting] = useState(false);
+  const [resumeAccuracyDeclared, setResumeAccuracyDeclared] = useState(false);
+  const [isLegacyResumeReview, setIsLegacyResumeReview] = useState(false);
   const { notice } = usePrivacyNotice();
 
   const fileInput = useRef<HTMLInputElement>(null);
@@ -697,8 +706,10 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       setResumeClaims(parsed.skills.map(skill => ({
         skillId: skill.id,
         skillName: skill.skill_name,
-        level: 'BEGINNER',
+        level: '',
       })));
+      setResumeAccuracyDeclared(false);
+      setIsLegacyResumeReview(false);
       setMessage({ kind: 'ok', text: parsed.detail });
     } catch {
       setMessage({ kind: 'err', text: 'Resume upload failed. Please try again.' });
@@ -710,7 +721,9 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
   };
 
   const confirmResume = async () => {
-    if (!parsedResume || resumeClaims.length === 0) return;
+    if (!parsedResume || resumeClaims.length === 0
+        || resumeClaims.some(claim => !claim.level)
+        || !resumeAccuracyDeclared) return;
     setResumeConfirming(true);
     setMessage(null);
     try {
@@ -721,8 +734,9 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
           body: JSON.stringify({
             skills: resumeClaims.map(claim => ({
               skill_id: claim.skillId,
-              claimed_level: claim.level,
+              claimed_level: claim.level as ProficiencyLevel,
             })),
+            accuracy_declaration_ack: true,
           }),
         },
       );
@@ -738,6 +752,8 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       }
       setParsedResume(null);
       setResumeClaims([]);
+      setResumeAccuracyDeclared(false);
+      setIsLegacyResumeReview(false);
       setMessage({ kind: 'ok', text: data.detail || 'Resume skills added to your profile.' });
       await loadResumes();
       onSkillsChanged?.();
@@ -772,16 +788,41 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
   const discardResumeDraft = async () => {
     if (!parsedResume) return;
     try {
-      await apiFetch(`/api/resources/skill-validation/resumes/${parsedResume.id}/`, {
-        method: 'DELETE',
-      });
+      if (!isLegacyResumeReview) {
+        await apiFetch(`/api/resources/skill-validation/resumes/${parsedResume.id}/`, {
+          method: 'DELETE',
+        });
+      }
     } finally {
       // The PDF was already deleted by the server. Clearing this local draft
       // simply discards the extracted suggestions the student did not confirm.
       setParsedResume(null);
       setResumeClaims([]);
+      setResumeAccuracyDeclared(false);
+      setIsLegacyResumeReview(false);
       setMessage(null);
     }
+  };
+
+  const reviewLegacyResume = (resume: ResumeImport) => {
+    setParsedResume({
+      id: resume.id,
+      original_name: resume.original_name,
+      detail: 'Review every skill level and accept the accuracy declaration.',
+      skills: resume.skill_evidence.map(evidence => ({
+        id: evidence.skill_id,
+        skill_name: evidence.skill,
+        skill_category: '',
+      })),
+    });
+    setResumeClaims(resume.skill_evidence.map(evidence => ({
+      skillId: evidence.skill_id,
+      skillName: evidence.skill,
+      level: '',
+    })));
+    setResumeAccuracyDeclared(false);
+    setIsLegacyResumeReview(true);
+    setMessage(null);
   };
 
   useEffect(() => {
@@ -990,7 +1031,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                   <div>
                     <p className="font-semibold text-neutral-900">Review recognised skills</p>
                     <p className="mt-1 text-sm text-neutral-500">
-                      Remove anything incorrect and choose the level you want to self-declare.
+                      Remove anything incorrect and explicitly choose a level for every skill you keep.
                     </p>
                   </div>
                   <Badge variant="primary">SELF-DECLARED</Badge>
@@ -1007,10 +1048,11 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                         value={claim.level}
                         onChange={e => setResumeClaims(current => current.map(item =>
                           item.skillId === claim.skillId
-                            ? { ...item, level: e.target.value as ProficiencyLevel }
+                            ? { ...item, level: e.target.value as ProficiencyLevel | '' }
                             : item))}
                         className="h-9 rounded-lg border border-neutral-200 px-3 text-sm focus:border-primary focus:outline-none"
                       >
+                        <option value="" disabled>Select your proficiency</option>
                         {(Object.keys(LEVEL_LABEL) as ProficiencyLevel[]).map(level => (
                           <option key={level} value={level}>{LEVEL_LABEL[level]}</option>
                         ))}
@@ -1028,12 +1070,40 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                     </li>
                   ))}
                 </ul>
+                <div className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                    Proficiency guide
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-xs text-neutral-600">
+                    {(Object.keys(LEVEL_LABEL) as ProficiencyLevel[]).map(level => (
+                      <li key={level}>
+                        <span className="font-semibold text-neutral-800">{LEVEL_LABEL[level]}:</span>{' '}
+                        {LEVEL_DESCRIPTION[level]}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                {notice?.resume_notice && (
+                  <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50/50 p-4">
+                    <Checkbox
+                      checked={resumeAccuracyDeclared}
+                      onChange={event => setResumeAccuracyDeclared(event.target.checked)}
+                      label={notice.resume_notice.accuracy_declaration}
+                    />
+                  </div>
+                )}
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <Button
                     type="button"
                     onClick={confirmResume}
                     isLoading={resumeConfirming}
-                    disabled={resumeClaims.length === 0 || resumeConfirming}
+                    disabled={
+                      resumeClaims.length === 0
+                      || resumeClaims.some(claim => !claim.level)
+                      || !resumeAccuracyDeclared
+                      || !notice?.resume_notice
+                      || resumeConfirming
+                    }
                   >
                     {resumeConfirming ? 'Updating…' : 'Confirm and update skillset'}
                   </Button>
@@ -1076,7 +1146,23 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                       </li>
                     ))}
                   </ul>
+                  {!resume.accuracy_declaration_recorded && (
+                    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                      This resume was confirmed before the accuracy declaration was introduced.
+                      Review every level and declare it again before relying on it as an explicit claim.
+                    </div>
+                  )}
                 </div>
+                {!resume.accuracy_declaration_recorded && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={resumeDeleting}
+                    onClick={() => reviewLegacyResume(resume)}
+                  >
+                    Review levels
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"

@@ -147,6 +147,10 @@ class PrivacyNoticeEndpointTests(TestCase):
             self.assertTrue(notice["heading"])
             self.assertTrue(notice["body"])
             self.assertTrue(notice["acknowledgement"])
+        self.assertTrue(
+            response.data["resume_notice"]["accuracy_declaration"])
+        self.assertTrue(
+            response.data["resume_notice"]["accuracy_declaration_version"])
 
 
 class DepartmentEndpointTests(TestCase):

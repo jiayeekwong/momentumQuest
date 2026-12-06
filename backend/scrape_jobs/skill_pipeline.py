@@ -30,6 +30,8 @@ class SkillSuggestion:
     evidence: str = ""
     match_method: str = ""
     taxonomy_added: bool = False
+    required_level: str = ""
+    required_level_evidence: str = ""
 
 
 @dataclass(frozen=True)
@@ -50,18 +52,30 @@ class SkillExtractionOutcome:
 
 def _legacy_outcome(description: str, *, degraded: bool = False,
                     reason: str = "", terms_by_skill=None) -> SkillExtractionOutcome:
-    from .skill_extractor import extract_skill_matches
+    from .skill_extractor import (
+        extract_skill_matches, infer_required_level_with_evidence,
+    )
 
     matches = extract_skill_matches(description, terms_by_skill=terms_by_skill)
+
+    def suggestion(skill, matched_text, method):
+        level, level_evidence = infer_required_level_with_evidence(
+            description,
+            [(matched_text, method), (skill.skill_name, "DIRECT_CANONICAL")],
+        )
+        return SkillSuggestion(
+            skill_id=skill.id,
+            skill_name=skill.skill_name,
+            skill_category=skill.skill_category,
+            evidence=matched_text,
+            match_method=method,
+            required_level=level or "",
+            required_level_evidence=level_evidence,
+        )
+
     return SkillExtractionOutcome(
         skills=[
-            SkillSuggestion(
-                skill_id=skill.id,
-                skill_name=skill.skill_name,
-                skill_category=skill.skill_category,
-                evidence=matched_text,
-                match_method=method,
-            )
+            suggestion(skill, matched_text, method)
             for skill, matched_text, method in matches
             if normalise_skill_name(skill.skill_name)
             not in NON_TECHNICAL_SKILL_NAMES
@@ -126,5 +140,7 @@ def extract_description_skills(
             evidence=mention.evidence,
             match_method=resolved.match_method,
             taxonomy_added=resolved.created,
+            required_level=mention.required_level,
+            required_level_evidence=mention.required_level_evidence,
         ))
     return outcome

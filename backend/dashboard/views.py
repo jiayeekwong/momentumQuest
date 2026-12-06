@@ -26,10 +26,7 @@ from accounts.permissions import (
     IsAdminUserRole,
 )
 from scrape_jobs.models import JobCategory, MarketRole, Skill
-from job_listings.matching import (
-    effective_required_level, proficiency_value, requirement_weight,
-    skill_score,
-)
+from job_listings.matching import proficiency_value, requirement_weight, skill_score
 from job_listings.models import JobListing, ScrapeLog
 from scrape_jobs.serializers import ScrapeLogSerializer
 from resources import private_storage
@@ -487,9 +484,10 @@ UNSPECIFIED_LEVEL = 'UNSPECIFIED'
 def required_levels(scoped_jobs):
     """{skill_id: (required_level, distribution, assumed)} for adverts.
 
-    Each unstated advert contributes to Intermediate when resolving the market
-    requirement. Its raw count remains under UNSPECIFIED in the distribution,
-    and ``assumed`` tells the UI when that default affected the result.
+    Unstated adverts contribute to demand but never to a categorical
+    proficiency. When at least one advert states a level, the most common
+    explicit level is used; otherwise the requirement stays null and matching
+    is based on skill presence.
 
     The distribution comes back with it so the page can show the spread rather
     than asking the student to trust a single word.
@@ -508,24 +506,22 @@ def required_levels(scoped_jobs):
 
     resolved = {}
     for skill_id, distribution in spread.items():
-        # Resolve against effective levels, but never rewrite the evidence:
-        # callers still see how many adverts genuinely stated each level.
-        effective_distribution = {
+        explicit_distribution = {
             level: distribution.get(level, 0)
             for level in StudentSkill.SkillLevel.values
+            if distribution.get(level, 0)
         }
-        unstated_count = distribution.get(UNSPECIFIED_LEVEL, 0)
-        effective_distribution[StudentSkill.SkillLevel.INTERMEDIATE] += (
-            unstated_count
+        level = (
+            max(
+                explicit_distribution.items(),
+                key=lambda item: (item[1], proficiency_value(item[0])),
+            )[0]
+            if explicit_distribution else None
         )
-        level = max(
-            effective_distribution.items(),
-            key=lambda item: (item[1], proficiency_value(item[0])),
-        )[0]
         resolved[skill_id] = (
             level,
             distribution,
-            level == StudentSkill.SkillLevel.INTERMEDIATE and unstated_count > 0,
+            False,
         )
     return resolved
 
@@ -534,8 +530,9 @@ def readiness(student_level, required_level):
     """MATCHED / DEVELOPING / MISSING for one skill."""
     if student_level is None:
         return READINESS_MISSING
-    if proficiency_value(student_level) >= proficiency_value(
-            effective_required_level(required_level)):
+    if required_level is None:
+        return READINESS_MATCHED
+    if proficiency_value(student_level) >= proficiency_value(required_level):
         return READINESS_MATCHED
     return READINESS_DEVELOPING
 
@@ -687,9 +684,9 @@ def build_skill_gap(student, broad_area=None, role=None, use_saved_target=True):
         required_level, distribution, required_level_assumed = requirements.get(
             skill.id,
             (
-                StudentSkill.SkillLevel.INTERMEDIATE,
+                None,
                 {UNSPECIFIED_LEVEL: skill.demand_count},
-                True,
+                False,
             ),
         )
         student_level = owned_levels.get(skill.id)

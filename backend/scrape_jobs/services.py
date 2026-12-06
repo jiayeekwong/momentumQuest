@@ -13,9 +13,6 @@ from .title_normalizer import (
     extract_career_level, normalize_title, strip_recruiter_noise,
 )
 from job_listings.models import ScrapeLog
-from .skill_extractor import (
-    DIRECT_CANONICAL, infer_required_level,
-)
 
 
 # Every title that matches no rule lands here rather than being folded into a
@@ -283,11 +280,8 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
             "skill": skill,
             "matched_text": suggestion.evidence or suggestion.skill_name,
             "match_method": suggestion.match_method,
-            "required_level": infer_required_level(
-                skill_text,
-                [(suggestion.evidence or suggestion.skill_name,
-                  suggestion.match_method or DIRECT_CANONICAL),
-                 (suggestion.skill_name, DIRECT_CANONICAL)]),
+            "required_level": suggestion.required_level or None,
+            "required_level_evidence": suggestion.required_level_evidence,
         }
         for suggestion in extraction.skills
         if (skill := skills_by_id.get(suggestion.skill_id)) is not None
@@ -316,6 +310,8 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
                 match_method=evidence["match_method"],
                 required_level=level,
                 required_level_source=source,
+                required_level_evidence=(
+                    evidence["required_level_evidence"] if level else ""),
             )
             continue
 
@@ -327,7 +323,12 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
         if relation.required_level_source != JobSkill.RequiredLevelSource.MANUAL:
             relation.required_level = level
             relation.required_level_source = source
-            update_fields.extend(["required_level", "required_level_source"])
+            relation.required_level_evidence = (
+                evidence["required_level_evidence"] if level else "")
+            update_fields.extend([
+                "required_level", "required_level_source",
+                "required_level_evidence",
+            ])
         relation.save(update_fields=update_fields)
 
     return listing, created

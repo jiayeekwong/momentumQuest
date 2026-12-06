@@ -28,6 +28,10 @@ from datetime import date
 
 from django.conf import settings
 
+# 1.6 separates resume-processing consent from the student's accuracy
+# declaration and requires an explicit proficiency selection for every skill
+# the student keeps.
+#
 # 1.5 adds resume-derived skills to the profile as self-declared evidence. The
 # resume is deleted immediately after parsing and only confirmed catalogue
 # skills and levels are retained.
@@ -45,7 +49,16 @@ from django.conf import settings
 # document function asks for its acknowledgement at the point of use and
 # records it against whatever version is current, so the next upload is itself
 # the re-acknowledgement.
-CURRENT_VERSION = "1.5"
+CURRENT_VERSION = "1.6"
+
+RESUME_ACCURACY_DECLARATION_VERSION = "1.0"
+RESUME_ACCURACY_DECLARATION = (
+    "I confirm that the skills I selected and the proficiency levels I "
+    "declared are accurate to the best of my knowledge. I understand that "
+    "this information is self-declared and may be used for skill-gap "
+    "analysis, learning recommendations and job recommendations. I can "
+    "correct this information later."
+)
 
 # Shown on the sign-up screen above the consent checkboxes. Kept short on
 # purpose: the full notice is one click away, and a wall of text at the point
@@ -1172,6 +1185,64 @@ def _resume_skills_are_self_declared(notice):
 
 
 NOTICES["1.5"] = _resume_skills_are_self_declared(NOTICES["1.4"])
+
+
+def _separate_resume_declaration(notice):
+    """1.6: distinguish file-processing consent from claim accuracy."""
+    import copy
+
+    updated = copy.deepcopy(notice)
+    updated["version"] = "1.6"
+    updated["effective_date"] = date(2026, 12, 6)
+    updated["summary"] = (
+        "MomentumQuest processes your personal and academic information to provide "
+        "skill profiles, learning recommendations and job-matching functions.\n\n"
+        "A resume uploaded for skill recognition is deleted as soon as it is read. "
+        "You choose Beginner, Intermediate or Advanced for every recognised skill "
+        "you keep, then separately confirm that those self-declared claims are "
+        "accurate to the best of your knowledge.\n\n"
+        "When you apply for a job, the separate CV application flow keeps and "
+        "shares that CV only with the employer receiving the application."
+    )
+    updated["resume_notice"] = {
+        "heading": "Resume skill recognition",
+        "body": (
+            "MomentumQuest reads this resume to recognise skills from its standard "
+            "skill catalogue. The resume file is deleted immediately after reading; "
+            "its contact details, employment history and other text are not kept.\n\n"
+            "You remove incorrect suggestions and explicitly choose Beginner, "
+            "Intermediate or Advanced for every skill you keep. Confirmed skills "
+            "and levels are self-declared, not independently verified, and are used "
+            "in your profile, skill gaps and job matching immediately. A newly "
+            "confirmed resume replaces skills declared from an older resume."
+        ),
+        "acknowledgement": (
+            "I agree to MomentumQuest processing this resume to identify skills. "
+            "The uploaded file will be deleted after processing, and only the "
+            "information I confirm will be retained and used for my profile and "
+            "recommendations."
+        ),
+        "accuracy_declaration": RESUME_ACCURACY_DECLARATION,
+        "accuracy_declaration_version": RESUME_ACCURACY_DECLARATION_VERSION,
+    }
+
+    for section in updated["sections"]:
+        heading = section.get("heading", "")
+        if heading.startswith("5. Self-Declared Certificate and Resume Skills"):
+            section["blocks"].append(_p(
+                "Before resume skills are added, the student must explicitly select "
+                "a proficiency for every retained skill and separately declare that "
+                "the selected skills and levels are accurate to the best of their "
+                "knowledge. MomentumQuest records the declaration version, wording, "
+                "time and confirmed claims as historical evidence. Students may "
+                "correct their live profile by confirming a later resume or removing "
+                "the active resume source."
+            ))
+
+    return updated
+
+
+NOTICES["1.6"] = _separate_resume_declaration(NOTICES["1.5"])
 
 
 def get_notice(version=None):

@@ -19,12 +19,8 @@ const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
   ADVANCED: 'Advanced',
 };
 
-const requiredLevelLabel = (
-  level: ProficiencyLevel | null,
-  assumed = false,
-): string => {
-  const effectiveLevel = level ?? 'INTERMEDIATE';
-  return `${LEVEL_LABEL[effectiveLevel]}${assumed || !level ? ' (assumed)' : ''}`;
+const requiredLevelLabel = (level: ProficiencyLevel | null): string => {
+  return level ? LEVEL_LABEL[level] : 'Level not stated';
 };
 
 interface DemandSkill {
@@ -742,9 +738,9 @@ export default function SkillGapPage() {
                                 key={skill.skill_id}
                                 variant={skill.readiness_status === 'MATCHED' ? 'success' : 'warning'}
                                 className="bg-white px-3 py-1.5 flex items-center gap-1.5"
-                                title={skill.required_level_assumed
-                                  ? 'Advert does not state a level; Intermediate default applied'
-                                  : `Market asks ${requiredLevelLabel(skill.required_level)}`}
+                                title={skill.required_level
+                                  ? `Market asks ${requiredLevelLabel(skill.required_level)}`
+                                  : 'Advert level not stated; skill presence is matched'}
                               >
                                 <CheckCircle2 size={14} /> {skill.skill}
                                 {' · '}
@@ -753,7 +749,6 @@ export default function SkillGapPage() {
                                   <span className="font-normal opacity-70">
                                     {` of ${requiredLevelLabel(
                                       skill.required_level,
-                                      skill.required_level_assumed,
                                     )}`}
                                   </span>
                                 )}
@@ -802,11 +797,9 @@ export default function SkillGapPage() {
                               {gapSkill.readiness_status === 'DEVELOPING'
                                 ? `${LEVEL_LABEL[gapSkill.student_level!]} → ${requiredLevelLabel(
                                   gapSkill.required_level,
-                                  gapSkill.required_level_assumed,
                                 )}`
                                 : `Needs ${requiredLevelLabel(
                                   gapSkill.required_level,
-                                  gapSkill.required_level_assumed,
                                 )}`}
                             </span>
                           </div>

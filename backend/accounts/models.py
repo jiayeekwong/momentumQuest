@@ -335,7 +335,9 @@ class StudentSkill(models.Model):
 
     student     = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='student_skills')
     skill       = models.ForeignKey('scrape_jobs.Skill', on_delete=models.CASCADE, related_name='student_skills')
-    skill_level = models.CharField(max_length=20, choices=SkillLevel.choices, default=SkillLevel.BEGINNER)
+    # Every source must provide a level explicitly. A database default would
+    # turn an omitted student decision into a silent Beginner claim.
+    skill_level = models.CharField(max_length=20, choices=SkillLevel.choices)
 
     class Meta:
         unique_together = ('student', 'skill')

@@ -391,41 +391,18 @@ _AFTER_LEVEL_PATTERNS = {
     ),
 }
 
-_YEARS_BEFORE = re.compile(
-    r"(?:minimum(?:\s+of)?|at\s+least)?\s*(?P<years>\d{1,2})\s*\+?\s*"
-    r"(?:years?|yrs?)(?:\s+of)?(?:\s+(?:hands-on|professional|practical|relevant))?"
-    r"(?:\s+experience)?\s+(?:in|with|using)\s*$",
-    re.IGNORECASE,
-)
-_YEARS_AFTER = re.compile(
-    r"^\s*(?:\(|:|[-\u2013\u2014])?\s*"
-    r"(?:minimum(?:\s+of)?|at\s+least)?\s*(?P<years>\d{1,2})\s*\+?\s*"
-    r"(?:years?|yrs?)(?:\s+of)?(?:\s+(?:hands-on|professional|practical|relevant))?"
-    r"(?:\s+experience)?",
-    re.IGNORECASE,
-)
-
-
-def _level_for_years(value):
-    years = int(value)
-    if years >= 5:
-        return "ADVANCED"
-    if years >= 2:
-        return "INTERMEDIATE"
-    return "BEGINNER"
-
-
-def infer_required_level(text, terms):
-    """Return an explicitly stated level for one skill, or ``None``.
+def infer_required_level_with_evidence(text, terms):
+    """Return ``(level, exact_excerpt)`` for one skill, or ``(None, "")``.
 
     ``terms`` is the canonical name plus active aliases for that skill. Only a
     cue immediately beside one of those terms is considered. Generic wording
     elsewhere in the advert and the job title's career level are intentionally
-    ignored. If the advert makes several statements, the strongest explicit
-    requirement wins.
+    ignored. Years are retained as experience requirements, not converted into
+    a proficiency claim. If the advert makes several explicit statements, the
+    strongest requirement wins.
     """
     if not text or not terms:
-        return None
+        return None, ""
 
     # Descriptions are sanitized HTML. Replacing tags with spaces prevents
     # adjacent list items ("advanced Python" / "basic SQL") from becoming one
@@ -436,21 +413,34 @@ def infer_required_level(text, terms):
 
     for term, _method in terms:
         for found in _term_pattern(term).finditer(plain):
-            before = plain[max(0, found.start() - 100):found.start()]
+            before_start = max(0, found.start() - 100)
+            before = plain[before_start:found.start()]
             after = plain[found.end():found.end() + 100]
 
-            years = _YEARS_BEFORE.search(before) or _YEARS_AFTER.search(after)
-            if years:
-                inferred.append(_level_for_years(years.group("years")))
-
             for level in ("ADVANCED", "INTERMEDIATE", "BEGINNER"):
-                if (_BEFORE_LEVEL_PATTERNS[level].search(before)
-                        or _AFTER_LEVEL_PATTERNS[level].search(after)):
-                    inferred.append(level)
+                before_match = _BEFORE_LEVEL_PATTERNS[level].search(before)
+                if before_match:
+                    excerpt = plain[
+                        before_start + before_match.start():found.end()
+                    ].strip()
+                    inferred.append((level, excerpt[:500]))
+
+                after_match = _AFTER_LEVEL_PATTERNS[level].search(after)
+                if after_match:
+                    excerpt = plain[
+                        found.start():found.end() + after_match.end()
+                    ].strip()
+                    inferred.append((level, excerpt[:500]))
 
     if not inferred:
-        return None
-    return max(inferred, key=_LEVEL_RANK.get)
+        return None, ""
+    return max(inferred, key=lambda item: _LEVEL_RANK[item[0]])
+
+
+def infer_required_level(text, terms):
+    """Return an evidence-backed categorical proficiency, or ``None``."""
+    level, _evidence = infer_required_level_with_evidence(text, terms)
+    return level
 
 
 def extract_skill_matches(text, terms_by_skill=None):

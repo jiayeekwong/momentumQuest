@@ -318,7 +318,7 @@ GEMINI_SKILL_EXTRACTION_ENABLED = os.getenv(
 GEMINI_SKILL_MODEL = os.getenv(
     "GEMINI_SKILL_MODEL", "gemini-3.8-flash").strip()
 GEMINI_SKILL_PROMPT_VERSION = os.getenv(
-    "GEMINI_SKILL_PROMPT_VERSION", "skills-v1").strip()
+    "GEMINI_SKILL_PROMPT_VERSION", "skills-v2").strip()
 GEMINI_SKILL_TIMEOUT_SECONDS = float(os.getenv(
     "GEMINI_SKILL_TIMEOUT_SECONDS", "20"))
 GEMINI_SKILL_MAX_DESCRIPTION_CHARS = int(os.getenv(

@@ -147,7 +147,8 @@ class GeminiSkillPipelineTests(TestCase):
             '{"skills":[{"canonical_name":"Python",'
             '"surface_form":"Python","evidence":"Python",'
             '"skill_type":"Programming language","category":"Languages",'
-            '"stackoverflow_tag":"python"}]}'
+            '"stackoverflow_tag":"python","required_level":"ADVANCED",'
+            '"required_level_evidence":"Strong Python experience"}]}'
         )
         client = Mock()
         client.interactions.create.return_value = interaction
@@ -156,11 +157,32 @@ class GeminiSkillPipelineTests(TestCase):
             "Strong Python experience is required for this role.")
 
         self.assertEqual([row.canonical_name for row in mentions], ["Python"])
+        self.assertEqual(mentions[0].required_level, "ADVANCED")
+        self.assertEqual(
+            mentions[0].required_level_evidence, "Strong Python experience")
         kwargs = client.interactions.create.call_args.kwargs
         self.assertFalse(kwargs["store"])
         self.assertEqual(kwargs["response_format"]["mime_type"],
                          "application/json")
         self.assertIn("schema", kwargs["response_format"])
+
+    def test_mismatched_level_is_left_unstated(self):
+        interaction = Mock()
+        interaction.output_text = (
+            '{"skills":[{"canonical_name":"Python",'
+            '"surface_form":"Python","evidence":"Python",'
+            '"skill_type":"Programming language","category":"Languages",'
+            '"stackoverflow_tag":"python","required_level":"ADVANCED",'
+            '"required_level_evidence":"proficient in Python"}]}'
+        )
+        client = Mock()
+        client.interactions.create.return_value = interaction
+
+        mentions = GeminiSkillExtractor(client=client).extract(
+            "Candidates must be proficient in Python.")
+
+        self.assertEqual(mentions[0].required_level, "")
+        self.assertEqual(mentions[0].required_level_evidence, "")
 
     def test_known_and_verified_new_skills_are_both_returned(self):
         Skill.objects.create(skill_name="Python", skill_category="Languages")
@@ -168,7 +190,9 @@ class GeminiSkillPipelineTests(TestCase):
         extractor.extract.return_value = [
             TechnicalSkillMention(
                 canonical_name="Python", surface_form="Python",
-                evidence="Python", skill_type="Programming language"),
+                evidence="Python", skill_type="Programming language",
+                required_level="ADVANCED",
+                required_level_evidence="Advanced Python"),
             TechnicalSkillMention(
                 canonical_name="LangGraph", surface_form="LangGraph",
                 evidence="LangGraph", skill_type="Framework",
@@ -234,7 +258,9 @@ class ScrapedJobGeminiIntegrationTests(TestCase):
         extract.return_value = [
             TechnicalSkillMention(
                 canonical_name="Python", surface_form="Python",
-                evidence="Python", skill_type="Programming language"),
+                evidence="Python", skill_type="Programming language",
+                required_level="ADVANCED",
+                required_level_evidence="Advanced Python"),
             TechnicalSkillMention(
                 canonical_name="LangGraph", surface_form="LangGraph",
                 evidence="LangGraph", skill_type="Framework",
@@ -259,3 +285,8 @@ class ScrapedJobGeminiIntegrationTests(TestCase):
         link = JobSkill.objects.get(
             job=listing, skill__skill_name="LangGraph")
         self.assertEqual(link.match_method, "GEMINI_STACKOVERFLOW")
+        python_link = JobSkill.objects.get(
+            job=listing, skill__skill_name="Python")
+        self.assertEqual(python_link.required_level, "ADVANCED")
+        self.assertEqual(
+            python_link.required_level_evidence, "Advanced Python")

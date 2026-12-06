@@ -49,6 +49,7 @@ class JobSkillAdmin(admin.ModelAdmin):
         "skill__skill_category",
     )
     search_fields = ("job__job_title", "skill__skill_name")
+    readonly_fields = ("required_level_evidence",)
 
     def save_model(self, request, obj, form, change):
         if "required_level" in form.changed_data:
@@ -56,6 +57,7 @@ class JobSkillAdmin(admin.ModelAdmin):
                 JobSkill.RequiredLevelSource.MANUAL
                 if obj.required_level else
                 JobSkill.RequiredLevelSource.NOT_STATED)
+            obj.required_level_evidence = ""
         super().save_model(request, obj, form, change)
 
 

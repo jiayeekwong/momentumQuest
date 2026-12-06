@@ -1696,17 +1696,17 @@ class ProficiencyAwareSkillGapTests(TestCase):
         self.assertEqual(rows['Python']['level_distribution'],
                          {'INTERMEDIATE': 2, 'ADVANCED': 4})
 
-    def test_unstated_levels_use_a_disclosed_intermediate_assumption(self):
+    def test_unstated_levels_use_skill_presence_only(self):
         JobSkill.objects.filter(skill=self.docker).update(required_level=None)
         self.hold(self.docker, 'BEGINNER')
 
         _data, rows = self.rows()
 
-        self.assertEqual(rows['Docker']['required_level'], 'INTERMEDIATE')
-        self.assertTrue(rows['Docker']['required_level_assumed'])
+        self.assertIsNone(rows['Docker']['required_level'])
+        self.assertFalse(rows['Docker']['required_level_assumed'])
         self.assertEqual(rows['Docker']['level_distribution'],
                          {'UNSPECIFIED': 6})
-        self.assertEqual(rows['Docker']['readiness_status'], 'DEVELOPING')
+        self.assertEqual(rows['Docker']['readiness_status'], 'MATCHED')
 
     def test_effective_level_tie_prefers_the_higher_explicit_level(self):
         links = list(JobSkill.objects.filter(skill=self.python).order_by('id'))

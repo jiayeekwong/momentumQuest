@@ -502,10 +502,9 @@ class SkillExtractionView(APIView):
     written instead of retyping it.
 
     A suggestion, not a decision. The response is loaded into an editable list
-    that the company then corrects, for one reason the extractor cannot solve:
-    it recognises that a skill is wanted but never at what level, and the
-    level is what candidates are scored against. Replacing the field outright
-    would silently score every company listing at the Intermediate default.
+    that the company can correct. Evidence-backed proficiency is pre-filled
+    when the description explicitly states it; otherwise the level remains
+    empty and matching uses skill presence.
 
     Gemini reads the description in context. Candidates already in the local
     canonical/alias taxonomy are accepted immediately; an unknown candidate is
@@ -545,7 +544,9 @@ class SkillExtractionView(APIView):
                  "skill_category": skill.skill_category,
                  "evidence": skill.evidence,
                  "match_method": skill.match_method,
-                 "taxonomy_added": skill.taxonomy_added}
+                 "taxonomy_added": skill.taxonomy_added,
+                 "required_level": skill.required_level or None,
+                 "required_level_evidence": skill.required_level_evidence}
                 for skill in sorted(outcome.skills,
                                     key=lambda row: row.skill_name.casefold())
             ],

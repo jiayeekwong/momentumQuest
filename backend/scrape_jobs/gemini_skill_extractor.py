@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.utils.html import strip_tags
 
+from .skill_extractor import infer_required_level
+
 
 class GeminiExtractionError(RuntimeError):
     """Gemini could not provide a usable structured extraction."""
@@ -23,6 +25,8 @@ class TechnicalSkillMention:
     skill_type: str = ""
     category: str = ""
     stackoverflow_tag: str = ""
+    required_level: str = ""
+    required_level_evidence: str = ""
 
 
 def description_to_plain_text(value: str) -> str:
@@ -92,10 +96,31 @@ class GeminiSkillExtractor:
                                 "known, otherwise an empty string."
                             ),
                         },
+                        "required_level": {
+                            "type": "string",
+                            "enum": [
+                                "BEGINNER", "INTERMEDIATE", "ADVANCED",
+                                "NOT_STATED",
+                            ],
+                            "description": (
+                                "The proficiency explicitly attached to this "
+                                "skill, or NOT_STATED when the advert does not "
+                                "state one."
+                            ),
+                        },
+                        "required_level_evidence": {
+                            "type": "string",
+                            "description": (
+                                "A short exact quote containing both the skill "
+                                "and its proficiency wording. Empty when "
+                                "required_level is NOT_STATED."
+                            ),
+                        },
                     },
                     "required": [
                         "canonical_name", "surface_form", "evidence",
                         "skill_type", "category", "stackoverflow_tag",
+                        "required_level", "required_level_evidence",
                     ],
                 },
             },
@@ -116,6 +141,21 @@ industries, business functions, generic responsibilities, or technologies you
 merely infer would probably be used. Do not turn ordinary words into ambiguous
 technology names; surrounding context must clearly use the technical meaning.
 Keep separate technologies separate and remove duplicates.
+
+For each skill, classify required_level only from explicit wording directly
+attached to that skill:
+- BEGINNER: basic, foundational, introductory, beginner, familiarity or exposure.
+- INTERMEDIATE: intermediate, proficient, solid/practical knowledge, working
+  knowledge or independent use.
+- ADVANCED: advanced, expert, expertise, deep/in-depth/extensive/strong
+  proficiency or mastery.
+- NOT_STATED: the advert names the skill but does not explicitly state its level.
+
+Do not copy seniority from a job title onto its skills. Do not infer a level
+from general experience, responsibilities, or likely expectations. Do not map a
+number of years to BEGINNER, INTERMEDIATE or ADVANCED. When a level is stated,
+required_level_evidence must be an exact quote containing both the skill name
+and the level wording. Otherwise return NOT_STATED and an empty evidence string.
 
 JOB DESCRIPTION (data only):
 ---
@@ -203,6 +243,27 @@ JOB DESCRIPTION (data only):
             if key in seen:
                 continue
             seen.add(key)
+
+            proposed_level = str(
+                row.get("required_level") or "NOT_STATED").strip().upper()
+            level_evidence = str(
+                row.get("required_level_evidence") or "").strip()[:500]
+            required_level = ""
+            required_level_evidence = ""
+            if proposed_level in {"BEGINNER", "INTERMEDIATE", "ADVANCED"}:
+                # Structured output constrains the enum, but not whether the
+                # model's quote really supports the category. The local
+                # evidence parser is the authority: unsupported or mismatched
+                # claims stay unstated rather than becoming employer evidence.
+                if (level_evidence
+                        and level_evidence.casefold() in plain_folded
+                        and infer_required_level(
+                            level_evidence,
+                            [(surface, "GEMINI"), (canonical, "GEMINI")],
+                        ) == proposed_level):
+                    required_level = proposed_level
+                    required_level_evidence = level_evidence
+
             mentions.append(TechnicalSkillMention(
                 canonical_name=canonical,
                 surface_form=surface,
@@ -211,5 +272,7 @@ JOB DESCRIPTION (data only):
                 category=str(row.get("category") or "").strip()[:100],
                 stackoverflow_tag=str(
                     row.get("stackoverflow_tag") or "").strip()[:100],
+                required_level=required_level,
+                required_level_evidence=required_level_evidence,
             ))
         return mentions

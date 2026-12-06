@@ -501,8 +501,7 @@ class ResumeSkillEvidence(models.Model):
     skill = models.ForeignKey(
         Skill, on_delete=models.CASCADE, related_name="resume_evidence")
     claimed_level = models.CharField(
-        max_length=20, choices=StudentSkill.SkillLevel.choices,
-        default=StudentSkill.SkillLevel.BEGINNER)
+        max_length=20, choices=StudentSkill.SkillLevel.choices)
     created_time = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -521,6 +520,40 @@ class ResumeSkillEvidence(models.Model):
     def __str__(self):
         return (f"{self.resume_import_id}: {self.skill.skill_name} "
                 f"= {self.claimed_level}")
+
+
+class ResumeAccuracyDeclaration(models.Model):
+    """Immutable evidence of the claims a student explicitly confirmed.
+
+    This is deliberately not a UserConsent: permission to process a resume and
+    a declaration that selected claims are accurate are different decisions.
+    The snapshot preserves what was asserted even if a later resume supersedes
+    the profile evidence.
+    """
+
+    resume_import = models.OneToOneField(
+        ResumeImport, on_delete=models.CASCADE,
+        related_name="accuracy_declaration")
+    student = models.ForeignKey(
+        Student, on_delete=models.CASCADE,
+        related_name="resume_accuracy_declarations")
+    declaration_version = models.CharField(max_length=20)
+    declaration_text = models.TextField()
+    claims_snapshot = models.JSONField(default=list)
+    accepted_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-accepted_at"]
+
+    def save(self, *args, **kwargs):
+        if self.pk and type(self).objects.filter(pk=self.pk).exists():
+            raise ValueError("Resume accuracy declarations are immutable.")
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return (f"{self.student} - resume {self.resume_import_id} "
+                f"declaration {self.declaration_version}")
 
 
 class SubjectSkillMapping(models.Model):
