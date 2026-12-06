@@ -22,12 +22,16 @@ done.
 
 import collections
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from job_listings.models import JobListing, JobSkill
 from scrape_jobs.skill_extractor import (
-    build_skill_terms, extract_skill_matches, infer_required_level)
+    DIRECT_CANONICAL, build_skill_terms, infer_required_level)
+from scrape_jobs.skill_pipeline import extract_description_skills
+from scrape_jobs.models import Skill
+from scrape_jobs.skill_taxonomy import SkillTaxonomyService
 
 
 class Command(BaseCommand):
@@ -64,12 +68,17 @@ class Command(BaseCommand):
         # mean committing under a server-side cursor, which closes it.
         ids = list(listings.values_list("id", flat=True))
 
+        taxonomy_service = None
+        if (settings.GEMINI_SKILL_EXTRACTION_ENABLED and
+                settings.GEMINI_API_KEY):
+            taxonomy_service = SkillTaxonomyService()
+
         if options["dry_run"]:
             with transaction.atomic():
-                stats = self._reextract(ids, terms)
+                stats = self._reextract(ids, terms, taxonomy_service)
                 transaction.set_rollback(True)
         else:
-            stats = self._reextract(ids, terms)
+            stats = self._reextract(ids, terms, taxonomy_service)
 
         touched, removed, added, level_changes = stats
         self.stdout.write(self.style.SUCCESS(
@@ -89,7 +98,7 @@ class Command(BaseCommand):
             for name, count in added.most_common(show):
                 self.stdout.write("    +%-4d %s" % (count, name))
 
-    def _reextract(self, ids, terms):
+    def _reextract(self, ids, terms, taxonomy_service=None):
         """Re-extract skills and explicit proficiency cues in chunks.
 
         One transaction per chunk rather than one for the whole command: a run
@@ -103,6 +112,23 @@ class Command(BaseCommand):
 
         for start in range(0, len(ids), self.CHUNK):
             batch = ids[start:start + self.CHUNK]
+
+            # Gemini and Stack Overflow are network calls, so complete them
+            # before opening the chunk's write transaction. A slow upstream
+            # must not hold locks on two hundred adverts. The configured
+            # legacy fallback reuses the already-built term index.
+            prepared = []
+            skill_ids = set()
+            for listing in JobListing.objects.filter(id__in=batch):
+                skill_text = (
+                    f"{listing.job_title} {listing.description or ''}")
+                outcome = extract_description_skills(
+                    skill_text, legacy_terms=terms,
+                    taxonomy_service=taxonomy_service)
+                prepared.append((listing, skill_text, outcome))
+                skill_ids.update(row.skill_id for row in outcome.skills)
+            skills_by_id = Skill.objects.in_bulk(skill_ids)
+
             with transaction.atomic():
                 # The chunk's existing links in one query rather than one per
                 # advert. Another few thousand round trips otherwise, for rows
@@ -113,20 +139,22 @@ class Command(BaseCommand):
                     existing_by_job.setdefault(
                         relation.job_id, {})[relation.skill_id] = relation
 
-                for listing in JobListing.objects.filter(id__in=batch):
-                    skill_text = (
-                        f"{listing.job_title} {listing.description or ''}")
-                    matches = extract_skill_matches(
-                        skill_text, terms_by_skill=terms)
+                for listing, skill_text, outcome in prepared:
                     matched_by_id = {
-                        skill.id: {
+                        suggestion.skill_id: {
                             "skill": skill,
-                            "matched_text": matched_text,
-                            "match_method": match_method,
+                            "matched_text": (
+                                suggestion.evidence or suggestion.skill_name),
+                            "match_method": suggestion.match_method,
                             "required_level": infer_required_level(
-                                skill_text, terms.get(skill, [])),
+                                skill_text,
+                                [(suggestion.evidence or suggestion.skill_name,
+                                  suggestion.match_method or DIRECT_CANONICAL),
+                                 (suggestion.skill_name, DIRECT_CANONICAL)]),
                         }
-                        for skill, matched_text, match_method in matches
+                        for suggestion in outcome.skills
+                        if (skill := skills_by_id.get(
+                            suggestion.skill_id)) is not None
                     }
 
                     existing = existing_by_job.get(listing.id, {})

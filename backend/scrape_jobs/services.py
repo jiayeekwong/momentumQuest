@@ -14,7 +14,7 @@ from .title_normalizer import (
 )
 from job_listings.models import ScrapeLog
 from .skill_extractor import (
-    build_skill_terms, extract_skill_matches, infer_required_level,
+    DIRECT_CANONICAL, infer_required_level,
 )
 
 
@@ -197,7 +197,7 @@ def classify_market_role(job_title, description, index=None):
     return classify_listing(job_title, description, index or build_index())
 
 
-def save_scraped_job(job_data, index=None, terms=None):
+def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
     """Save one scraped job (into JobListing) and its matched skills.
 
     Scraped jobs are stored in JobListing with source_type='SCRAPED' and no
@@ -218,6 +218,17 @@ def save_scraped_job(job_data, index=None, terms=None):
 
     if not job_title or not source_url:
         return None, False
+
+    # Gemini is intentionally called before the listing write. With the
+    # legacy fallback disabled, an upstream outage must not leave behind a
+    # half-saved advert with every skill silently removed. Unknown Gemini
+    # candidates are resolved/published by the same taxonomy service used by
+    # the company form before they reach JobSkill.
+    skill_text = f"{job_title} {job_data.get('description', '')}"
+    from .skill_pipeline import extract_description_skills
+    extraction = extract_description_skills(
+        skill_text, legacy_terms=terms,
+        taxonomy_service=taxonomy_service)
 
     category_name = classify_job_category(job_title)
     job_category = get_or_create_job_category(category_name)
@@ -265,18 +276,21 @@ def save_scraped_job(job_data, index=None, terms=None):
     # Explicit text levels are recalculated when an advert changes. A level a
     # reviewer set manually is preserved: re-scraping is not a reason to
     # overwrite a human decision.
-    terms = terms or build_skill_terms()
-    skill_text = f"{job_title} {job_data.get('description', '')}"
-    matches = extract_skill_matches(skill_text, terms_by_skill=terms)
+    skills_by_id = Skill.objects.in_bulk(
+        [row.skill_id for row in extraction.skills])
     matched = {
-        skill.id: {
+        suggestion.skill_id: {
             "skill": skill,
-            "matched_text": matched_text,
-            "match_method": match_method,
+            "matched_text": suggestion.evidence or suggestion.skill_name,
+            "match_method": suggestion.match_method,
             "required_level": infer_required_level(
-                skill_text, terms.get(skill, [])),
+                skill_text,
+                [(suggestion.evidence or suggestion.skill_name,
+                  suggestion.match_method or DIRECT_CANONICAL),
+                 (suggestion.skill_name, DIRECT_CANONICAL)]),
         }
-        for skill, matched_text, match_method in matches
+        for suggestion in extraction.skills
+        if (skill := skills_by_id.get(suggestion.skill_id)) is not None
     }
     matched_ids = set(matched)
 
@@ -336,8 +350,17 @@ def save_scraped_jobs(jobs, index=None, terms=None):
     index = index or build_index()
     terms = terms or build_skill_terms()
 
+    taxonomy_service = None
+    from django.conf import settings
+    if (settings.GEMINI_SKILL_EXTRACTION_ENABLED and
+            settings.GEMINI_API_KEY):
+        from .skill_taxonomy import SkillTaxonomyService
+        taxonomy_service = SkillTaxonomyService()
+
     for job_data in jobs:
-        _, created = save_scraped_job(job_data, index=index, terms=terms)
+        _, created = save_scraped_job(
+            job_data, index=index, terms=terms,
+            taxonomy_service=taxonomy_service)
         if created:
             created_count += 1
         else:

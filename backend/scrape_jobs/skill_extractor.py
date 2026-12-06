@@ -316,6 +316,20 @@ def _term_pattern(term):
     return re.compile(left + re.escape(term) + right, re.IGNORECASE)
 
 
+def term_is_accepted_in_context(text, term):
+    """Public context gate for a known overloaded canonical name or alias.
+
+    The Gemini taxonomy resolver still needs this small piece of the legacy
+    extractor: an alias marked ``requires_context`` is deliberately not a
+    global synonym. Reusing the same guard prevents, for example, a generic
+    Gemini mention from resolving to an AI coding tool without coding context.
+    """
+    if not text or not term:
+        return False
+    return any(_accepted_in_context(text, found)
+               for found in _term_pattern(term).finditer(text))
+
+
 # A required level is inferred only from wording attached to the skill itself.
 # Job seniority is deliberately not used: a senior analyst may need advanced
 # SQL and only basic cloud familiarity, so one title-level label cannot be

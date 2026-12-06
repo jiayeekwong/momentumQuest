@@ -16,6 +16,11 @@ psycopg2-binary==2.9.12
 # Environment variables
 python-dotenv==1.2.2
 
+# Official Gemini API SDK. Skill extraction uses structured JSON output and
+# imports the client lazily, so deployments without a configured key can still
+# run the deterministic fallback while credentials are being rolled out.
+google-genai==3.7.0
+
 # TLS certificate authority bundle. This release removes trust for the
 # compromised eMudhra intermediates disclosed in October 2026.
 certifi==2026.10.23

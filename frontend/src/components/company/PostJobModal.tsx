@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Briefcase, Calendar, CheckCircle2, MapPin, Plus, X } from 'lucide-react';
+import { Briefcase, Calendar, CheckCircle2, MapPin, Plus, Sparkles, X } from 'lucide-react';
 import { apiFetch, API_BASE } from '@/src/lib/apiFetch';
 import { Button, Input } from '@/src/components/ui';
 import { RichTextEditor } from '@/src/components/RichTextEditor';
@@ -17,6 +17,23 @@ interface RequiredSkill {
 interface JobCategory {
   id: number;
   category_name: string;
+}
+
+interface SkillExtractionResponse {
+  skills: Array<{
+    skill_id: number;
+    skill_name: string;
+    skill_category: string;
+    taxonomy_added: boolean;
+  }>;
+  unverified: Array<{
+    skill_name: string;
+    reason: string;
+    temporary: boolean;
+  }>;
+  mode: 'gemini' | 'legacy';
+  degraded: boolean;
+  degraded_reason: string;
 }
 
 export interface PostedJob {
@@ -75,6 +92,8 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
   const [skillInput, setSkillInput] = useState('');
   const [skills, setSkills] = useState<RequiredSkill[]>([]);
   const [skillLevel, setSkillLevel] = useState<SkillLevel>('INTERMEDIATE');
+  const [extractingSkills, setExtractingSkills] = useState(false);
+  const [skillExtractionMessage, setSkillExtractionMessage] = useState('');
   const successTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -117,6 +136,8 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
     setSkillInput('');
     setSkills([]);
     setSkillLevel('INTERMEDIATE');
+    setExtractingSkills(false);
+    setSkillExtractionMessage('');
   };
 
   const addSkill = () => {
@@ -126,6 +147,62 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
     }
     setSkills(current => [...current, { name: trimmed, level: skillLevel }]);
     setSkillInput('');
+  };
+
+  const extractSkills = async () => {
+    setSkillExtractionMessage('');
+    setError('');
+    setExtractingSkills(true);
+    try {
+      const response = await apiFetch('/api/job-listings/skills/extract/', {
+        method: 'POST',
+        body: JSON.stringify({ text: description }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setSkillExtractionMessage(formatApiError(data));
+        return;
+      }
+
+      const result = data as SkillExtractionResponse;
+      const existingNames = new Set(skills.map(skill => skill.name.toLowerCase()));
+      const newSuggestions = (result.skills ?? []).filter(suggestion => {
+        const key = suggestion.skill_name.toLowerCase();
+        if (existingNames.has(key)) return false;
+        existingNames.add(key);
+        return true;
+      });
+      setSkills(current => {
+        const names = new Set(current.map(skill => skill.name.toLowerCase()));
+        const next = [...current];
+        for (const suggestion of newSuggestions) {
+          if (!names.has(suggestion.skill_name.toLowerCase())) {
+            next.push({ name: suggestion.skill_name, level: null });
+            names.add(suggestion.skill_name.toLowerCase());
+          }
+        }
+        return next;
+      });
+
+      const added = newSuggestions.length;
+      const messages = [
+        added > 0
+          ? `Added ${added} skill suggestion${added === 1 ? '' : 's'}. Set the required proficiency for each one.`
+          : 'No new skill suggestions were found.',
+      ];
+      if (result.unverified?.length) {
+        const names = result.unverified.slice(0, 3).map(item => item.skill_name).join(', ');
+        messages.push(`Not added because Stack Overflow could not verify them: ${names}${result.unverified.length > 3 ? ', …' : ''}.`);
+      }
+      if (result.degraded) {
+        messages.push('Gemini was unavailable, so the temporary rules-based fallback was used.');
+      }
+      setSkillExtractionMessage(messages.join(' '));
+    } catch {
+      setSkillExtractionMessage('Network error while extracting skills. Please try again.');
+    } finally {
+      setExtractingSkills(false);
+    }
   };
 
   const close = () => {
@@ -293,6 +370,27 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
                     <div className="space-y-2">
                       <label className="block text-[10px] font-black uppercase tracking-widest text-neutral-900">Job Description</label>
                       <RichTextEditor value={description} onChange={setDescription} minHeight={150} />
+                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-9"
+                          onClick={extractSkills}
+                          isLoading={extractingSkills}
+                          disabled={extractingSkills || submitting}
+                        >
+                          <Sparkles size={15} />
+                          {extractingSkills ? 'Extracting skills...' : 'Extract skills with Gemini'}
+                        </Button>
+                        <p className="text-xs text-neutral-500">
+                          Unknown technologies are added only after Stack Overflow verification.
+                        </p>
+                      </div>
+                      {skillExtractionMessage && (
+                        <p role="status" className="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-800">
+                          {skillExtractionMessage}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-3">
@@ -346,7 +444,7 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
 
                   <div className="flex gap-3 border-t border-neutral-100 p-5 sm:px-7">
                     <Button type="button" variant="outline" fullWidth onClick={close} disabled={submitting}>Cancel</Button>
-                    <Button type="submit" fullWidth isLoading={submitting} disabled={submitting}>
+                    <Button type="submit" fullWidth isLoading={submitting} disabled={submitting || extractingSkills}>
                       <Briefcase size={16} /> {submitting ? 'Posting...' : 'Post Job'}
                     </Button>
                   </div>

@@ -157,6 +157,8 @@ class JobSkill(models.Model):
         ALIAS = 'ALIAS', 'Alias matched'
         CONTEXTUAL_ALIAS = 'CONTEXTUAL_ALIAS', 'Alias matched, context checked'
         MANUAL = 'MANUAL', 'Entered by hand'
+        GEMINI_STACKOVERFLOW = ('GEMINI_STACKOVERFLOW',
+                                'Gemini extraction, Stack Overflow verified')
 
     class RequiredLevelSource(models.TextChoices):
         NOT_STATED = 'NOT_STATED', 'Not stated in advert'

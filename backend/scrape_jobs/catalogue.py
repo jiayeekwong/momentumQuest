@@ -108,7 +108,7 @@ def skill_rows():
         }
         # Unordered here: ids differ between any two databases and SQL order
         # follows the database's collation. SORT_KEYS decides the order.
-        for skill in Skill.objects.all()
+        for skill in Skill.objects.filter(managed_by=Skill.ManagedBy.SEED)
     ]
 
 
@@ -121,7 +121,8 @@ def alias_rows():
             "requires_context": write_bool(alias.requires_context),
             "is_active": write_bool(alias.is_active),
         }
-        for alias in SkillAlias.objects.select_related("skill")
+        for alias in SkillAlias.objects.select_related("skill").filter(
+            skill__managed_by=Skill.ManagedBy.SEED)
     ]
 
 
@@ -136,7 +137,8 @@ def source_rows():
             "source_url": row.source_url,
             "source_type": row.source_type,
         }
-        for row in SkillSource.objects.select_related("skill")
+        for row in SkillSource.objects.select_related("skill").filter(
+            skill__managed_by=Skill.ManagedBy.SEED)
     ]
 
 
@@ -148,8 +150,10 @@ def relationship_rows():
             "relationship_type": row.relationship_type,
             "source": row.source,
         }
-        for row in SkillRelationship.objects.select_related("from_skill",
-                                                            "to_skill")
+        for row in SkillRelationship.objects.select_related(
+            "from_skill", "to_skill").filter(
+                from_skill__managed_by=Skill.ManagedBy.SEED,
+                to_skill__managed_by=Skill.ManagedBy.SEED)
     ]
 
 

@@ -455,6 +455,7 @@ class RequiredSkillLevelWriteTests(TestCase):
             role=User.Role.COMPANY)
         cls.company = Company.objects.create(
             user=cls.company_user, company_name='Levels Ltd')
+        Skill.objects.get_or_create(skill_name='Python')
 
     def setUp(self):
         self.client = APIClient()
@@ -490,6 +491,41 @@ class RequiredSkillLevelWriteTests(TestCase):
         response = self._post([{'name': 'Python', 'level': 'GURU'}])
 
         self.assertEqual(response.status_code, 400)
+
+    @patch('scrape_jobs.skill_taxonomy.StackOverflowSkillVerifier.verify')
+    def test_verified_unknown_skill_is_published_instead_of_quarantined(
+            self, verify):
+        from scrape_jobs.stackoverflow_verifier import StackOverflowVerification
+        verify.return_value = StackOverflowVerification(
+            accepted=True,
+            reason='Exact Stack Overflow tag and wiki verified.',
+            tag='langgraph', question_count=100,
+            wiki_excerpt='A technical framework for graph-based agent workflows.')
+
+        response = self._post(['LangGraph'])
+
+        self.assertEqual(response.status_code, 201)
+        skill = Skill.objects.get(skill_name='LangGraph')
+        self.assertTrue(skill.is_active)
+        self.assertEqual(skill.managed_by, Skill.ManagedBy.AUTO_VERIFIER)
+        self.assertNotEqual(
+            skill.catalogue_status, Skill.CatalogueStatus.REVIEW_REQUIRED)
+
+    @patch('scrape_jobs.skill_taxonomy.StackOverflowSkillVerifier.verify')
+    def test_unverified_unknown_skill_rejects_job_without_creating_taxonomy_row(
+            self, verify):
+        from scrape_jobs.stackoverflow_verifier import StackOverflowVerification
+        verify.return_value = StackOverflowVerification(
+            accepted=False,
+            reason='No exact Stack Overflow tag or official synonym exists.')
+
+        response = self._post(['Superb Communicaton'])
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Skill.objects.filter(
+            skill_name='Superb Communicaton').exists())
+        self.assertFalse(JobListing.objects.filter(
+            job_title='Backend Engineer').exists())
 
     def test_editing_with_names_only_preserves_existing_levels(self):
         created = self._post([{'name': 'Python', 'level': 'ADVANCED'}]).json()

@@ -68,6 +68,45 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
             'required_skills',
         ]
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if 'required_skills' not in attrs:
+            return attrs
+
+        from scrape_jobs.gemini_skill_extractor import description_to_plain_text
+        from scrape_jobs.skill_taxonomy import (
+            SkillResolver, SkillTaxonomyService, SkillVerificationRejected,
+        )
+
+        description = attrs.get(
+            'description', getattr(self.instance, 'description', ''))
+        plain_description = description_to_plain_text(description)
+        taxonomy = SkillTaxonomyService(resolver=SkillResolver())
+        errors = []
+
+        for index, spec in enumerate(attrs['required_skills']):
+            try:
+                resolved = taxonomy.resolve_or_verify(
+                    spec['name'],
+                    surface=spec['name'],
+                    evidence=spec['name'],
+                    description=plain_description,
+                )
+            except SkillVerificationRejected as exc:
+                qualifier = ('could not be checked right now'
+                             if exc.temporary else 'was not verified')
+                errors.append(
+                    f'Item {index + 1} ({spec["name"]}) {qualifier}: {exc}')
+                continue
+            # This is server-owned state appended after RequiredSkillField has
+            # discarded all unknown client keys. _sync_skills never trusts a
+            # client-supplied primary key.
+            spec['resolved_skill'] = resolved.skill
+
+        if errors:
+            raise serializers.ValidationError({'required_skills': errors})
+        return attrs
+
     def _sync_skills(self, job, skill_specs):
         # Requirements are rebuilt from scratch on every edit, so a level the
         # payload does not state has to be carried across explicitly.
@@ -80,25 +119,7 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
         JobSkill.objects.filter(job=job).delete()
 
         for spec in skill_specs:
-            skill = Skill.objects.filter(skill_name__iexact=spec['name']).first()
-            if not skill:
-                # Quarantined, not published. A name typed into an employer's
-                # job form used to land as is_active=True / ACTIVE_INTERNAL --
-                # indistinguishable from a curated skill -- so a typo like
-                # "Pyhton" or a vague "good communication" entered the global
-                # vocabulary and the extractor then matched it against every
-                # scraped advert from then on.
-                #
-                # The job still links to it: matching reads job.job_skills
-                # directly and does not consult is_active, so this employer's
-                # own listing is unaffected. What it cannot do is join the
-                # extractor's term list, which filters on is_active, until a
-                # reviewer promotes it.
-                skill = Skill.objects.create(
-                    skill_name=spec['name'],
-                    is_active=False,
-                    catalogue_status=Skill.CatalogueStatus.REVIEW_REQUIRED,
-                )
+            skill = spec['resolved_skill']
 
             level = spec['level']
             if not spec['level_specified'] and skill.id in previous_levels:
@@ -112,6 +133,8 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
                 job=job,
                 skill=skill,
                 defaults={
+                    'matched_text': spec['name'][:120],
+                    'match_method': JobSkill.MatchMethod.MANUAL,
                     'required_level': level,
                     'required_level_source': source,
                 },

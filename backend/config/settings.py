@@ -22,23 +22,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-def load_env_file(path):
-    if not path.exists():
-        return
-
-    for line in path.read_text().splitlines():
-        line = line.strip()
-
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
-
-load_env_file(BASE_DIR / ".env")
-
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
@@ -284,6 +267,10 @@ _THROTTLE_RATES = {
     # the request that issues the token.
     "token_confirm": os.getenv("THROTTLE_TOKEN_CONFIRM", "10/hour"),
     "admin_invite": os.getenv("THROTTLE_ADMIN_INVITE", "20/hour"),
+    # One Gemini call and, for unknown candidates, Stack Exchange calls can sit
+    # behind a single request. Keep this company-only endpoint bounded even
+    # though both upstream services also enforce their own quotas.
+    "skill_extract": os.getenv("THROTTLE_SKILL_EXTRACT", "30/hour"),
 }
 
 # Relaxed under the test runner, not removed. Throttle history is keyed by
@@ -314,6 +301,48 @@ REST_FRAMEWORK = {
         if _RUNNING_TESTS else _THROTTLE_RATES
     ),
 }
+
+# ============================================================
+# AI skill extraction and external taxonomy verification
+# ============================================================
+
+# Gemini is the primary extractor. It is enabled by default so adding an API
+# key switches the feature on without a code change; while a key is absent or
+# Gemini is unavailable, the existing deterministic extractor can temporarily
+# keep the form usable. Set the fallback false after the Gemini rollout is
+# proven stable if a hard failure is preferable to degraded extraction.
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_SKILL_EXTRACTION_ENABLED = os.getenv(
+    "GEMINI_SKILL_EXTRACTION_ENABLED",
+    "true" if GEMINI_API_KEY else "false").lower() == "true"
+GEMINI_SKILL_MODEL = os.getenv(
+    "GEMINI_SKILL_MODEL", "gemini-3.8-flash").strip()
+GEMINI_SKILL_PROMPT_VERSION = os.getenv(
+    "GEMINI_SKILL_PROMPT_VERSION", "skills-v1").strip()
+GEMINI_SKILL_TIMEOUT_SECONDS = float(os.getenv(
+    "GEMINI_SKILL_TIMEOUT_SECONDS", "20"))
+GEMINI_SKILL_MAX_DESCRIPTION_CHARS = int(os.getenv(
+    "GEMINI_SKILL_MAX_DESCRIPTION_CHARS", "20000"))
+GEMINI_SKILL_MAX_CANDIDATES = int(os.getenv(
+    "GEMINI_SKILL_MAX_CANDIDATES", "40"))
+SKILL_EXTRACTION_LEGACY_FALLBACK = os.getenv(
+    "SKILL_EXTRACTION_LEGACY_FALLBACK", "true").lower() == "true"
+
+# Stack Overflow is deliberately the only external existence check. An API key
+# is optional under Stack Exchange's public quota, but supplying one gives the
+# application its own larger quota. Exact tags and official synonyms qualify;
+# fuzzy search does not. A tag also needs a wiki and enough real questions to
+# avoid admitting one-off or administrative tags.
+STACKOVERFLOW_SKILL_VERIFICATION_ENABLED = os.getenv(
+    "STACKOVERFLOW_SKILL_VERIFICATION_ENABLED", "true").lower() == "true"
+STACKEXCHANGE_API_KEY = os.getenv("STACKEXCHANGE_API_KEY", "").strip()
+STACKEXCHANGE_SITE = os.getenv("STACKEXCHANGE_SITE", "stackoverflow").strip()
+STACKEXCHANGE_MIN_QUESTION_COUNT = int(os.getenv(
+    "STACKEXCHANGE_MIN_QUESTION_COUNT", "10"))
+STACKEXCHANGE_TIMEOUT_SECONDS = float(os.getenv(
+    "STACKEXCHANGE_TIMEOUT_SECONDS", "10"))
+STACKEXCHANGE_VERIFICATION_CACHE_SECONDS = int(os.getenv(
+    "STACKEXCHANGE_VERIFICATION_CACHE_SECONDS", str(60 * 60 * 24 * 7)))
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/

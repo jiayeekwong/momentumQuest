@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class MarketRole(models.Model):
@@ -171,6 +172,10 @@ class Skill(models.Model):
         REVIEW_REQUIRED = "REVIEW_REQUIRED", "Awaiting a reviewer"
         DEPRECATED = "DEPRECATED", "Retired"
 
+    class ManagedBy(models.TextChoices):
+        SEED = "SEED", "Versioned catalogue seed"
+        AUTO_VERIFIER = "AUTO_VERIFIER", "Automated external verification"
+
     skill_name = models.CharField(max_length=100, unique=True)
     skill_category = models.CharField(max_length=100, blank=True)
 
@@ -190,11 +195,28 @@ class Skill(models.Model):
         default=CatalogueStatus.ACTIVE_INTERNAL,
         db_default=CatalogueStatus.ACTIVE_INTERNAL, db_index=True)
     is_active = models.BooleanField(default=True, db_default=True)
+    # Seed-owned rows are reproduced from the checked-in CSV catalogue. Rows
+    # admitted automatically after Stack Overflow verification intentionally
+    # survive a seed import, but stay out of exports so a live API result does
+    # not create non-reproducible source-file drift.
+    managed_by = models.CharField(
+        max_length=20, choices=ManagedBy.choices,
+        default=ManagedBy.SEED, db_default=ManagedBy.SEED, db_index=True)
 
     objects = SkillQuerySet.as_manager()
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower("skill_name"), name="unique_skill_name_casefold"),
+        ]
+
     def __str__(self):
         return self.skill_name
+
+    def save(self, *args, **kwargs):
+        self.skill_name = self.skill_name.strip()
+        super().save(*args, **kwargs)
 
     @property
     def market_active(self):
@@ -254,6 +276,7 @@ class SkillSource(models.Model):
         MALAYSIA_JD = "MALAYSIA_JD", "Observed in the Malaysian corpus"
         TECH_JOBS = "TECH_JOBS", "Tech Jobs Dataset (corroboration)"
         QARERA_2026 = "QARERA_2026", "Qarera 2026 demand index (corroboration)"
+        STACKOVERFLOW = "STACKOVERFLOW", "Stack Overflow tag and wiki"
 
     skill = models.ForeignKey(Skill, on_delete=models.CASCADE,
                               related_name="sources")
@@ -273,6 +296,42 @@ class SkillSource(models.Model):
 
     def __str__(self):
         return f"{self.skill.skill_name} <- {self.source}"
+
+
+class SkillVerificationEvent(models.Model):
+    """Audit evidence for an unknown skill checked against Stack Overflow.
+
+    This is not a review queue. Successful checks publish the skill in the
+    same request; unsuccessful checks create no Skill row. The event keeps the
+    decision explainable without retaining the full employer description.
+    """
+
+    class Decision(models.TextChoices):
+        VERIFIED_CREATED = "VERIFIED_CREATED", "Verified and created"
+        VERIFIED_EXISTING = "VERIFIED_EXISTING", "Verified; already existed"
+        REJECTED = "REJECTED", "Not verified"
+        SOURCE_ERROR = "SOURCE_ERROR", "Verification source unavailable"
+
+    candidate_name = models.CharField(max_length=100)
+    normalized_name = models.CharField(max_length=120, db_index=True)
+    surface_form = models.CharField(max_length=120, blank=True)
+    evidence_text = models.CharField(max_length=500, blank=True)
+    description_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    decision = models.CharField(max_length=24, choices=Decision.choices,
+                                db_index=True)
+    decision_reason = models.CharField(max_length=255, blank=True)
+    stackoverflow_tag = models.CharField(max_length=100, blank=True)
+    question_count = models.PositiveIntegerField(null=True, blank=True)
+    wiki_excerpt = models.TextField(blank=True)
+    model_name = models.CharField(max_length=100, blank=True)
+    prompt_version = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.candidate_name}: {self.decision}"
 
 
 class SkillRelationship(models.Model):

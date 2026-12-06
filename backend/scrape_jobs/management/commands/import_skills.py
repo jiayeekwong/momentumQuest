@@ -103,7 +103,10 @@ class Command(BaseCommand):
             # Only columns the file actually carries are written. A checkout
             # whose cs_skills.csv predates these fields still imports, and its
             # skills keep the model defaults rather than being blanked.
-            defaults = {"skill_category": row.get("skill_category", "")}
+            defaults = {
+                "skill_category": row.get("skill_category", ""),
+                "managed_by": Skill.ManagedBy.SEED,
+            }
             for field in ("skill_type", "technical_domain", "catalogue_status"):
                 if field in row and row[field]:
                     defaults[field] = row[field]
@@ -234,6 +237,7 @@ class Command(BaseCommand):
 
         keep_aliases = {row["alias_name"] for row in self._rows(ALIASES_FILE)}
         pruned += (SkillAlias.objects
+                   .filter(skill__managed_by=Skill.ManagedBy.SEED)
                    .exclude(alias_name__in=keep_aliases).delete()[0])
 
         keep_sources = {
@@ -241,7 +245,8 @@ class Command(BaseCommand):
              row.get("external_label", ""))
             for row in self._rows(SOURCES_FILE)
         }
-        for row in SkillSource.objects.select_related("skill"):
+        for row in (SkillSource.objects.select_related("skill")
+                    .filter(skill__managed_by=Skill.ManagedBy.SEED)):
             key = (row.skill.skill_name.casefold(), row.source,
                    row.external_label)
             if key not in keep_sources:
@@ -254,8 +259,10 @@ class Command(BaseCommand):
              row.get("relationship_type", ""))
             for row in self._rows(RELATIONSHIPS_FILE)
         }
-        for row in SkillRelationship.objects.select_related("from_skill",
-                                                            "to_skill"):
+        for row in (SkillRelationship.objects.select_related(
+                "from_skill", "to_skill").filter(
+                    from_skill__managed_by=Skill.ManagedBy.SEED,
+                    to_skill__managed_by=Skill.ManagedBy.SEED)):
             key = (row.from_skill.skill_name.casefold(),
                    row.to_skill.skill_name.casefold(), row.relationship_type)
             if key not in keep_relationships:
@@ -264,7 +271,7 @@ class Command(BaseCommand):
 
         keep_skills = {row["skill_name"].casefold()
                        for row in self._rows(SKILLS_FILE)}
-        for skill in Skill.objects.all():
+        for skill in Skill.objects.filter(managed_by=Skill.ManagedBy.SEED):
             if skill.skill_name.casefold() not in keep_skills:
                 skill.delete()
                 pruned += 1

@@ -10,6 +10,7 @@ from .models import (
     SkillAlias,
     SkillRelationship,
     SkillSource,
+    SkillVerificationEvent,
 )
 
 
@@ -53,11 +54,11 @@ class SkillAdmin(admin.ModelAdmin):
     worked through, so both are editable in the list.
     """
     list_display = ("skill_name", "skill_category", "skill_type",
-                    "technical_domain", "catalogue_status", "is_active",
-                    "job_link_count")
+                    "technical_domain", "catalogue_status", "managed_by",
+                    "is_active", "job_link_count")
     list_editable = ("skill_category", "is_active")
-    list_filter = ("catalogue_status", "is_active", "skill_category",
-                   "skill_type")
+    list_filter = ("catalogue_status", "managed_by", "is_active",
+                   "skill_category", "skill_type")
     search_fields = ("skill_name", "skill_category", "technical_domain")
     list_per_page = 50
     inlines = [SkillSourceInline]
@@ -102,6 +103,27 @@ class SkillSourceAdmin(admin.ModelAdmin):
     list_filter = ("source",)
     search_fields = ("skill__skill_name", "external_label")
     autocomplete_fields = ("skill",)
+
+
+@admin.register(SkillVerificationEvent)
+class SkillVerificationEventAdmin(admin.ModelAdmin):
+    list_display = ("candidate_name", "decision", "stackoverflow_tag",
+                    "question_count", "created_at")
+    list_filter = ("decision", "model_name", "prompt_version")
+    search_fields = ("candidate_name", "normalized_name",
+                     "stackoverflow_tag", "decision_reason")
+    readonly_fields = (
+        "candidate_name", "normalized_name", "surface_form", "evidence_text",
+        "description_hash", "decision", "decision_reason",
+        "stackoverflow_tag", "question_count", "wiki_excerpt", "model_name",
+        "prompt_version", "created_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SkillRelationship)

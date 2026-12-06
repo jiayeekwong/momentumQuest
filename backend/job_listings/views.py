@@ -55,7 +55,8 @@ class CompanyJobListingView(APIView):
     def post(self, request):
         serializer = JobListingWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(company=request.user.company_profile)
+        with transaction.atomic():
+            serializer.save(company=request.user.company_profile)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
@@ -85,7 +86,8 @@ class CompanyJobDetailView(APIView):
             return err
         serializer = JobListingWriteSerializer(listing, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        with transaction.atomic():
+            serializer.save()
         return Response(serializer.data)
 
     def delete(self, request, pk):
@@ -505,10 +507,12 @@ class SkillExtractionView(APIView):
     level is what candidates are scored against. Replacing the field outright
     would silently score every company listing at the Intermediate default.
 
-    Uses the same extractor as the scraper, so a company listing and a scraped
-    one are read by identical rules.
+    Gemini reads the description in context. Candidates already in the local
+    canonical/alias taxonomy are accepted immediately; an unknown candidate is
+    published only after exact Stack Overflow tag and wiki verification.
     """
     permission_classes = [IsCompany]
+    throttle_scope = "skill_extract"
 
     #: Long enough that the extractor has something to work with, short enough
     #: that a paragraph still counts.
@@ -522,14 +526,35 @@ class SkillExtractionView(APIView):
                            "skills from it."},
                 status=status.HTTP_400_BAD_REQUEST)
 
-        from scrape_jobs.skill_extractor import extract_skills_from_text
+        from scrape_jobs.skill_pipeline import (
+            SkillExtractionUnavailable, extract_description_skills,
+        )
 
-        skills = extract_skills_from_text(text)
+        try:
+            outcome = extract_description_skills(text)
+        except SkillExtractionUnavailable:
+            return Response(
+                {"detail": "Skill extraction is temporarily unavailable. "
+                           "Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
         return Response({
             "skills": [
-                {"skill_id": skill.id,
+                {"skill_id": skill.skill_id,
                  "skill_name": skill.skill_name,
-                 "skill_category": skill.skill_category}
-                for skill in sorted(skills, key=lambda s: s.skill_name)
+                 "skill_category": skill.skill_category,
+                 "evidence": skill.evidence,
+                 "match_method": skill.match_method,
+                 "taxonomy_added": skill.taxonomy_added}
+                for skill in sorted(outcome.skills,
+                                    key=lambda row: row.skill_name.casefold())
             ],
+            "unverified": [
+                {"skill_name": row.skill_name, "reason": row.reason,
+                 "temporary": row.temporary}
+                for row in outcome.unverified
+            ],
+            "mode": outcome.mode,
+            "degraded": outcome.degraded,
+            "degraded_reason": outcome.degraded_reason,
         })
