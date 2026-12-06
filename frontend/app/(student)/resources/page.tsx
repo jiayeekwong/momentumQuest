@@ -358,7 +358,7 @@ export default function ResourcesPage() {
                     </Badge>
 
                     <div className="flex gap-2 mt-auto items-center">
-                      <Badge variant="primary" className="text-[9px] shrink-0">{res.type}</Badge>
+                      <Badge variant="success" className="text-[9px] shrink-0">{res.type}</Badge>
                       <a href={res.url} target="_blank" rel="noopener noreferrer" className="flex-1">
                         <Button fullWidth size="sm" className="h-8 text-xs">
                           Enrol Now <ExternalLink size={12} className="ml-1" />
