@@ -264,8 +264,16 @@ export default function ResourcesPage() {
               className={cn(
                 'px-4 py-2 rounded-full text-xs font-bold transition-all border',
                 platform === p
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-white text-neutral-600 border-neutral-200 hover:border-primary/40'
+                  ? p === 'All'
+                    ? 'bg-primary text-white border-primary'
+                    : p === TRAINING_PLATFORM
+                      ? 'bg-amber-600 text-white border-amber-600'
+                      : 'bg-emerald-600 text-white border-emerald-600'
+                  : p === 'All'
+                    ? 'bg-white text-neutral-600 border-neutral-200 hover:border-primary/40'
+                    : p === TRAINING_PLATFORM
+                      ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
               )}
             >
               {p}
@@ -358,7 +366,7 @@ export default function ResourcesPage() {
                     </Badge>
 
                     <div className="flex gap-2 mt-auto items-center">
-                      <Badge variant="success" className="text-[9px] shrink-0">{res.type}</Badge>
+                      <Badge variant="primary" className="text-[9px] shrink-0">{res.type}</Badge>
                       <a href={res.url} target="_blank" rel="noopener noreferrer" className="flex-1">
                         <Button fullWidth size="sm" className="h-8 text-xs">
                           Enrol Now <ExternalLink size={12} className="ml-1" />
