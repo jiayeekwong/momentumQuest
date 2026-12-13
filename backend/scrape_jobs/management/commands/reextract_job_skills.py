@@ -21,16 +21,20 @@ done.
 """
 
 import collections
+import hashlib
+import uuid
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from job_listings.models import JobListing, JobSkill
 from scrape_jobs.gemini_skill_extractor import importance_for_requirement
 from scrape_jobs.skill_extractor import build_skill_terms
-from scrape_jobs.skill_pipeline import extract_description_skills
-from scrape_jobs.models import Skill
+from scrape_jobs.skill_pipeline import SkillExtractionUnavailable, extract_description_skills
+from scrape_jobs.skill_persistence import sync_job_skills
+from scrape_jobs.models import Skill, SkillExtractionItem, SkillExtractionRun
 from scrape_jobs.skill_taxonomy import SkillTaxonomyService
 
 
@@ -49,12 +53,48 @@ class Command(BaseCommand):
         parser.add_argument(
             "--scraped-only", action="store_true", default=True,
             help="Leave company-posted listings alone (default).")
+        parser.add_argument(
+            "--resume-run", type=uuid.UUID, default=None,
+            help="Resume pending or retryable items from an extraction run.")
 
     def handle(self, *args, **options):
-        listings = JobListing.objects.all()
-        if options["scraped_only"]:
-            listings = listings.filter(
-                source_type=JobListing.SourceType.SCRAPED)
+        run = None
+        if options.get("resume_run"):
+            try:
+                run = SkillExtractionRun.objects.get(pk=options["resume_run"])
+            except SkillExtractionRun.DoesNotExist as exc:
+                raise CommandError("Extraction run not found.") from exc
+            ids = list(run.items.filter(
+                status__in=(SkillExtractionItem.Status.PENDING,
+                            SkillExtractionItem.Status.RETRYABLE)
+            ).values_list("job_id", flat=True))
+            run.status = SkillExtractionRun.Status.RUNNING
+            run.completed_at = None
+            run.save(update_fields=["status", "completed_at"])
+        else:
+            listings = JobListing.objects.all()
+            if options["scraped_only"]:
+                listings = listings.filter(
+                    source_type=JobListing.SourceType.SCRAPED)
+            ids = list(listings.values_list("id", flat=True))
+            run = SkillExtractionRun.objects.create(
+                kind=SkillExtractionRun.Kind.BACKFILL,
+                status=SkillExtractionRun.Status.RUNNING,
+                model_name=settings.GEMINI_SKILL_MODEL,
+                prompt_version=settings.GEMINI_SKILL_PROMPT_VERSION,
+                batch_size=self.CHUNK,
+                total_items=len(ids),
+            )
+            jobs = JobListing.objects.filter(id__in=ids).only(
+                "id", "description")
+            SkillExtractionItem.objects.bulk_create([
+                SkillExtractionItem(
+                    run=run, job=job,
+                    description_hash=hashlib.sha256(
+                        (job.description or "").encode("utf-8")
+                    ).hexdigest(),
+                ) for job in jobs
+            ], ignore_conflicts=True)
 
         # Once for the run, not once per advert. Re-reading the skill and alias
         # tables for each listing is two full-table queries apiece: unnoticeable
@@ -66,8 +106,6 @@ class Command(BaseCommand):
 
         # Ids first, then chunks. Iterating a queryset while committing would
         # mean committing under a server-side cursor, which closes it.
-        ids = list(listings.values_list("id", flat=True))
-
         taxonomy_service = None
         if (settings.GEMINI_SKILL_EXTRACTION_ENABLED and
                 settings.GEMINI_API_KEY):
@@ -75,10 +113,10 @@ class Command(BaseCommand):
 
         if options["dry_run"]:
             with transaction.atomic():
-                stats = self._reextract(ids, terms, taxonomy_service)
+                stats = self._reextract(ids, terms, taxonomy_service, run=run)
                 transaction.set_rollback(True)
         else:
-            stats = self._reextract(ids, terms, taxonomy_service)
+            stats = self._reextract(ids, terms, taxonomy_service, run=run)
 
         touched, preserved, added, level_changes = stats
         self.stdout.write(self.style.SUCCESS(
@@ -98,7 +136,20 @@ class Command(BaseCommand):
             for name, count in added.most_common(show):
                 self.stdout.write("    +%-4d %s" % (count, name))
 
-    def _reextract(self, ids, terms, taxonomy_service=None):
+        run.succeeded_items = run.items.filter(
+            status=SkillExtractionItem.Status.SUCCEEDED).count()
+        run.retryable_items = run.items.filter(
+            status=SkillExtractionItem.Status.RETRYABLE).count()
+        run.failed_items = run.items.filter(
+            status=SkillExtractionItem.Status.FAILED).count()
+        run.status = (SkillExtractionRun.Status.PARTIAL
+                      if run.retryable_items or run.failed_items
+                      else SkillExtractionRun.Status.COMPLETED)
+        run.completed_at = timezone.now()
+        run.save(update_fields=["succeeded_items", "retryable_items",
+                                "failed_items", "status", "completed_at"])
+
+    def _reextract(self, ids, terms, taxonomy_service=None, *, run=None):
         """Re-extract skills and explicit proficiency cues in chunks.
 
         One transaction per chunk rather than one for the whole command: a run
@@ -120,13 +171,41 @@ class Command(BaseCommand):
             prepared = []
             skill_ids = set()
             for listing in JobListing.objects.filter(id__in=batch):
+                if run is not None:
+                    SkillExtractionItem.objects.filter(
+                        run=run, job=listing).update(
+                            status=SkillExtractionItem.Status.PROCESSING,
+                            attempts=1, started_at=timezone.now())
                 skill_text = (
                     f"{listing.job_title} {listing.description or ''}")
-                outcome = extract_description_skills(
-                    skill_text, legacy_terms=terms,
-                    taxonomy_service=taxonomy_service)
+                try:
+                    outcome = extract_description_skills(
+                        skill_text, legacy_terms=terms,
+                        taxonomy_service=taxonomy_service)
+                except SkillExtractionUnavailable as exc:
+                    if run is not None:
+                        SkillExtractionItem.objects.filter(
+                            run=run, job=listing).update(
+                                status=SkillExtractionItem.Status.RETRYABLE,
+                                error_code="provider_error",
+                                error_message=str(exc)[:255],
+                                completed_at=timezone.now())
+                    continue
                 prepared.append((listing, skill_text, outcome))
-                skill_ids.update(row.skill_id for row in outcome.skills)
+                if any(row.skill_id is None for row in outcome.skills):
+                    # Materialise verified novel skills through the same
+                    # additive persistence path used by the API.
+                    sync_job_skills(listing, outcome)
+                skill_ids.update(
+                    row.skill_id for row in outcome.skills
+                    if row.skill_id is not None)
+                if run is not None:
+                    SkillExtractionItem.objects.filter(
+                        run=run, job=listing).update(
+                            status=(SkillExtractionItem.Status.RETRYABLE
+                                    if outcome.retryable else
+                                    SkillExtractionItem.Status.SUCCEEDED),
+                            completed_at=timezone.now())
             skills_by_id = Skill.objects.in_bulk(skill_ids)
 
             with transaction.atomic():
@@ -146,6 +225,8 @@ class Command(BaseCommand):
                             "matched_text": (
                                 suggestion.evidence or suggestion.skill_name),
                             "match_method": suggestion.match_method,
+                            "requirement_status": suggestion.requirement_status,
+                            "relationship_evidence": suggestion.relationship_evidence,
                             "required_level": suggestion.required_level or None,
                             "required_level_evidence": (
                                 suggestion.required_level_evidence),
@@ -174,6 +255,8 @@ class Command(BaseCommand):
                             importance_level=evidence["importance_level"],
                             matched_text=evidence["matched_text"][:120],
                             match_method=evidence["match_method"],
+                            requirement_status=evidence["requirement_status"],
+                            relationship_evidence=evidence["relationship_evidence"][:500],
                             required_level=evidence["required_level"],
                             required_level_source=(
                                 JobSkill.RequiredLevelSource.EXPLICIT_TEXT

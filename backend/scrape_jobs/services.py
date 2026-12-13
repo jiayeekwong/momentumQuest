@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from urllib.parse import urlparse, urlunparse
 import logging
 import re
@@ -24,6 +25,33 @@ from job_listings.models import ScrapeLog
 # demand that did not exist. An explicit bucket keeps the uncovered share
 # visible rather than inflating a real one.
 UNCATEGORIZED_CATEGORY = "Other IT"
+
+
+def normalize_collection_month(value):
+    """Return a collection-coverage month as the first day of that month.
+
+    The scraper and refresh command both call this helper, so it is
+    deliberately idempotent for date/datetime inputs.  User-facing strings
+    must be exactly ``YYYY-MM`` and may not describe a future month.
+    """
+    if value is None or str(value).strip() == "":
+        return None
+    if isinstance(value, datetime):
+        value = value.date()
+    if isinstance(value, date):
+        result = value.replace(day=1)
+    else:
+        text = str(value).strip()
+        if not re.fullmatch(r"\d{4}-\d{2}", text):
+            raise ValueError("collection month must use YYYY-MM")
+        try:
+            year, month = (int(part) for part in text.split("-"))
+            result = date(year, month, 1)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("collection month must use YYYY-MM") from exc
+    if result > timezone.localdate().replace(day=1):
+        raise ValueError("collection month cannot be in the future")
+    return result
 
 # Ordered: first match wins, most specific category first.
 #
@@ -277,7 +305,9 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
         suggestion.skill_id: {
             "skill": skill,
             "matched_text": suggestion.evidence or suggestion.skill_name,
+            "relationship_evidence": suggestion.relationship_evidence,
             "match_method": suggestion.match_method,
+            "requirement_status": suggestion.requirement_status,
             "required_level": suggestion.required_level or None,
             "required_level_evidence": suggestion.required_level_evidence,
             "importance_level": importance_for_requirement(
@@ -304,6 +334,8 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
                 importance_level=evidence["importance_level"],
                 matched_text=evidence["matched_text"][:120],
                 match_method=evidence["match_method"],
+                requirement_status=evidence["requirement_status"],
+                relationship_evidence=evidence["relationship_evidence"][:500],
                 required_level=level,
                 required_level_source=source,
                 required_level_evidence=(
@@ -311,21 +343,10 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
             )
             continue
 
-        relation.matched_text = evidence["matched_text"][:120]
-        relation.match_method = evidence["match_method"]
-        update_fields = ["matched_text", "match_method"]
-        # A reviewer can override scraped text. Re-scraping refreshes inferred
-        # values but never overwrites a human decision.
-        if relation.required_level_source != JobSkill.RequiredLevelSource.MANUAL:
-            relation.required_level = level
-            relation.required_level_source = source
-            relation.required_level_evidence = (
-                evidence["required_level_evidence"] if level else "")
-            update_fields.extend([
-                "required_level", "required_level_source",
-                "required_level_evidence",
-            ])
-        relation.save(update_fields=update_fields)
+        # Existing evidence is immutable. A changed description or model
+        # omission must not rewrite an accepted link; only new links may be
+        # added by the scraper.
+        continue
 
     return listing, created
 
@@ -370,10 +391,11 @@ def save_scraped_jobs(jobs, index=None, terms=None):
 # ScrapeLog helpers
 # ============================================================
 
-def create_scrape_log(roles_scraped, pages_attempted=0):
+def create_scrape_log(roles_scraped, pages_attempted=0, collection_month=None):
     return ScrapeLog.objects.create(
         roles_scraped=roles_scraped,
         pages_attempted=pages_attempted,
+        collection_month=normalize_collection_month(collection_month),
     )
 
 

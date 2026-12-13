@@ -24,7 +24,7 @@ class SkillExtractionUnavailable(RuntimeError):
 
 @dataclass(frozen=True)
 class SkillSuggestion:
-    skill_id: int
+    skill_id: int | None
     skill_name: str
     skill_category: str
     evidence: str = ""
@@ -32,7 +32,14 @@ class SkillSuggestion:
     taxonomy_added: bool = False
     required_level: str = ""
     required_level_evidence: str = ""
-    requirement_type: str = "UNSPECIFIED"
+    requirement_status: str = "REQUIRED"
+    relationship_evidence: str = ""
+    prepared_resolution: object | None = None
+
+    @property
+    def requirement_type(self) -> str:
+        """Compatibility alias for older API consumers."""
+        return self.requirement_status
 
 
 @dataclass(frozen=True)
@@ -49,6 +56,7 @@ class SkillExtractionOutcome:
     mode: str = "gemini"
     degraded: bool = False
     degraded_reason: str = ""
+    retryable: bool = False
 
 
 def _legacy_outcome(description: str, *, degraded: bool = False,
@@ -112,16 +120,19 @@ def extract_description_skills(
 
     for mention in mentions:
         try:
-            resolved = taxonomy.resolve_or_verify(
+            prepared = taxonomy.prepare_resolve_or_verify(
                 mention.canonical_name,
                 surface=mention.surface_form,
                 evidence=mention.evidence,
+                relationship_evidence=mention.relationship_evidence,
                 description=plain,
                 skill_type=mention.skill_type,
                 category=mention.category,
                 tag_hint=mention.stackoverflow_tag,
                 model_name=settings.GEMINI_SKILL_MODEL,
                 prompt_version=settings.GEMINI_SKILL_PROMPT_VERSION,
+                requirement_status=mention.requirement_status,
+                require_applicant_context=True,
             )
         except SkillVerificationRejected as exc:
             outcome.unverified.append(UnverifiedCandidate(
@@ -129,20 +140,33 @@ def extract_description_skills(
                 reason=str(exc),
                 temporary=exc.temporary,
             ))
+            if exc.temporary:
+                outcome.retryable = True
             continue
 
-        if resolved.skill.id in seen_skill_ids:
+        resolved = prepared.resolved
+        skill_id = resolved.skill.id if resolved is not None else None
+        if skill_id is not None and skill_id in seen_skill_ids:
             continue
-        seen_skill_ids.add(resolved.skill.id)
+        if skill_id is not None:
+            seen_skill_ids.add(skill_id)
+        skill_name = (resolved.skill.skill_name
+                      if resolved is not None else mention.canonical_name)
+        skill_category = (resolved.skill.skill_category if resolved is not None
+                          else mention.category)
+        match_method = (resolved.match_method if resolved is not None
+                        else "GEMINI_STACKOVERFLOW")
         outcome.skills.append(SkillSuggestion(
-            skill_id=resolved.skill.id,
-            skill_name=resolved.skill.skill_name,
-            skill_category=resolved.skill.skill_category,
+            skill_id=skill_id,
+            skill_name=skill_name,
+            skill_category=skill_category,
             evidence=mention.evidence,
-            match_method=resolved.match_method,
-            taxonomy_added=resolved.created,
+            match_method=match_method,
+            taxonomy_added=False,
             required_level=mention.required_level,
             required_level_evidence=mention.required_level_evidence,
-            requirement_type=mention.requirement_type,
+            requirement_status=mention.requirement_status,
+            relationship_evidence=mention.relationship_evidence,
+            prepared_resolution=prepared if resolved is None else None,
         ))
     return outcome

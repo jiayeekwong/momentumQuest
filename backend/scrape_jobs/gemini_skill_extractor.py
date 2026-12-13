@@ -27,18 +27,21 @@ class TechnicalSkillMention:
     skill_type: str = ""
     category: str = ""
     stackoverflow_tag: str = ""
+    relationship_evidence: str = ""
     required_level: str = ""
     required_level_evidence: str = ""
-    # REQUIRED | PREFERRED | EXAMPLE | UNSPECIFIED. Separate from
-    # required_level: how much the advert needs a skill is a different
-    # question from how well the candidate must know it.
-    requirement_type: str = "UNSPECIFIED"
+    requirement_status: str = "REQUIRED"
+
+    @property
+    def requirement_type(self) -> str:
+        """Backward-compatible name for older callers."""
+        return self.requirement_status
 
 
-REQUIREMENT_TYPES = ("REQUIRED", "PREFERRED", "EXAMPLE", "UNSPECIFIED")
+REQUIREMENT_TYPES = ("REQUIRED", "PREFERRED", "ROLE_IMPLIED")
 # When one skill is mentioned twice, the stronger claim wins: an advert that
 # lists Docker once as an example and once under "must have" requires it.
-_REQUIREMENT_RANK = {"REQUIRED": 3, "UNSPECIFIED": 2, "PREFERRED": 1, "EXAMPLE": 0}
+_REQUIREMENT_RANK = {"REQUIRED": 3, "PREFERRED": 2, "ROLE_IMPLIED": 1}
 
 # JobSkill.importance_level for each requirement type. Examples and
 # preferences are kept as evidence but ranked below stated requirements.
@@ -146,6 +149,13 @@ class GeminiSkillExtractor:
                                 "requirement or preference."
                             ),
                         },
+                        "relationship_evidence": {
+                            "type": "string",
+                            "description": (
+                                "Exact quote proving the skill is required, "
+                                "preferred, or implied by a responsibility."
+                            ),
+                        },
                         "skill_type": {
                             "type": "string",
                             "enum": [
@@ -190,22 +200,20 @@ class GeminiSkillExtractor:
                                 "required_level is NOT_STATED."
                             ),
                         },
-                        "requirement_type": {
+                        "requirement_status": {
                             "type": "string",
-                            "enum": list(REQUIREMENT_TYPES),
+                            "enum": ["REQUIRED", "PREFERRED", "ROLE_IMPLIED"],
                             "description": (
-                                "REQUIRED: stated as needed. PREFERRED: an "
-                                "advantage or nice to have. EXAMPLE: named only "
-                                "as an illustration of a broader requirement. "
-                                "UNSPECIFIED: named without either signal."
+                                "REQUIRED, PREFERRED, or ROLE_IMPLIED."
                             ),
                         },
                     },
                     "required": [
                         "canonical_name", "surface_form", "evidence",
+                        "relationship_evidence",
                         "skill_type", "category", "stackoverflow_tag",
                         "required_level", "required_level_evidence",
-                        "requirement_type",
+                        "requirement_status",
                     ],
                 },
             },
@@ -250,18 +258,14 @@ equivalents behind "or equivalent" or "similar tools". Remove duplicates.
 Do not return a skill the text says is not needed ("no Python experience
 required").
 
-requirement_type, decided per skill from the wording around it:
+requirement_status, decided per skill from the wording around it:
 - REQUIRED: stated as needed, such as must, essential, required, minimum
   requirements, or listed under a requirements heading.
 - PREFERRED: an advantage, such as plus, nice to have, bonus, advantage,
   preferred, added value, or listed under a good-to-have heading.
-- EXAMPLE: named only to illustrate a broader requirement, after wording such as
-  "e.g.", "such as", "for example", "like", "or similar". "A cloud platform
-  (e.g. AWS, Azure)" asks for a cloud platform, so AWS and Azure are EXAMPLE.
-  Do NOT use EXAMPLE for a technology the advert says the team uses or needs by
-  name: "our stack includes React and Node.js" is REQUIRED.
-- UNSPECIFIED: named with none of these signals.
-If a skill is both an example and elsewhere required, use REQUIRED.
+- ROLE_IMPLIED: the applicant must directly use the competency for a stated
+  technical responsibility, even when it is not listed as a requirement.
+Always return relationship_evidence as an exact quote proving this status.
 
 required_level is separate from requirement_type. Classify it only from explicit
 wording directly attached to that skill:
@@ -387,20 +391,25 @@ KNOWN_SKILLS (spelling guide): {known_skills}
                 else:
                     continue
 
-            proposed_type = str(
-                row.get("requirement_type") or "UNSPECIFIED").strip().upper()
-            requirement_type = (proposed_type if proposed_type in REQUIREMENT_TYPES
-                                else "UNSPECIFIED")
+            proposed_status = str(
+                row.get("requirement_status") or row.get("requirement_type")
+                or "REQUIRED").strip().upper()
+            requirement_status = (
+                proposed_status if proposed_status in REQUIREMENT_TYPES
+                else "REQUIRED")
+            relationship_evidence = str(
+                row.get("relationship_evidence") or evidence).strip()[:500]
 
             key = canonical.casefold()
             if key in index_by_key:
                 # Same skill mentioned twice: keep the stronger requirement.
                 at = index_by_key[key]
                 kept = mentions[at]
-                if (_REQUIREMENT_RANK[requirement_type]
-                        > _REQUIREMENT_RANK[kept.requirement_type]):
+                if (_REQUIREMENT_RANK[requirement_status]
+                        > _REQUIREMENT_RANK[kept.requirement_status]):
                     mentions[at] = replace(
-                        kept, requirement_type=requirement_type)
+                        kept, requirement_status=requirement_status,
+                        relationship_evidence=relationship_evidence)
                 continue
 
             proposed_level = str(
@@ -428,12 +437,13 @@ KNOWN_SKILLS (spelling guide): {known_skills}
                 canonical_name=canonical,
                 surface_form=surface,
                 evidence=evidence,
+                relationship_evidence=relationship_evidence,
                 skill_type=str(row.get("skill_type") or "").strip()[:60],
                 category=str(row.get("category") or "").strip()[:100],
                 stackoverflow_tag=str(
                     row.get("stackoverflow_tag") or "").strip()[:100],
                 required_level=required_level,
                 required_level_evidence=required_level_evidence,
-                requirement_type=requirement_type,
+                requirement_status=requirement_status,
             ))
         return mentions
