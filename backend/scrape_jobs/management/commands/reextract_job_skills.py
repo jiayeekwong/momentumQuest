@@ -64,6 +64,12 @@ class Command(BaseCommand):
                 run = SkillExtractionRun.objects.get(pk=options["resume_run"])
             except SkillExtractionRun.DoesNotExist as exc:
                 raise CommandError("Extraction run not found.") from exc
+            # A process can be terminated after checkpointing an item as
+            # PROCESSING. Reclassify those abandoned checkpoints so resume
+            # never silently skips them.
+            run.items.filter(
+                status=SkillExtractionItem.Status.PROCESSING
+            ).update(status=SkillExtractionItem.Status.RETRYABLE)
             ids = list(run.items.filter(
                 status__in=(SkillExtractionItem.Status.PENDING,
                             SkillExtractionItem.Status.RETRYABLE)
