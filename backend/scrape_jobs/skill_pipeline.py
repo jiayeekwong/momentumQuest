@@ -27,6 +27,7 @@ class SkillSuggestion:
     skill_id: int | None
     skill_name: str
     skill_category: str
+    skill_type: str = ""
     evidence: str = ""
     match_method: str = ""
     taxonomy_added: bool = False
@@ -76,6 +77,7 @@ def _legacy_outcome(description: str, *, degraded: bool = False,
             skill_id=skill.id,
             skill_name=skill.skill_name,
             skill_category=skill.skill_category,
+            skill_type=skill.skill_type,
             evidence=matched_text,
             match_method=method,
             required_level=level or "",
@@ -160,6 +162,8 @@ def extract_description_skills(
             skill_id=skill_id,
             skill_name=skill_name,
             skill_category=skill_category,
+            skill_type=(resolved.skill.skill_type if resolved is not None
+                        else mention.skill_type),
             evidence=mention.evidence,
             match_method=match_method,
             taxonomy_added=False,
