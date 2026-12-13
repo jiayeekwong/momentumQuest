@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -802,9 +802,10 @@ class ScrapeClassifiesOnIngestTests(TestCase):
             JobSkill.RequiredLevelSource.MANUAL)
 
 
-class ReextractRequiredLevelTests(TestCase):
+class AdditiveOnlyReextractTests(TestCase):
     def setUp(self):
         self.python = Skill.objects.create(skill_name="Python")
+        self.legacy = Skill.objects.create(skill_name="Legacy Tool")
         self.listing = JobListing.objects.create(
             job_title="Data Engineer",
             description="Strong proficiency in Python is required.",
@@ -812,26 +813,59 @@ class ReextractRequiredLevelTests(TestCase):
             source_url="https://example.test/reextract-level",
         )
         self.relation = JobSkill.objects.create(
-            job=self.listing, skill=self.python)
+            job=self.listing,
+            skill=self.python,
+            matched_text="Original Python evidence",
+            requirement_status=JobSkill.RequirementStatus.PREFERRED,
+        )
+        self.legacy_relation = JobSkill.objects.create(
+            job=self.listing,
+            skill=self.legacy,
+            matched_text="Evidence retained from the original extraction",
+        )
 
-    def test_reextract_backfills_an_explicit_level(self):
-        call_command("reextract_job_skills", stdout=StringIO())
-
-        self.relation.refresh_from_db()
-        self.assertEqual(self.relation.required_level, "ADVANCED")
-        self.assertEqual(
-            self.relation.required_level_source,
-            JobSkill.RequiredLevelSource.EXPLICIT_TEXT)
-
-    def test_dry_run_rolls_the_level_change_back(self):
-        call_command(
-            "reextract_job_skills", "--dry-run", stdout=StringIO())
+    def test_reextract_preserves_omitted_links_and_existing_metadata(self):
+        output = StringIO()
+        call_command("reextract_job_skills", stdout=output)
 
         self.relation.refresh_from_db()
         self.assertIsNone(self.relation.required_level)
         self.assertEqual(
             self.relation.required_level_source,
             JobSkill.RequiredLevelSource.NOT_STATED)
+        self.assertEqual(self.relation.matched_text, "Original Python evidence")
+        self.assertEqual(
+            self.relation.requirement_status,
+            JobSkill.RequirementStatus.PREFERRED,
+        )
+        self.assertTrue(JobSkill.objects.filter(pk=self.legacy_relation.pk).exists())
+        self.assertIn("existing skill link(s) preserved", output.getvalue())
+        self.assertIn("(additive-only)", output.getvalue())
+
+    def test_reextract_only_adds_a_missing_skill(self):
+        java = Skill.objects.create(skill_name="Java")
+        self.listing.description = (
+            "Strong proficiency in Python is required. Java is required."
+        )
+        self.listing.save(update_fields=["description"])
+
+        call_command("reextract_job_skills", stdout=StringIO())
+
+        self.assertTrue(self.listing.job_skills.filter(skill=java).exists())
+        self.assertTrue(JobSkill.objects.filter(pk=self.legacy_relation.pk).exists())
+        self.relation.refresh_from_db()
+        self.assertEqual(self.relation.matched_text, "Original Python evidence")
+
+    def test_dry_run_rolls_an_addition_back(self):
+        java = Skill.objects.create(skill_name="Java")
+        self.listing.description = "Python and Java are required."
+        self.listing.save(update_fields=["description"])
+
+        call_command(
+            "reextract_job_skills", "--dry-run", stdout=StringIO())
+
+        self.assertFalse(self.listing.job_skills.filter(skill=java).exists())
+        self.assertTrue(JobSkill.objects.filter(pk=self.legacy_relation.pk).exists())
 
 
 class UnmatchedTitleReportTests(TestCase):
@@ -2488,6 +2522,7 @@ class RefreshMarketDataTests(TestCase):
         def fake_call_command(name, *args, **kwargs):
             calls.append(name)
             if name == "scrape_jobs" and write_log:
+                self.last_scrape_options = kwargs.copy()
                 fields = {"status": "SUCCESS", "pages_attempted": 3,
                           "jobs_scraped": 90, "jobs_created": 90,
                           "jobs_updated": 0, "blocked_count": 0,
@@ -2521,6 +2556,25 @@ class RefreshMarketDataTests(TestCase):
                       "reextract_job_skills", "classify_market_roles",
                       "refresh_skill_gaps"):
             self.assertIn(stage, calls)
+
+    def test_collection_month_is_normalized_and_forwarded_to_the_scraper(self):
+        from unittest.mock import patch
+
+        from scrape_jobs.management.commands import refresh_market_data
+
+        with (
+            patch.object(refresh_market_data.db, "ensure"),
+            patch.object(refresh_market_data.Command, "_acquire_lock",
+                         return_value=True),
+            patch.object(refresh_market_data.Command, "_release_lock"),
+        ):
+            error, _ = self._run(collection_month="2000-11")
+
+        self.assertIsNone(error)
+        self.assertEqual(
+            self.last_scrape_options["collection_month"], date(2000, 11, 1))
+        self.assertTrue(
+            self.last_scrape_options["defer_skill_extraction"])
 
     def test_a_failed_scrapelog_fails_the_refresh(self):
         """The exact case that makes the bare scraper unschedulable."""
@@ -3406,7 +3460,7 @@ class ScrapeLogRecordsWhyItStoppedTests(TransactionTestCase):
     around the crawl.
     """
 
-    def _run(self, **result_fields):
+    def _run(self, command_options=None, **result_fields):
         from unittest.mock import patch
 
         from job_listings.models import ScrapeLog
@@ -3435,8 +3489,29 @@ class ScrapeLogRecordsWhyItStoppedTests(TransactionTestCase):
         with patch("scrape_jobs.management.commands.scrape_jobs.scrape_jobs",
                    side_effect=fake_crawl):
             call_command("scrape_jobs", max_pages=8, max_jobs=50,
-                         skip_skill_gap_refresh=True, stdout=out)
+                         skip_skill_gap_refresh=True, stdout=out,
+                         **(command_options or {}))
         return ScrapeLog.objects.order_by("-id").first(), out.getvalue()
+
+    def test_an_explicit_collection_month_is_auditably_separate_from_run_time(self):
+        log, output = self._run(command_options={
+            "collection_month": "2000-11",
+        })
+
+        self.assertEqual(log.collection_month, date(2000, 11, 1))
+        self.assertEqual(log.started_at.date(), timezone.localdate())
+        self.assertIn("attributed to November 2000", output)
+
+    def test_an_invalid_collection_month_is_rejected_before_scraping(self):
+        with self.assertRaisesMessage(CommandError, "must use YYYY-MM"):
+            call_command(
+                "scrape_jobs",
+                max_pages=1,
+                max_jobs=1,
+                collection_month="November",
+                skip_skill_gap_refresh=True,
+                stdout=StringIO(),
+            )
 
     def test_an_exhausted_crawl_is_recorded_as_exhausted(self):
         log, output = self._run()

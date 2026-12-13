@@ -188,8 +188,9 @@ def collection_effort():
     collected 3 adverts; two runs in August collected 418. Comparing those two
     months measures how hard we looked, not how much was advertised.
 
-    Read from ScrapeLog rather than inferred from posted_date, because the log
-    is the actual record of when collection happened. PARTIAL counts: some
+    Read from ScrapeLog rather than inferred from posted_date. An explicitly
+    attributed backfill uses ``collection_month``; ordinary and historical
+    rows fall back to their real ``started_at`` month. PARTIAL counts: some
     pages were blocked, but the month was still collected.
     """
     from job_listings.models import ScrapeLog
@@ -198,12 +199,37 @@ def collection_effort():
     for row in (ScrapeLog.objects
                 .filter(status__in=(ScrapeLog.Status.SUCCESS,
                                     ScrapeLog.Status.PARTIAL))
-                .annotate(month=TruncMonth('started_at'))
+                .annotate(actual_month=Cast(
+                    TruncMonth('started_at'), DateField()))
+                .annotate(month=Coalesce(
+                    'collection_month', 'actual_month'))
                 .values('month')
                 .annotate(runs=Count('id'))):
         if row['month']:
             effort[month_key(row['month'])] = row['runs']
     return effort
+
+
+def attributed_backfill_months():
+    """Months collected after they ended, which are necessarily partial.
+
+    A source with a rolling posting window cannot replay everything that was
+    visible earlier in a missed month. The attribution is still useful, but it
+    must not turn that late sample into a completed month or trend evidence.
+    """
+    from job_listings.models import ScrapeLog
+
+    months = set()
+    rows = (ScrapeLog.objects
+            .filter(status__in=(ScrapeLog.Status.SUCCESS,
+                                ScrapeLog.Status.PARTIAL),
+                    collection_month__isnull=False)
+            .values_list('collection_month', 'started_at'))
+    for collection_month, started_at in rows:
+        actual_month = timezone.localtime(started_at).date().replace(day=1)
+        if collection_month != actual_month:
+            months.add(collection_month)
+    return months
 
 
 def build_market_demand(student, months=DEMAND_TREND_MONTHS, broad_area=None,
@@ -275,6 +301,7 @@ def build_market_demand(student, months=DEMAND_TREND_MONTHS, broad_area=None,
     latest_observed_month = month_key(latest_date) if latest_date else None
     effort = collection_effort()
     collected = set(effort)
+    backfilled = attributed_backfill_months()
     # The month in progress is short by however many days are left in it, so
     # its count is not comparable with a finished one and is never used as
     # evidence of a rise or a fall.
@@ -284,7 +311,8 @@ def build_market_demand(student, months=DEMAND_TREND_MONTHS, broad_area=None,
     for offset in range(months):
         current_month = shift_month(chart_start, offset)
         was_collected = current_month in collected
-        partial = was_collected and current_month == this_month
+        partial = was_collected and (
+            current_month == this_month or current_month in backfilled)
         series.append({
             'month': current_month.isoformat(),
             'label': current_month.strftime('%b %Y'),
@@ -312,7 +340,10 @@ def build_market_demand(student, months=DEMAND_TREND_MONTHS, broad_area=None,
     # demand -- so it is withheld, and the reason is returned with it.
     change = None
     change_basis = 'NOT_ENOUGH_COLLECTED'
-    finished = sorted(month for month in collected if month < this_month)
+    finished = sorted(
+        month for month in collected
+        if month < this_month and month not in backfilled
+    )
 
     if len(finished) >= 2:
         recent, earlier = finished[-1], finished[-2]

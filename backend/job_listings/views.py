@@ -542,9 +542,11 @@ class SkillExtractionView(APIView):
                 {"skill_id": skill.skill_id,
                  "skill_name": skill.skill_name,
                  "skill_category": skill.skill_category,
+                 "skill_type": skill.skill_type,
                  "evidence": skill.evidence,
                  "match_method": skill.match_method,
                  "taxonomy_added": skill.taxonomy_added,
+                 "requirement_status": skill.requirement_status,
                  "required_level": skill.required_level or None,
                  "required_level_evidence": skill.required_level_evidence}
                 for skill in sorted(outcome.skills,

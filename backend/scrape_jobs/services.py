@@ -8,6 +8,7 @@ from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
+from .gemini_skill_extractor import importance_for_requirement
 from .models import JobCategory, Skill
 from .title_normalizer import (
     extract_career_level, normalize_title, strip_recruiter_noise,
@@ -282,6 +283,8 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
             "match_method": suggestion.match_method,
             "required_level": suggestion.required_level or None,
             "required_level_evidence": suggestion.required_level_evidence,
+            "importance_level": importance_for_requirement(
+                getattr(suggestion, "requirement_type", "")),
         }
         for suggestion in extraction.skills
         if (skill := skills_by_id.get(suggestion.skill_id)) is not None
@@ -305,7 +308,7 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
             JobSkill.objects.create(
                 job=listing,
                 skill=evidence["skill"],
-                importance_level="MEDIUM",
+                importance_level=evidence["importance_level"],
                 matched_text=evidence["matched_text"][:120],
                 match_method=evidence["match_method"],
                 required_level=level,

@@ -165,6 +165,11 @@ class JobSkill(models.Model):
         EXPLICIT_TEXT = 'EXPLICIT_TEXT', 'Explicit advert wording'
         MANUAL = 'MANUAL', 'Set by employer or reviewer'
 
+    class RequirementStatus(models.TextChoices):
+        REQUIRED = 'REQUIRED', 'Required'
+        PREFERRED = 'PREFERRED', 'Preferred'
+        ROLE_IMPLIED = 'ROLE_IMPLIED', 'Implied by role responsibility'
+
     job              = models.ForeignKey(JobListing, on_delete=models.CASCADE,
                                          related_name='job_skills')
     skill            = models.ForeignKey(Skill, on_delete=models.CASCADE,
@@ -180,6 +185,20 @@ class JobSkill(models.Model):
     importance_level = models.CharField(max_length=10,
                                         choices=ImportanceLevel.choices,
                                         default=ImportanceLevel.MEDIUM)
+    # How the advert relates the skill to the role. This is independent from
+    # proficiency: a preferred skill can ask for advanced knowledge, while a
+    # required skill may only need a basic grasp. Existing and manually-added
+    # requirements default to REQUIRED for backwards compatibility.
+    requirement_status = models.CharField(
+        max_length=20, choices=RequirementStatus.choices,
+        default=RequirementStatus.REQUIRED,
+        db_default=RequirementStatus.REQUIRED)
+    # Exact advert excerpt proving why the skill is required, preferred, or
+    # implied by a responsibility. ``matched_text`` remains the literal skill
+    # mention; separating the two lets nearby sentences establish the
+    # relationship without pretending they were one quote.
+    relationship_evidence = models.CharField(
+        max_length=500, blank=True, default='', db_default='')
     # The proficiency the advert asks for, which the match score weighs against
     # StudentSkill.skill_level. Deliberately separate from importance_level:
     # how much a skill matters to the role and how good you have to be at it
@@ -440,6 +459,16 @@ class ScrapeLog(models.Model):
         UNKNOWN              = pagination.UNKNOWN, "Not recorded"
 
     started_at     = models.DateTimeField(auto_now_add=True)
+    collection_month = models.DateField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text=(
+            "First day of the month this run is intended to cover. Leave "
+            "blank to use the actual run month. This never changes advert "
+            "posting dates or the real execution timestamp."
+        ),
+    )
     finished_at    = models.DateTimeField(null=True, blank=True)
     status         = models.CharField(max_length=20, choices=Status.choices, default=Status.FAILED)
     roles_scraped  = models.JSONField(default=list)

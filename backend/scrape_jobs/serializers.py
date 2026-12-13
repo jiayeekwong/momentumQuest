@@ -92,7 +92,11 @@ class ScrapedJobListSerializer(MatchScoreMixin, serializers.ModelSerializer):
     def get_required_skill_levels(self, obj):
         # Same prefetched rows as get_skills, so this adds no queries.
         return [
-            {"skill": rel.skill.skill_name, "required_level": rel.required_level}
+            {
+                "skill": rel.skill.skill_name,
+                "required_level": rel.required_level,
+                "requirement_status": rel.requirement_status,
+            }
             for rel in obj.job_skills.all()
         ]
 
@@ -108,7 +112,7 @@ class ScrapeLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = ScrapeLog
         fields = [
-            "id", "started_at", "finished_at", "status",
+            "id", "started_at", "collection_month", "finished_at", "status",
             "roles_scraped", "pages_attempted", "jobs_scraped",
             "jobs_created", "jobs_updated", "blocked_count", "error_message",
         ]

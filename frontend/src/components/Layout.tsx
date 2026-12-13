@@ -464,12 +464,6 @@ export function DashboardLayout({ children, title }: { children: ReactNode; titl
                 <p className="text-sm font-semibold text-neutral-900 leading-none">{user?.name}</p>
                 <p className="text-xs text-neutral-500 capitalize mt-1">{user?.role}</p>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={user?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=default`}
-                alt="Avatar"
-                className="w-9 h-9 rounded-full bg-neutral-200 border border-neutral-100"
-              />
             </div>
           </div>
         </header>

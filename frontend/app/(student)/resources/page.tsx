@@ -33,14 +33,11 @@ interface TrainingProgramme {
   visibility: 'DEPARTMENT' | 'EVERYONE' | null;
 }
 
-const PLATFORM_COLORS: Record<string, string> = {
-  'freeCodeCamp':       'bg-green-700',
-  'Microsoft Learn':    'bg-sky-700',
-  'Cisco NetAcad':      'bg-blue-800',
-  'Codecademy':         'bg-teal-700',
-  'Coursera':           'bg-violet-700',
-  [TRAINING_PLATFORM]:  'bg-amber-600',
-};
+// Training programmes are the only learning resource intentionally given a
+// distinct colour. All scraped online resources share the same blue treatment
+// regardless of their source platform.
+const SCRAPED_RESOURCE_COLOR = 'bg-blue-700';
+const TRAINING_RESOURCE_COLOR = 'bg-amber-600';
 
 function isImageUrl(url: string): boolean {
   return /\.(jpg|jpeg|png|gif|webp|svg)(\?|$)/i.test(url);
@@ -268,12 +265,12 @@ export default function ResourcesPage() {
                     ? 'bg-primary text-white border-primary'
                     : p === TRAINING_PLATFORM
                       ? 'bg-amber-600 text-white border-amber-600'
-                      : 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-blue-700 text-white border-blue-700'
                   : p === 'All'
                     ? 'bg-white text-neutral-600 border-neutral-200 hover:border-primary/40'
                     : p === TRAINING_PLATFORM
                       ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
               )}
             >
               {p}
@@ -304,7 +301,7 @@ export default function ResourcesPage() {
             {/* Training programme cards */}
             {visibleTraining.map((t) => (
               <Card key={`t-${t.id}`} className="p-0 overflow-hidden flex flex-col group hover:shadow-lg transition-all duration-300">
-                <div className={cn('h-32 flex items-center justify-center p-6 text-white', PLATFORM_COLORS[TRAINING_PLATFORM])}>
+                <div className={cn('h-32 flex items-center justify-center p-6 text-white', TRAINING_RESOURCE_COLOR)}>
                   <div className="text-center">
                     <GraduationCap size={28} className="mx-auto mb-2 opacity-60" />
                     <h5 className="text-base font-black leading-tight line-clamp-2">{t.title}</h5>
@@ -344,10 +341,9 @@ export default function ResourcesPage() {
 
             {/* Scraped learning resource cards */}
             {visibleResources.map((res) => {
-              const color = PLATFORM_COLORS[res.platform] ?? 'bg-neutral-700';
               return (
                 <Card key={`r-${res.id}`} className="p-0 overflow-hidden flex flex-col group hover:shadow-lg transition-all duration-300">
-                  <div className={cn('h-32 flex items-center justify-center p-6 text-white', color)}>
+                  <div className={cn('h-32 flex items-center justify-center p-6 text-white', SCRAPED_RESOURCE_COLOR)}>
                     <div className="text-center">
                       <BookOpen size={28} className="mx-auto mb-2 opacity-60" />
                       <h5 className="text-base font-black leading-tight line-clamp-2">{res.title}</h5>

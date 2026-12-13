@@ -529,7 +529,8 @@ LIME (Local Interpretable Model-agnostic Explanations),lime,MTO,false,true
 LINQ,LINQ (Language Integrated Query),MTO,true,true
 Lake Formation,AWS Lake Formation,MTO,false,true
 Language Integrated Query,LINQ (Language Integrated Query),MTO,false,true
-Large Language Model,LLM,INTERNAL,false,true
+LLM,Large Language Models,INTERNAL,false,true
+Large Language Model,Large Language Models,INTERNAL,false,true
 Local Area Network,LAN,INTERNAL,false,true
 MDC,Material Components for Android,MTO,true,true
 MDM,Mobile Device Management,INTERNAL,false,true
@@ -582,6 +583,7 @@ Microsoft Azure SQL Database,Azure SQL Database,MTO,false,true
 Microsoft Azure SQL Managed Instance,Azure SQL Managed Instance,MTO,false,true
 Microsoft Azure Synapse Analytics,Azure Synapse,MTO,false,true
 Microsoft Azure Table Storage,Azure Table Storage,MTO,false,true
+Microsoft Excel,Excel,INTERNAL,false,true
 Microsoft SQL,Microsoft SQL Server,MTO,false,true
 Microsoft SSAS,Microsoft SQL Server Analysis Services (SSAS),MTO,false,true
 Milvus Vector Database,Milvus Cloud,MTO,false,true
@@ -963,6 +965,7 @@ Volt DB,VoltDB,MTO,false,true
 VoltDB SQL,VoltDB,MTO,false,true
 VoltDB database,VoltDB,MTO,false,true
 VoltDB in-memory database,VoltDB,MTO,false,true
+WLAN,Wireless Networking,INTERNAL,false,true
 WMS,Warehouse Management System,INTERNAL,false,true
 WandB,Weights & Biases,MTO,false,true
 Weaveworks Flux,Flux CD,MTO,false,true
@@ -970,11 +973,12 @@ Weaviate Vector Database,Weaviate,MTO,false,true
 Weaviate database,Weaviate,MTO,false,true
 Weaviate vector database,Weaviate,MTO,false,true
 Web Application Firewall,WAF,INTERNAL,false,true
-Wi-Fi,WiFi,INTERNAL,false,true
+Wi-Fi,Wireless Networking,INTERNAL,false,true
+WiFi,Wireless Networking,INTERNAL,false,true
 Wide Area Network,WAN,INTERNAL,false,true
 Windows Communication Foundation,WCF,INTERNAL,false,true
 Windows Presentation Foundation,WPF,INTERNAL,false,true
-Wireless LAN,WLAN,INTERNAL,false,true
+Wireless LAN,Wireless Networking,INTERNAL,false,true
 X-Path,XPath,MTO,false,true
 X-Query,XQuery,MTO,false,true
 XCTest,XCUITest,MTO,false,true

@@ -295,9 +295,6 @@ export default function ProfilePage() {
         {/* Profile header */}
         <Card className="p-8">
           <div className="flex flex-col md:flex-row md:items-start gap-6">
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-3xl font-black shrink-0">
-              {(user?.name ?? 'U')[0].toUpperCase()}
-            </div>
             <div className="flex-1">
               {editMode && isStudent ? (
                 <div className="space-y-3 mb-4">

@@ -1,6 +1,7 @@
 """One market refresh, with an honest exit code.
 
     python manage.py refresh_market_data [--max-pages N] [--max-jobs N]
+        [--collection-month YYYY-MM]
 
 This exists because ``scrape_jobs`` cannot be scheduled. It exits 0 whether it
 worked or not -- a validation run recorded
@@ -102,6 +103,12 @@ class Command(BaseCommand):
             help=("Treat a successful scrape that created nothing as success. "
                   "A re-run inside the same posting window legitimately finds "
                   "nothing new."))
+        parser.add_argument(
+            "--collection-month", type=str, default=None, metavar="YYYY-MM",
+            help=(
+                "Attribute collection coverage to a specific month without "
+                "changing the real run timestamp or advert posting dates."
+            ))
 
     # ------------------------------------------------------------------ lock
 
@@ -206,6 +213,13 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         started = time.monotonic()
 
+        from scrape_jobs.services import normalize_collection_month
+        try:
+            options["collection_month"] = normalize_collection_month(
+                options.get("collection_month"))
+        except ValueError as exc:
+            raise CommandError(str(exc)) from exc
+
         # Before anything else, and retrying: two resumed runs died here, on the
         # first connection of all, because name resolution happened to be in one
         # of its bursts at that second. Nothing had been crawled and nothing was
@@ -252,6 +266,11 @@ class Command(BaseCommand):
                 max_pages=options["max_pages"],
                 max_jobs=options["max_jobs"],
                 start_page=options["start_page"],
+                collection_month=options.get("collection_month"),
+                # External-provider retries must not hold the acquisition's
+                # database connection idle. The tracked, resumable stage below
+                # performs extraction after every advert is safely stored.
+                defer_skill_extraction=True,
                 # Gaps are recorded once at the end, over settled data.
                 skip_skill_gap_refresh=True,
             )
@@ -302,11 +321,14 @@ class Command(BaseCommand):
     def _report(self, log):
         """Metrics worth having in a runner's log a month later."""
         classified = JobListing.objects.filter(market_role__isnull=False).count()
+        actual_month = timezone.localtime(log.started_at).date().replace(day=1)
+        collection_month = log.collection_month or actual_month
         self.stdout.write("")
         self.stdout.write("Market data after refresh:")
         for label, value in (
             ("ScrapeLog id", log.id),
             ("status", log.status),
+            ("collection coverage", collection_month.strftime("%Y-%m")),
             ("pages attempted", log.pages_attempted),
             ("pages blocked", log.blocked_count),
             ("adverts acquired", log.jobs_scraped),

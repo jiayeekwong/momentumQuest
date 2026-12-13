@@ -1961,6 +1961,26 @@ class DemandChangeHonestyTests(TestCase):
         self.assertTrue(all(row['job_count'] is None for row in uncollected),
                         'an uncollected month must be null, never 0')
 
+    def test_an_attributed_backfill_uses_its_collection_month(self):
+        """A late run covers the intended month without rewriting history."""
+        from job_listings.models import ScrapeLog
+
+        november_equivalent = shift_month(self.this_month, -1)
+        log = ScrapeLog.objects.create(
+            status=ScrapeLog.Status.SUCCESS,
+            collection_month=november_equivalent,
+        )
+        self.adverts(november_equivalent, 3)
+
+        series = {row['month']: row for row in self.demand()['series']}
+
+        self.assertTrue(series[november_equivalent.isoformat()]['observed'])
+        self.assertEqual(
+            series[november_equivalent.isoformat()]['job_count'], 3)
+        self.assertTrue(series[november_equivalent.isoformat()]['partial'])
+        self.assertFalse(series[self.this_month.isoformat()]['observed'])
+        self.assertEqual(log.started_at.date(), timezone.localdate())
+
     def test_uneven_collection_withholds_the_figure(self):
         """Three runs one month and one the next is our schedule, not demand."""
         earlier, recent = (shift_month(self.this_month, -2),

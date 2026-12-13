@@ -23,12 +23,18 @@ class RequiredSkillField(serializers.Field):
     def to_internal_value(self, data):
         if isinstance(data, str):
             name, level = data, None
+            requirement_status = JobSkill.RequirementStatus.REQUIRED
         elif isinstance(data, dict):
             name = data.get('name', '')
             level = data.get('level') or None
+            requirement_status = (
+                data.get('requirement_status')
+                or JobSkill.RequirementStatus.REQUIRED
+            )
         else:
             raise serializers.ValidationError(
-                'Expected a skill name or {"name": ..., "level": ...}.')
+                'Expected a skill name or {"name": ..., "level": ..., '
+                '"requirement_status": ...}.')
 
         name = str(name).strip()
         if not name:
@@ -37,14 +43,23 @@ class RequiredSkillField(serializers.Field):
             raise serializers.ValidationError(
                 f'Unknown proficiency level: {level}. '
                 f'Expected one of {", ".join(StudentSkill.SkillLevel.values)}.')
+        if requirement_status not in JobSkill.RequirementStatus.values:
+            raise serializers.ValidationError(
+                f'Unknown requirement relationship: {requirement_status}. '
+                f'Expected one of '
+                f'{", ".join(JobSkill.RequirementStatus.values)}.')
         return {
             'name': name[:100],
             'level': level,
+            'requirement_status': requirement_status,
             # Distinguishes "Advanced, explicitly" from "level not stated".
             # _sync_skills preserves an existing level in the latter case.
             # A present null explicitly means "not stated". Only a missing
             # key (or the legacy bare-string shape) preserves an old value.
             'level_specified': isinstance(data, dict) and 'level' in data,
+            'requirement_status_specified': (
+                isinstance(data, dict) and 'requirement_status' in data
+            ),
         }
 
     def to_representation(self, value):
@@ -112,8 +127,12 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
         # payload does not state has to be carried across explicitly.
         # Otherwise an older client that sends names only would silently clear
         # every explicit requirement, changing who matches the job.
-        previous_levels = {
-            row.skill_id: (row.required_level, row.required_level_source)
+        previous_requirements = {
+            row.skill_id: (
+                row.required_level,
+                row.required_level_source,
+                row.requirement_status,
+            )
             for row in JobSkill.objects.filter(job=job)
         }
         JobSkill.objects.filter(job=job).delete()
@@ -122,12 +141,18 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
             skill = spec['resolved_skill']
 
             level = spec['level']
-            if not spec['level_specified'] and skill.id in previous_levels:
-                level, source = previous_levels[skill.id]
+            if (not spec['level_specified']
+                    and skill.id in previous_requirements):
+                level, source, _ = previous_requirements[skill.id]
             else:
                 source = (JobSkill.RequiredLevelSource.MANUAL
                           if spec['level_specified'] and level
                           else JobSkill.RequiredLevelSource.NOT_STATED)
+
+            requirement_status = spec['requirement_status']
+            if (not spec['requirement_status_specified']
+                    and skill.id in previous_requirements):
+                requirement_status = previous_requirements[skill.id][2]
 
             JobSkill.objects.get_or_create(
                 job=job,
@@ -135,6 +160,7 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
                 defaults={
                     'matched_text': spec['name'][:120],
                     'match_method': JobSkill.MatchMethod.MANUAL,
+                    'requirement_status': requirement_status,
                     'required_level': level,
                     'required_level_source': source,
                 },
@@ -195,7 +221,11 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
         # Kept separate from required_skills so the existing name-only shape
         # that the frontend consumes is unchanged.
         return [
-            {'skill': row.skill.skill_name, 'required_level': row.required_level}
+            {
+                'skill': row.skill.skill_name,
+                'required_level': row.required_level,
+                'requirement_status': row.requirement_status,
+            }
             for row in obj.job_skills.all()
         ]
 

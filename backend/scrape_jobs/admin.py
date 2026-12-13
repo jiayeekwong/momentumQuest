@@ -8,16 +8,12 @@ from .models import (
     MarketRoleAlias,
     Skill,
     SkillAlias,
+    SkillExtractionItem,
+    SkillExtractionRun,
     SkillRelationship,
     SkillSource,
     SkillVerificationEvent,
 )
-
-
-
-
-
-
 
 
 @admin.register(JobCategory)
@@ -61,7 +57,7 @@ class SkillAdmin(admin.ModelAdmin):
                    "skill_category", "skill_type")
     search_fields = ("skill_name", "skill_category", "technical_domain")
     list_per_page = 50
-    inlines = [SkillSourceInline]
+    inlines = (SkillSourceInline,)
     actions = ("activate_skills", "deactivate_skills")
 
     def get_queryset(self, request):
@@ -118,6 +114,41 @@ class SkillVerificationEventAdmin(admin.ModelAdmin):
         "stackoverflow_tag", "question_count", "wiki_excerpt", "model_name",
         "prompt_version", "created_at",
     )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+class SkillExtractionItemInline(admin.TabularInline):
+    model = SkillExtractionItem
+    extra = 0
+    can_delete = False
+    readonly_fields = (
+        "job", "description_hash", "status", "attempts", "error_code",
+        "error_message", "started_at", "completed_at",
+    )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SkillExtractionRun)
+class SkillExtractionRunAdmin(admin.ModelAdmin):
+    list_display = (
+        "id", "kind", "status", "model_name", "prompt_version",
+        "batch_size", "total_items", "succeeded_items", "retryable_items",
+        "failed_items", "started_at",
+    )
+    list_filter = ("kind", "status", "model_name", "prompt_version")
+    readonly_fields = (
+        "id", "kind", "status", "model_name", "prompt_version",
+        "batch_size", "total_items", "succeeded_items", "retryable_items",
+        "failed_items", "started_at", "completed_at",
+    )
+    inlines = (SkillExtractionItemInline,)
 
     def has_add_permission(self, request):
         return False

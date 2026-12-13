@@ -4,7 +4,12 @@ from scrape_jobs import db, pagination
 from job_listings.expiry import expire_closed_company_listings, expire_stale_listings
 from scrape_jobs.scraper import scrape_jobs, JOBSTREET_ICT_URL
 from scrape_jobs.market_role_classifier import build_index
-from scrape_jobs.services import create_scrape_log, finish_scrape_log, save_scraped_jobs
+from scrape_jobs.services import (
+    create_scrape_log,
+    finish_scrape_log,
+    normalize_collection_month,
+    save_scraped_jobs,
+)
 
 
 class Command(BaseCommand):
@@ -47,12 +52,36 @@ class Command(BaseCommand):
                 "Use when running several scrapes back to back."
             ),
         )
+        parser.add_argument(
+            "--defer-skill-extraction",
+            action="store_true",
+            help=(
+                "Save adverts without calling Gemini during the crawl. Use "
+                "when reextract_job_skills will run as a later stage."
+            ),
+        )
+        parser.add_argument(
+            "--collection-month",
+            type=str,
+            default=None,
+            metavar="YYYY-MM",
+            help=(
+                "Attribute this run's collection coverage to a specific month. "
+                "The real execution timestamp and advert posting dates remain "
+                "unchanged."
+            ),
+        )
 
     def handle(self, *args, **options):
         max_pages  = options["max_pages"]
         max_jobs   = options["max_jobs"]
         start_page = options["start_page"]
         source_url = options["url"] or JOBSTREET_ICT_URL
+        try:
+            collection_month = normalize_collection_month(
+                options.get("collection_month"))
+        except ValueError as exc:
+            raise CommandError(str(exc)) from exc
 
         if start_page < 1:
             raise CommandError("--start-page is a page number, so it starts at 1.")
@@ -65,13 +94,24 @@ class Command(BaseCommand):
         self.stdout.write(f"  Source    : {source_url}")
         self.stdout.write(f"  Pages     : {start_page} to {max_pages} (ceiling)")
         self.stdout.write(f"  Max jobs  : {max_jobs} per page\n")
+        if collection_month is not None:
+            self.stdout.write(self.style.WARNING(
+                f"  Coverage  : attributed to {collection_month:%B %Y}; "
+                "actual run time and advert dates are unchanged\n"
+            ))
+        if options["defer_skill_extraction"]:
+            self.stdout.write(
+                "  Skills    : deferred until reextract_job_skills\n")
 
         # Retrying, because this is the run's first query and a burst landing
         # here kills a crawl that has not started. refresh_market_data does the
         # same before its lock; this covers the command run on its own.
         db.ensure()
 
-        log = create_scrape_log(roles_scraped=[source_url])
+        log = create_scrape_log(
+            roles_scraped=[source_url],
+            collection_month=collection_month,
+        )
         error_message = ""
         status = "FAILED"
         created_count = updated_count = blocked_count = jobs_scraped = 0
@@ -103,7 +143,11 @@ class Command(BaseCommand):
 
             db.reconnect()
             try:
-                created, updated = save_scraped_jobs(page_jobs, index=role_index)
+                created, updated = save_scraped_jobs(
+                    page_jobs,
+                    index=role_index,
+                    defer_skill_extraction=options["defer_skill_extraction"],
+                )
             finally:
                 db.release()
 

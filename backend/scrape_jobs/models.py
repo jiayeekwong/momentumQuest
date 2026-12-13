@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -332,6 +334,81 @@ class SkillVerificationEvent(models.Model):
 
     def __str__(self):
         return f"{self.candidate_name}: {self.decision}"
+
+
+class SkillExtractionRun(models.Model):
+    """A resumable, versioned pass over job descriptions."""
+
+    class Kind(models.TextChoices):
+        BACKFILL = "BACKFILL", "Database backfill"
+        SCRAPE = "SCRAPE", "Scrape ingestion"
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        RUNNING = "RUNNING", "Running"
+        COMPLETED = "COMPLETED", "Completed"
+        PARTIAL = "PARTIAL", "Completed with failures"
+        FAILED = "FAILED", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(max_length=12, choices=Kind.choices,
+                            default=Kind.BACKFILL)
+    status = models.CharField(max_length=12, choices=Status.choices,
+                              default=Status.PENDING, db_index=True)
+    model_name = models.CharField(max_length=100)
+    prompt_version = models.CharField(max_length=40)
+    batch_size = models.PositiveSmallIntegerField(default=5)
+    total_items = models.PositiveIntegerField(default=0)
+    succeeded_items = models.PositiveIntegerField(default=0)
+    retryable_items = models.PositiveIntegerField(default=0)
+    failed_items = models.PositiveIntegerField(default=0)
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.kind} {self.id} ({self.status})"
+
+
+class SkillExtractionItem(models.Model):
+    """Per-job checkpoint for a skill extraction run."""
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        PROCESSING = "PROCESSING", "Processing"
+        SUCCEEDED = "SUCCEEDED", "Succeeded"
+        RETRYABLE = "RETRYABLE", "Retryable failure"
+        FAILED = "FAILED", "Permanent failure"
+
+    run = models.ForeignKey(
+        SkillExtractionRun, on_delete=models.CASCADE, related_name="items")
+    job = models.ForeignKey(
+        "job_listings.JobListing", on_delete=models.CASCADE,
+        related_name="skill_extraction_items")
+    description_hash = models.CharField(max_length=64, db_index=True)
+    status = models.CharField(max_length=12, choices=Status.choices,
+                              default=Status.PENDING, db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    error_code = models.CharField(max_length=40, blank=True)
+    error_message = models.CharField(max_length=255, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["run", "job"], name="unique_skill_extraction_run_job"),
+        ]
+        indexes = [
+            models.Index(fields=["run", "status"],
+                         name="skill_extract_run_status"),
+        ]
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.run_id}:{self.job_id} ({self.status})"
 
 
 class SkillRelationship(models.Model):

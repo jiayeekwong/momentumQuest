@@ -12,7 +12,8 @@ from django.db import IntegrityError, transaction
 
 from .models import Skill, SkillAlias, SkillSource, SkillVerificationEvent
 from .stackoverflow_verifier import (
-    StackOverflowSkillVerifier, StackOverflowVerification,
+    StackOverflowSkillVerifier,
+    StackOverflowVerification,
 )
 
 
@@ -22,9 +23,9 @@ def normalise_skill_name(value: str) -> str:
 
 
 # Stack Overflow can have a technical tag whose spelling overlaps an employer's
-# soft-skill phrase (for example, communication between processes). An exact
-# tag therefore does not turn these generic people competencies into computing
-# skills. A technical compound such as "network communication" remains eligible.
+# soft-skill phrase (for example, communication between processes). These names
+# may resolve to an existing curated soft skill, but may never be admitted as a
+# new skill merely because a similarly named technical tag exists.
 NON_TECHNICAL_SKILL_NAMES = {
     "adaptability", "analytical skills", "attention to detail",
     "collaboration", "communication", "creativity", "critical thinking",
@@ -40,6 +41,29 @@ class ResolvedSkill:
     match_method: str
     created: bool = False
     matched_text: str = ""
+
+
+@dataclass(frozen=True)
+class PreparedSkillResolution:
+    """A locally resolved skill or a verified admission not yet persisted.
+
+    External verification happens before the database transaction.  Novel
+    taxonomy rows are materialised later, in the same transaction that creates
+    their JobSkill link, so a partially processed advert cannot leave an
+    orphaned runtime skill behind.
+    """
+
+    resolved: ResolvedSkill | None = None
+    name: str = ""
+    surface: str = ""
+    evidence: str = ""
+    relationship_evidence: str = ""
+    description: str = ""
+    skill_type: str = ""
+    category: str = ""
+    model_name: str = ""
+    prompt_version: str = ""
+    verification: StackOverflowVerification | None = None
 
 
 class SkillVerificationRejected(ValueError):
@@ -94,9 +118,17 @@ class SkillResolver:
 
 
 class SkillTaxonomyService:
-    def __init__(self, *, resolver=None, verifier=None):
+    def __init__(self, *, resolver=None, verifier=None,
+                 defer_audits: bool = False):
         self.resolver = resolver or SkillResolver()
         self.verifier = verifier or StackOverflowSkillVerifier()
+        self.defer_audits = defer_audits
+        self._pending_audits = []
+        # Five adverts commonly repeat the same new technology. Verification
+        # is a property of the candidate, not the advert, so call the external
+        # source once per service lifetime while still writing an audit event
+        # for every occurrence that needs an explanation.
+        self._verification_cache = {}
 
     @staticmethod
     def _description_hash(description: str) -> str:
@@ -105,10 +137,10 @@ class SkillTaxonomyService:
         return hashlib.sha256(description.encode("utf-8")).hexdigest()
 
     @staticmethod
-    def _audit(*, name: str, surface: str, evidence: str, description: str,
-               decision: str, reason: str,
-               verification: StackOverflowVerification,
-               model_name: str = "", prompt_version: str = ""):
+    def _write_audit(*, name: str, surface: str, evidence: str,
+                     description: str, decision: str, reason: str,
+                     verification: StackOverflowVerification,
+                     model_name: str = "", prompt_version: str = ""):
         SkillVerificationEvent.objects.create(
             candidate_name=name[:100],
             normalized_name=normalise_skill_name(name)[:120],
@@ -124,75 +156,239 @@ class SkillTaxonomyService:
             prompt_version=prompt_version[:40],
         )
 
-    def resolve_or_verify(
+    def _audit(self, **values):
+        """Write now, or queue until a long external-call phase has ended."""
+        if self.defer_audits:
+            self._pending_audits.append(values)
+            return
+        self._write_audit(**values)
+
+    def flush_pending_audits(self):
+        """Persist queued audit rows after the caller has reconnected."""
+        pending, self._pending_audits = self._pending_audits, []
+        try:
+            for index, values in enumerate(pending):
+                self._write_audit(**values)
+        except Exception:
+            # Retain this row and everything after it so a resumable command
+            # does not silently lose provenance when the database is briefly
+            # unavailable again.
+            self._pending_audits[0:0] = pending[index:]
+            raise
+
+    def discard_pending_audits(self):
+        """Drop queued rows for a dry run, which must perform no writes."""
+        self._pending_audits.clear()
+
+    @staticmethod
+    def _combined_evidence(mention: str, relationship: str) -> str:
+        mention = str(mention or "").strip()
+        relationship = str(relationship or "").strip()
+        if not relationship or relationship.casefold() == mention.casefold():
+            return mention
+        return f"Mention: {mention} | Relationship: {relationship}"
+
+    @staticmethod
+    def _validate_grounded_evidence(
+            *, surface: str, evidence: str, relationship_evidence: str,
+            description: str) -> None:
+        """Reject novel skills whose model evidence is not literally grounded.
+
+        ``requirement_status`` is intentionally not interpreted here. Gemini
+        owns the semantic relationship decision; this deterministic guard only
+        prevents a novel taxonomy row from being admitted with hallucinated or
+        cross-job evidence.
+        """
+        surface_folded = str(surface or "").strip().casefold()
+        evidence_folded = str(evidence or "").strip().casefold()
+        relationship_folded = str(
+            relationship_evidence or evidence or "").strip().casefold()
+        description_folded = str(description or "").casefold()
+        if not surface_folded or surface_folded not in description_folded:
+            raise SkillVerificationRejected(
+                "The proposed surface form is absent from the job description.")
+        if (not evidence_folded
+                or evidence_folded not in description_folded
+                or surface_folded not in evidence_folded):
+            raise SkillVerificationRejected(
+                "Novel skills require an exact evidence quote containing the "
+                "surface form.")
+
+        if (not relationship_folded
+                or relationship_folded not in description_folded):
+            raise SkillVerificationRejected(
+                "Novel skills require exact relationship evidence from the "
+                "job description.")
+
+    def prepare_resolve_or_verify(
             self, name: str, *, surface: str = "", evidence: str = "",
-            description: str = "", skill_type: str = "", category: str = "",
+            relationship_evidence: str = "", description: str = "",
+            skill_type: str = "", category: str = "",
             tag_hint: str = "", model_name: str = "",
-            prompt_version: str = "") -> ResolvedSkill:
+            prompt_version: str = "", requirement_status: str = "REQUIRED",
+            require_applicant_context: bool = False,
+    ) -> PreparedSkillResolution:
         name = str(name or "").strip()[:100]
         if not name:
             raise SkillVerificationRejected("Skill name is required.")
 
-        if normalise_skill_name(name) in NON_TECHNICAL_SKILL_NAMES:
-            reason = "The candidate is a generic soft skill, not a technical skill."
+        resolved = self.resolver.resolve(name, context=description)
+        if resolved is None and surface:
+            resolved = self.resolver.resolve(surface, context=description)
+        if resolved is not None:
+            return PreparedSkillResolution(resolved=resolved)
+
+        # Stack Overflow is the admission source for new technical skills only.
+        # Existing soft skills and domain knowledge resolved above are valid;
+        # unknown ones need a suitable non-technical source and are not sent to
+        # a technology Q&A site or placed into a review queue.
+        normalized = normalise_skill_name(name)
+        non_technical_type = str(skill_type or "").strip().casefold() in {
+            "soft skill", "domain knowledge",
+        }
+        if normalized in NON_TECHNICAL_SKILL_NAMES or non_technical_type:
+            reason = (
+                "The non-technical competency is not present in the curated "
+                "local taxonomy and cannot be verified with Stack Overflow."
+            )
             verification = StackOverflowVerification(False, reason)
             self._audit(
-                name=name, surface=surface, evidence=evidence,
+                name=name, surface=surface,
+                evidence=self._combined_evidence(
+                    evidence, relationship_evidence),
                 description=description,
                 decision=SkillVerificationEvent.Decision.REJECTED,
                 reason=reason, verification=verification,
                 model_name=model_name, prompt_version=prompt_version)
             raise SkillVerificationRejected(reason)
 
-        resolved = self.resolver.resolve(name, context=description)
-        if resolved is None and surface:
-            resolved = self.resolver.resolve(surface, context=description)
-        if resolved is not None:
-            return resolved
+        if require_applicant_context:
+            self._validate_grounded_evidence(
+                surface=surface,
+                evidence=evidence,
+                relationship_evidence=relationship_evidence,
+                description=description,
+            )
 
-        verification = self.verifier.verify(
-            name, surface=surface, tag_hint=tag_hint)
+        verification_key = (
+            normalise_skill_name(name),
+            normalise_skill_name(surface),
+            str(tag_hint or "").strip().casefold(),
+        )
+        verification = self._verification_cache.get(verification_key)
+        if verification is None:
+            verification = self.verifier.verify(
+                name, surface=surface, tag_hint=tag_hint)
+            self._verification_cache[verification_key] = verification
         if not verification.accepted:
             decision = (SkillVerificationEvent.Decision.SOURCE_ERROR
                         if verification.source_error
                         else SkillVerificationEvent.Decision.REJECTED)
             self._audit(
-                name=name, surface=surface, evidence=evidence,
+                name=name, surface=surface,
+                evidence=self._combined_evidence(
+                    evidence, relationship_evidence),
                 description=description, decision=decision,
                 reason=verification.reason, verification=verification,
                 model_name=model_name, prompt_version=prompt_version)
             raise SkillVerificationRejected(
                 verification.reason, temporary=verification.source_error)
 
+        return PreparedSkillResolution(
+            name=name,
+            surface=surface,
+            evidence=evidence,
+            relationship_evidence=(relationship_evidence or evidence),
+            description=description,
+            skill_type=skill_type,
+            category=category,
+            model_name=model_name,
+            prompt_version=prompt_version,
+            verification=verification,
+        )
+
+    def persist_prepared(
+            self, prepared: PreparedSkillResolution) -> ResolvedSkill:
+        """Materialise a verified admission inside the caller's transaction."""
+        if prepared.resolved is not None:
+            return prepared.resolved
+        verification = prepared.verification
+        if verification is None or not verification.accepted:
+            raise SkillVerificationRejected(
+                "A prepared taxonomy admission must have accepted evidence.")
+
         try:
-            # Verification has completed before opening the transaction. The
-            # taxonomy row, its provenance and its successful audit decision
-            # then commit together; no network wait holds a database lock.
-            with transaction.atomic():
-                skill, created = self._persist_verified_skill(
-                    name=name, skill_type=skill_type, category=category,
-                    verification=verification)
-                self._audit(
-                    name=name, surface=surface, evidence=evidence,
-                    description=description,
-                    decision=(SkillVerificationEvent.Decision.VERIFIED_CREATED
-                              if created else
-                              SkillVerificationEvent.Decision.VERIFIED_EXISTING),
-                    reason=verification.reason, verification=verification,
-                    model_name=model_name, prompt_version=prompt_version)
+            skill, created = self._persist_verified_skill(
+                name=prepared.name,
+                skill_type=prepared.skill_type,
+                category=prepared.category,
+                verification=verification,
+            )
+            self._audit(
+                name=prepared.name,
+                surface=prepared.surface,
+                evidence=self._combined_evidence(
+                    prepared.evidence, prepared.relationship_evidence),
+                description=prepared.description,
+                decision=(SkillVerificationEvent.Decision.VERIFIED_CREATED
+                          if created else
+                          SkillVerificationEvent.Decision.VERIFIED_EXISTING),
+                reason=verification.reason,
+                verification=verification,
+                model_name=prepared.model_name,
+                prompt_version=prepared.prompt_version,
+            )
         except SkillVerificationRejected as exc:
             self._audit(
-                name=name, surface=surface, evidence=evidence,
-                description=description,
+                name=prepared.name,
+                surface=prepared.surface,
+                evidence=self._combined_evidence(
+                    prepared.evidence, prepared.relationship_evidence),
+                description=prepared.description,
                 decision=SkillVerificationEvent.Decision.REJECTED,
-                reason=str(exc), verification=verification,
-                model_name=model_name, prompt_version=prompt_version)
+                reason=str(exc),
+                verification=verification,
+                model_name=prepared.model_name,
+                prompt_version=prepared.prompt_version,
+            )
             raise
 
         self.resolver.register(skill)
         return ResolvedSkill(
             skill=skill, match_method="GEMINI_STACKOVERFLOW",
-            created=created, matched_text=surface or name)
+            created=created,
+            matched_text=prepared.surface or prepared.name,
+        )
+
+    def resolve_or_verify(
+            self, name: str, *, surface: str = "", evidence: str = "",
+            relationship_evidence: str = "", description: str = "",
+            skill_type: str = "", category: str = "",
+            tag_hint: str = "", model_name: str = "",
+            prompt_version: str = "", requirement_status: str = "REQUIRED",
+            require_applicant_context: bool = False,
+    ) -> ResolvedSkill:
+        """Compatibility API that prepares and immediately persists a skill."""
+        prepared = self.prepare_resolve_or_verify(
+            name,
+            surface=surface,
+            evidence=evidence,
+            relationship_evidence=relationship_evidence,
+            description=description,
+            skill_type=skill_type,
+            category=category,
+            tag_hint=tag_hint,
+            model_name=model_name,
+            prompt_version=prompt_version,
+            requirement_status=requirement_status,
+            require_applicant_context=require_applicant_context,
+        )
+        if prepared.resolved is not None:
+            return prepared.resolved
+        # Verification has completed before opening the transaction; no
+        # network wait holds a database lock.
+        with transaction.atomic():
+            return self.persist_prepared(prepared)
 
     @transaction.atomic
     def _persist_verified_skill(

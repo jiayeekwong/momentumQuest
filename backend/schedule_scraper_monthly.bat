@@ -64,7 +64,7 @@ python manage.py load_market_roles >> logs\scraper.log 2>&1
 :: the end of a run; the gap refresh is deferred to the end of this script so
 :: it reads settled data, hence --skip-skill-gap-refresh here.
 echo [%DATE% %TIME%] Scraping jobs... >> logs\scraper.log
-python manage.py scrape_jobs --max-pages 40 --max-jobs 32 --skip-skill-gap-refresh >> logs\scraper.log 2>&1
+python manage.py scrape_jobs --max-pages 40 --max-jobs 32 --defer-skill-extraction --skip-skill-gap-refresh >> logs\scraper.log 2>&1
 
 :: Collapse any advert stored twice before anything reads counts from the
 :: table. Safe to re-run and cheap compared with the crawl itself.

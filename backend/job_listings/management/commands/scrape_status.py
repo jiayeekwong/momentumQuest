@@ -57,11 +57,15 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.ERROR(f"  error: {latest.error_message}"))
 
         self.stdout.write("")
-        self.stdout.write("  id  started              status    scraped  created  updated  blocked")
+        self.stdout.write(
+            "  id  started              coverage  status    scraped  created  updated  blocked")
         for log in ScrapeLog.objects.order_by("-id")[:options["limit"]]:
             state = log.status if log.finished_at else "RUNNING"
+            actual_month = timezone.localtime(log.started_at).date()
+            coverage = (log.collection_month or actual_month).strftime("%Y-%m")
             self.stdout.write(
-                f"  {log.pk:<3} {local(log.started_at):<20} {state:<9} "
+                f"  {log.pk:<3} {local(log.started_at):<20} {coverage:<9} "
+                f"{state:<9} "
                 f"{log.jobs_scraped:>7}  {log.jobs_created:>7}  "
                 f"{log.jobs_updated:>7}  {log.blocked_count:>7}"
             )

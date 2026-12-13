@@ -21,7 +21,12 @@ from . import cv_receipt
 from resources.models import Certificate, CertificateSkillEvidence
 from scrape_jobs.models import Skill
 
-from .matching import match_score, proficiency_value, student_skill_levels
+from .matching import (
+    match_score,
+    proficiency_value,
+    requirement_status_weight,
+    student_skill_levels,
+)
 
 from .expiry import (
     SOURCE_LISTING_LIFESPAN_DAYS,
@@ -255,8 +260,17 @@ class MatchScoreFormulaTests(TestCase):
 
     def _job(self, requirements):
         job = JobListing.objects.create(job_title='Analyst')
-        for skill, level in requirements:
-            JobSkill.objects.create(job=job, skill=skill, required_level=level)
+        for requirement in requirements:
+            skill, level, *relationship = requirement
+            JobSkill.objects.create(
+                job=job,
+                skill=skill,
+                required_level=level,
+                requirement_status=(
+                    relationship[0] if relationship
+                    else JobSkill.RequirementStatus.REQUIRED
+                ),
+            )
         return job
 
     def _hold(self, skill, level):
@@ -270,6 +284,11 @@ class MatchScoreFormulaTests(TestCase):
         self.assertEqual(proficiency_value('BEGINNER'), 1)
         self.assertEqual(proficiency_value('INTERMEDIATE'), 2)
         self.assertEqual(proficiency_value('ADVANCED'), 3)
+
+    def test_requirement_relationships_have_decreasing_weight(self):
+        self.assertEqual(requirement_status_weight('REQUIRED'), 1.0)
+        self.assertEqual(requirement_status_weight('PREFERRED'), 0.5)
+        self.assertEqual(requirement_status_weight('ROLE_IMPLIED'), 0.25)
 
     def test_level_above_requirement_scores_full_not_extra(self):
         # Advanced student, intermediate requirement: 2/2 = 100, not 3/2.
@@ -333,6 +352,34 @@ class MatchScoreFormulaTests(TestCase):
         job = self._job([(self.python, None)])
 
         self.assertEqual(self._score(job), 0)
+
+    def test_preferred_skill_has_less_influence_than_required_skill(self):
+        # Required Python contributes 3 points; preferred SQL contributes 0.5.
+        job = self._job([
+            (self.python, 'ADVANCED', JobSkill.RequirementStatus.REQUIRED),
+            (self.sql, 'BEGINNER', JobSkill.RequirementStatus.PREFERRED),
+        ])
+        self._hold(self.sql, 'BEGINNER')
+
+        self.assertEqual(self._score(job), 14)
+
+    def test_soft_skills_do_not_change_the_technical_match_score(self):
+        communication = Skill.objects.create(
+            skill_name='Communication', skill_category='Soft Skill')
+        job = self._job([
+            (self.python, 'INTERMEDIATE'),
+            (communication, None),
+        ])
+        self._hold(communication, 'ADVANCED')
+
+        self.assertEqual(self._score(job), 0)
+
+    def test_job_with_only_soft_skills_has_no_technical_score(self):
+        communication = Skill.objects.create(
+            skill_name='Communication', skill_category='Soft Skill')
+        job = self._job([(communication, None)])
+
+        self.assertIsNone(self._score(job))
 
     def test_scraped_listings_default_to_not_stated(self):
         job = JobListing.objects.create(
@@ -438,7 +485,11 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
 
         self.assertEqual(
             row['required_skill_levels'],
-            [{'skill': 'Python', 'required_level': 'ADVANCED'}],
+            [{
+                'skill': 'Python',
+                'required_level': 'ADVANCED',
+                'requirement_status': 'REQUIRED',
+            }],
         )
         # The student holds Python at INTERMEDIATE: min(2, 3) / 3 = 67%.
         # A name-only tick would have called this skill fully met.
@@ -486,6 +537,27 @@ class RequiredSkillLevelWriteTests(TestCase):
         self.assertEqual(
             relation.required_level_source,
             JobSkill.RequiredLevelSource.MANUAL)
+
+    def test_requirement_relationship_can_be_stated_per_skill(self):
+        response = self._post([{
+            'name': 'Python',
+            'level': 'BEGINNER',
+            'requirement_status': 'PREFERRED',
+        }])
+
+        self.assertEqual(response.status_code, 201)
+        relation = JobSkill.objects.get(job_id=response.json()['id'])
+        self.assertEqual(
+            relation.requirement_status,
+            JobSkill.RequirementStatus.PREFERRED)
+
+    def test_unknown_requirement_relationship_is_rejected(self):
+        response = self._post([{
+            'name': 'Python',
+            'requirement_status': 'MAYBE',
+        }])
+
+        self.assertEqual(response.status_code, 400)
 
     def test_unknown_level_is_rejected(self):
         response = self._post([{'name': 'Python', 'level': 'GURU'}])
@@ -539,6 +611,22 @@ class RequiredSkillLevelWriteTests(TestCase):
         relation = JobSkill.objects.get(job_id=created['id'])
         self.assertEqual(relation.required_level, 'ADVANCED',
                          'a stated level must survive an edit that omits it')
+
+    def test_editing_with_names_only_preserves_requirement_relationship(self):
+        created = self._post([{
+            'name': 'Python',
+            'requirement_status': 'PREFERRED',
+        }]).json()
+
+        response = self.client.patch(
+            f"/api/job-listings/jobs/{created['id']}/",
+            {'required_skills': ['Python']}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        relation = JobSkill.objects.get(job_id=created['id'])
+        self.assertEqual(
+            relation.requirement_status,
+            JobSkill.RequirementStatus.PREFERRED)
 
     def test_an_explicit_level_still_overrides_the_previous_one(self):
         created = self._post([{'name': 'Python', 'level': 'ADVANCED'}]).json()

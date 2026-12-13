@@ -41,15 +41,15 @@ class JobListingAdmin(admin.ModelAdmin):
 @admin.register(JobSkill)
 class JobSkillAdmin(admin.ModelAdmin):
     list_display  = (
-        "job", "skill", "importance_level", "required_level",
-        "required_level_source",
+        "job", "skill", "requirement_status", "importance_level",
+        "required_level", "required_level_source",
     )
     list_filter   = (
-        "importance_level", "required_level", "required_level_source",
-        "skill__skill_category",
+        "requirement_status", "importance_level", "required_level",
+        "required_level_source", "skill__skill_category",
     )
     search_fields = ("job__job_title", "skill__skill_name")
-    readonly_fields = ("required_level_evidence",)
+    readonly_fields = ("relationship_evidence", "required_level_evidence")
 
     def save_model(self, request, obj, form, change):
         if "required_level" in form.changed_data:
@@ -72,12 +72,14 @@ class JobApplicationAdmin(admin.ModelAdmin):
 @admin.register(ScrapeLog)
 class ScrapeLogAdmin(admin.ModelAdmin):
     list_display = (
-        "started_at", "finished_at", "status_badge", "coverage",
+        "started_at", "collection_month", "finished_at", "status_badge", "coverage",
         "jobs_scraped", "jobs_created", "jobs_updated", "blocked_count",
     )
-    list_filter = ("status", "stop_reason", "pagination_exhausted")
+    list_filter = (
+        "status", "stop_reason", "pagination_exhausted", "collection_month",
+    )
     readonly_fields = (
-        "started_at", "finished_at", "status", "roles_scraped",
+        "started_at", "collection_month", "finished_at", "status", "roles_scraped",
         "pages_attempted", "pages_with_results", "start_page",
         "last_page_saved", "stop_reason", "pagination_exhausted",
         "jobs_scraped", "jobs_created",

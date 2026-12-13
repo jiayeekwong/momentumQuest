@@ -32,6 +32,7 @@ class SkillSuggestion:
     taxonomy_added: bool = False
     required_level: str = ""
     required_level_evidence: str = ""
+    requirement_type: str = "UNSPECIFIED"
 
 
 @dataclass(frozen=True)
@@ -142,5 +143,6 @@ def extract_description_skills(
             taxonomy_added=resolved.created,
             required_level=mention.required_level,
             required_level_evidence=mention.required_level_evidence,
+            requirement_type=mention.requirement_type,
         ))
     return outcome

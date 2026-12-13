@@ -27,6 +27,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from job_listings.models import JobListing, JobSkill
+from scrape_jobs.gemini_skill_extractor import importance_for_requirement
 from scrape_jobs.skill_extractor import build_skill_terms
 from scrape_jobs.skill_pipeline import extract_description_skills
 from scrape_jobs.models import Skill
@@ -148,6 +149,8 @@ class Command(BaseCommand):
                             "required_level": suggestion.required_level or None,
                             "required_level_evidence": (
                                 suggestion.required_level_evidence),
+                            "importance_level": importance_for_requirement(
+                                getattr(suggestion, "requirement_type", "")),
                         }
                         for suggestion in outcome.skills
                         if (skill := skills_by_id.get(
@@ -170,7 +173,7 @@ class Command(BaseCommand):
                         [JobSkill(
                             job=listing,
                             skill=evidence["skill"],
-                            importance_level="MEDIUM",
+                            importance_level=evidence["importance_level"],
                             matched_text=evidence["matched_text"][:120],
                             match_method=evidence["match_method"],
                             required_level=evidence["required_level"],

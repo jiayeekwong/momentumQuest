@@ -1,7 +1,7 @@
 """Job matching score, shared by the student and the company view.
 
-    Job Matching Percentage = (total matched skill score / total required
-                               skill score) x 100
+    Technical Job Match Percentage =
+        (weighted matched skill score / weighted requested skill score) x 100
 
     Proficiency value: Beginner = 1, Intermediate = 2, Advanced = 3.
     An advert that does not state a level is evaluated by skill presence only.
@@ -14,6 +14,10 @@
 The three clauses collapse to ``min(student value, required value)``, which is
 how they are implemented -- capping at the required value is exactly "full
 score when you meet it, your own value when you fall short".
+
+Soft skills are reported separately and do not enter this technical score.
+Required competencies carry full relationship weight, preferred ones half,
+and responsibility-implied competencies one quarter.
 
 This module is the single definition of that formula. It previously existed
 only as an employer-side serializer method that counted skill names and
@@ -29,6 +33,16 @@ PROFICIENCY_VALUE = {
     StudentSkill.SkillLevel.BEGINNER: 1,
     StudentSkill.SkillLevel.INTERMEDIATE: 2,
     StudentSkill.SkillLevel.ADVANCED: 3,
+}
+
+# Requirement relationships influence the recommendation without pretending
+# that an optional or responsibility-implied competency is mandatory. These
+# values are relative rather than percentages: required skills count fully,
+# preferred skills half as much, and role-implied skills one quarter as much.
+REQUIREMENT_STATUS_WEIGHT = {
+    'REQUIRED': 1.0,
+    'PREFERRED': 0.5,
+    'ROLE_IMPLIED': 0.25,
 }
 
 
@@ -50,6 +64,18 @@ def effective_required_level(level):
 def requirement_weight(level):
     """Weight a stated level, or one presence point when it is unstated."""
     return proficiency_value(level) if level else 1
+
+
+def requirement_status_weight(status):
+    """Relative influence of a required, preferred, or implied competency."""
+    return REQUIREMENT_STATUS_WEIGHT.get(status, 1.0)
+
+
+def is_soft_skill(skill):
+    """Whether a taxonomy row belongs outside the technical match score."""
+    category = str(getattr(skill, 'skill_category', '') or '').strip().casefold()
+    skill_type = str(getattr(skill, 'skill_type', '') or '').strip().casefold()
+    return category == 'soft skill' or skill_type == 'soft skill'
 
 
 def skill_score(required_level, student_level):
@@ -111,16 +137,22 @@ def match_score(job, student_levels):
     ``job.job_skills`` should be prefetched by the caller; this function does
     not query when it has been.
     """
-    required = list(job.job_skills.all())
+    required = [
+        row for row in job.job_skills.all()
+        if not is_soft_skill(row.skill)
+    ]
     if not required:
         return None
 
     total_required = sum(
-        requirement_weight(row.required_level) for row in required
+        requirement_weight(row.required_level)
+        * requirement_status_weight(row.requirement_status)
+        for row in required
     )
 
     total_matched = sum(
         skill_score(row.required_level, student_levels.get(row.skill_id))
+        * requirement_status_weight(row.requirement_status)
         for row in required
     )
     return round(total_matched / total_required * 100)

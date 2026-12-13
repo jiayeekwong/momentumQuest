@@ -534,6 +534,7 @@ Evergreen,MTO,evergreen,Evergreen,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Evidently,MTO,evidently,Evidently,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 Exasol Cloud,MTO,exasol cloud,Exasol Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Excel,INTERNAL,,Excel,pre-mto-baseline,,Data Analytics
+Excel,INTERNAL,,Microsoft Excel,pre-mto-baseline,,
 Excel Power Pivot,MTO,excel power pivot,Excel Power Pivot,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 ExoPlayer,MTO,exoplayer,ExoPlayer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Express.js,INTERNAL,,Express.js,pre-mto-baseline,,Backend Development
@@ -1003,7 +1004,6 @@ Micronaut,MTO,micronaut,Micronaut,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Microservices,INTERNAL,,Microservices,pre-mto-baseline,,Backend Development
 Microsoft Bot Framework,MTO,microsoft bot framework,Microsoft Bot Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Microsoft Dynamics,INTERNAL,,Microsoft Dynamics,pre-mto-baseline,,Enterprise Systems
-Microsoft Excel,INTERNAL,,Microsoft Excel,pre-mto-baseline,,
 Microsoft IIS,MTO,microsoft iis,Microsoft IIS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 Microsoft SQL Server,MTO,microsoft sql server,Microsoft SQL Server,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Microsoft SQL Server Analysis Services (SSAS),MTO,microsoft sql server analysis services ssas,Microsoft SQL Server Analysis Services (SSAS),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -1875,8 +1875,6 @@ WAN,TECH_JOBS,wan,WAN,231 jobs / 165 companies,,market-evidence
 WCAG,MTO,wcag,WCAG,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | k | i | l | l
 WCF,MALAYSIA_JD,wcf,WCF,4 Malaysian adverts,,market-evidence
 WCF,TECH_JOBS,wcf,WCF,50 jobs / 43 companies,,market-evidence
-WLAN,MALAYSIA_JD,wlan,WLAN,4 Malaysian adverts,,market-evidence
-WLAN,TECH_JOBS,wlan,WLAN,53 jobs / 33 companies,,market-evidence
 WPF,MALAYSIA_JD,wpf,WPF,4 Malaysian adverts,,market-evidence
 WPF,TECH_JOBS,wpf,WPF,85 jobs / 70 companies,,market-evidence
 WSDL,MTO,wsdl,WSDL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
@@ -1901,12 +1899,14 @@ Weights & Biases,MTO,weights and biases,Weights & Biases,2367527d1a2f5665f595d6e
 Weka,MTO,weka,Weka,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 WhiteNoise,MTO,whitenoise,WhiteNoise,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Whoosh,MTO,whoosh,Whoosh,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
-WiFi,MALAYSIA_JD,wifi,WiFi,4 Malaysian adverts,,market-evidence
-WiFi,TECH_JOBS,wifi,WiFi,128 jobs / 90 companies,,market-evidence
 Wijmo,MTO,wijmo,Wijmo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Wikitext,MTO,wikitext,Wikitext,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 WireMock,MTO,wiremock,WireMock,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 Wireframing,INTERNAL,,Wireframing,pre-mto-baseline,,UI and UX
+Wireless Networking,MALAYSIA_JD,wifi,WiFi,4 Malaysian adverts,,market-evidence
+Wireless Networking,MALAYSIA_JD,wlan,WLAN,4 Malaysian adverts,,market-evidence
+Wireless Networking,TECH_JOBS,wifi,WiFi,128 jobs / 90 companies,,market-evidence
+Wireless Networking,TECH_JOBS,wlan,WLAN,53 jobs / 33 companies,,market-evidence
 Wireshark,MTO,wireshark,Wireshark,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Wolfram Language,MTO,wolfram language,Wolfram Language,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Workday,INTERNAL,,Workday,pre-mto-baseline,,Enterprise Systems

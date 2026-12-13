@@ -817,7 +817,7 @@ Ky,,Library,Frontend,REVIEW_REQUIRED,false
 LAN,,,,MARKET_EXTENSION,true
 LDAP,,Protocol,,MTO_EXTENSION,true
 LINQ (Language Integrated Query),,QueryLanguage,,MTO_EXTENSION,true
-LLM,,,,MARKET_EXTENSION,true
+LLM,,,,DEPRECATED,false
 LM Evaluation Harness,,Tool,ML/AI,MTO_EXTENSION,true
 LaTeX,,MarkupLanguage,,MTO_EXTENSION,true
 LabVIEW,,ProgrammingLanguage,Embedded Systems | IoT,MTO_EXTENSION,true
@@ -918,7 +918,6 @@ Micronaut,,Framework,Backend,MTO_EXTENSION,true
 Microservices,Backend Development,,,ACTIVE_INTERNAL,true
 Microsoft Bot Framework,,Tool,ML/AI,MTO_EXTENSION,true
 Microsoft Dynamics,Enterprise Systems,,,ACTIVE_INTERNAL,true
-Microsoft Excel,,,,ACTIVE_INTERNAL,true
 Microsoft IIS,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 Microsoft SQL Server,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Microsoft SQL Server Analysis Services (SSAS),,Database,Data Engineering | Backend | Data Science,MTO_EXTENSION,true
@@ -1701,7 +1700,6 @@ WAF,,,,MARKET_EXTENSION,true
 WAN,,,,MARKET_EXTENSION,true
 WCAG,,Skill,Frontend | Mobile,MTO_EXTENSION,true
 WCF,,,,MARKET_EXTENSION,true
-WLAN,,,,MARKET_EXTENSION,true
 WPF,,,,MARKET_EXTENSION,true
 WSDL,,MarkupLanguage,,MTO_EXTENSION,true
 WTForms,,Library,Frontend,MTO_EXTENSION,true
@@ -1725,11 +1723,11 @@ Weights & Biases,,Service | Tool | Library,ML/AI | MLOps,MTO_EXTENSION,true
 Weka,,Library,Data Science | ML/AI,MTO_EXTENSION,true
 WhiteNoise,,Library,Backend,MTO_EXTENSION,true
 Whoosh,,Library,Backend,MTO_EXTENSION,true
-WiFi,,,,MARKET_EXTENSION,true
 Wijmo,,Library,Frontend,MTO_EXTENSION,true
 Wikitext,,MarkupLanguage,,MTO_EXTENSION,true
 WireMock,,Tool | Library,Backend,MTO_EXTENSION,true
 Wireframing,UI and UX,,,ACTIVE_INTERNAL,true
+Wireless Networking,Networking,Protocol,Networking,MARKET_EXTENSION,true
 Wireshark,,Service | Tool,,REVIEW_REQUIRED,false
 Wolfram Language,,ProgrammingLanguage,Data Engineering | Data Science | ML/AI,MTO_EXTENSION,true
 Workday,Enterprise Systems,,,ACTIVE_INTERNAL,true
