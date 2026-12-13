@@ -6,9 +6,9 @@ every existing advert holding the old answer. The skill gap, the match score
 and the demand percentages are all computed from those rows, so a stale one
 is not cosmetic.
 
-Synchronises rather than adds: a skill the new rules reject is removed, in the
-same way save_scraped_job does it, because an extractor fix that could only
-ever add skills would never undo a false positive.
+Extraction is additive-only: if a later model run omits an existing skill, the
+stored link is preserved. This prevents provider outages, prompt changes, or
+false omissions from deleting previously accepted evidence.
 
     python manage.py reextract_job_skills [--dry-run] [--show N]
 
@@ -80,19 +80,19 @@ class Command(BaseCommand):
         else:
             stats = self._reextract(ids, terms, taxonomy_service)
 
-        touched, removed, added, level_changes = stats
+        touched, preserved, added, level_changes = stats
         self.stdout.write(self.style.SUCCESS(
-            "%d advert(s) changed: %d skill link(s) removed, %d added, "
+            "%d advert(s) changed: %d skill link(s) preserved, %d added, "
             "%d proficiency value(s) changed%s"
-            % (touched, sum(removed.values()), sum(added.values()),
+            % (touched, sum(preserved.values()), sum(added.values()),
                level_changes,
                "  (dry run, rolled back)" if options["dry_run"] else "")))
 
         show = options["show"]
-        if removed:
-            self.stdout.write("\nRemoved most often:")
-            for name, count in removed.most_common(show):
-                self.stdout.write("    -%-4d %s" % (count, name))
+        if preserved:
+            self.stdout.write("\nPreserved despite model omission:")
+            for name, count in preserved.most_common(show):
+                self.stdout.write("    =%-4d %s" % (count, name))
         if added:
             self.stdout.write("\nAdded most often:")
             for name, count in added.most_common(show):
@@ -105,7 +105,7 @@ class Command(BaseCommand):
         over several thousand adverts takes minutes, and a connection dropped
         in the ninth minute used to discard the eight that worked.
         """
-        removed = collections.Counter()
+        preserved = collections.Counter()
         added = collections.Counter()
         touched = 0
         level_changes = 0
@@ -161,14 +161,12 @@ class Command(BaseCommand):
 
                     stale = set(existing) - set(matched_by_id)
                     fresh = set(matched_by_id) - set(existing)
-                    changed = bool(stale or fresh)
+                    changed = bool(fresh)
                     for skill_id in stale:
-                        removed[existing[skill_id].skill.skill_name] += 1
+                        preserved[existing[skill_id].skill.skill_name] += 1
                     for skill_id in fresh:
                         added[matched_by_id[skill_id]["skill"].skill_name] += 1
 
-                    JobSkill.objects.filter(
-                        job=listing, skill_id__in=stale).delete()
                     JobSkill.objects.bulk_create(
                         [JobSkill(
                             job=listing,
@@ -228,4 +226,4 @@ class Command(BaseCommand):
                     if changed:
                         touched += 1
 
-        return touched, removed, added, level_changes
+        return touched, preserved, added, level_changes

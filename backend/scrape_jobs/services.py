@@ -266,14 +266,11 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
         },
     )
 
-    # Synchronised, not merely added to. get_or_create alone never removed a
-    # skill the employer had dropped from an updated advert, so extracted
-    # skills only ever accumulated -- corrupting match scores, skill-demand
-    # percentages, the skill gap and the resources recommended from it.
-    #
-    # Explicit text levels are recalculated when an advert changes. A level a
-    # reviewer set manually is preserved: re-scraping is not a reason to
-    # overwrite a human decision.
+    # Additive-only persistence: a later scrape or provider omission must never
+    # remove an existing accepted skill link. This protects stored evidence
+    # when descriptions change, Gemini is unavailable, or extraction rules are
+    # revised. New links are added below; existing links may have their
+    # machine-derived evidence refreshed, while manual levels remain intact.
     skills_by_id = Skill.objects.in_bulk(
         [row.skill_id for row in extraction.skills])
     matched = {
@@ -295,10 +292,6 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
         relation.skill_id: relation
         for relation in JobSkill.objects.filter(job=listing)
     }
-    stale_ids = set(existing) - matched_ids
-    if stale_ids:
-        JobSkill.objects.filter(job=listing, skill_id__in=stale_ids).delete()
-
     for skill_id, evidence in matched.items():
         level = evidence["required_level"]
         source = (JobSkill.RequiredLevelSource.EXPLICIT_TEXT
