@@ -44,7 +44,9 @@ class Command(BaseCommand):
     #: Adverts per transaction. Small enough that a dropped connection costs
     #: seconds of work rather than the whole run, large enough that the commits
     #: are not themselves the cost.
-    CHUNK = 200
+    # Keep batches small so the operator gets frequent, useful progress
+    # checkpoints and a provider timeout never hides a large amount of work.
+    CHUNK = 5
 
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true")
@@ -169,6 +171,13 @@ class Command(BaseCommand):
 
         for start in range(0, len(ids), self.CHUNK):
             batch = ids[start:start + self.CHUNK]
+            self.stdout.write(
+                f"Batch {start // self.CHUNK + 1}/"
+                f"{(len(ids) + self.CHUNK - 1) // self.CHUNK}: "
+                f"extracting {len(batch)} advert(s) with Gemini...",
+                ending="\n",
+            )
+            self.stdout.flush()
 
             # Gemini and Stack Overflow are network calls, so complete them
             # before opening the chunk's write transaction. A slow upstream
