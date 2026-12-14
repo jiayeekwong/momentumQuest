@@ -2393,8 +2393,10 @@ class EvidenceBackfillTests(TransactionTestCase):
         return executor.loader.project_state([target]).apps
 
     def tearDown(self):
-        # Leave the database at the latest state for whatever runs next.
-        call_command("migrate", "resources", verbosity=0)
+        # Leave the database at the latest state for whatever runs next --
+        # every app, because rolling resources back also unapplies migrations
+        # in other apps that depend on it.
+        call_command("migrate", verbosity=0)
 
     def seed(self, apps, statuses):
         User = apps.get_model("accounts", "User")
@@ -2471,10 +2473,20 @@ class SelfDeclaredCertificateMigrationTests(TransactionTestCase):
         executor.loader.build_graph()
         executor.migrate([target])
         executor.loader.build_graph()
-        return executor.loader.project_state([target]).apps
+        # The models must match the tables as they now stand, not just the
+        # ancestors of ``target``. Rolling resources back leaves accounts at
+        # its latest migration (nothing there depends on resources 0027+), so
+        # project_state([target]) alone would build Student from before
+        # accounts 0019 -- with the old text ``department`` column the real
+        # table no longer has.
+        applied = list(executor.recorder.applied_migrations())
+        return executor.loader.project_state(applied, at_end=True).apps
 
     def tearDown(self):
-        call_command("migrate", "resources", verbosity=0)
+        # Every app, not just resources: rolling resources back also unapplies
+        # migrations elsewhere that depend on it (scrape_jobs 0032), and the
+        # tests that run next need the whole schema at its latest.
+        call_command("migrate", verbosity=0)
 
     def test_pending_claim_is_converted_and_materialized(self):
         before = self.migrate_to(self.BEFORE)
