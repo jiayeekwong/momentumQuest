@@ -128,11 +128,18 @@ interface SkillOption {
   skill_category: string;
 }
 
+// The resume parser names the key skill_id, not id (job_listings/cv_parser.py).
+interface ParsedResumeSkill {
+  skill_id: number;
+  skill_name: string;
+  skill_category: string;
+}
+
 interface ParsedResume {
   id: number;
   original_name: string;
   detail: string;
-  skills: SkillOption[];
+  skills: ParsedResumeSkill[];
 }
 
 type Tab = 'transcripts' | 'certificates' | 'resumes';
@@ -727,7 +734,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       const parsed = data as ParsedResume;
       setParsedResume(parsed);
       setResumeClaims(parsed.skills.map(skill => ({
-        skillId: skill.id,
+        skillId: skill.skill_id,
         skillName: skill.skill_name,
         level: '',
       })));
@@ -831,7 +838,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       original_name: resume.original_name,
       detail: 'Review every skill level and accept the accuracy declaration.',
       skills: resume.skill_evidence.map(evidence => ({
-        id: evidence.skill_id,
+        skill_id: evidence.skill_id,
         skill_name: evidence.skill,
         skill_category: '',
       })),
