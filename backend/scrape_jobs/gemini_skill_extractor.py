@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import re
 import time
 import unicodedata
@@ -13,6 +14,9 @@ from django.conf import settings
 from django.utils.html import strip_tags
 
 from .skill_extractor import infer_required_level
+
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiExtractionError(RuntimeError):
@@ -318,6 +322,41 @@ KNOWN_SKILLS (spelling guide): {known_skills}
                 "The google-genai package is not installed.") from exc
         return genai.Client(api_key=settings.GEMINI_API_KEY)
 
+    @staticmethod
+    def _is_failover_error(exc: Exception) -> bool:
+        """Return true for quota/rate-limit/unavailable/timeout failures.
+
+        We deliberately do not fail over invalid JSON or schema errors. Those
+        indicate a response problem rather than a capacity problem.
+        Google client exceptions expose different status attributes across
+        versions, so inspect both structured fields and the message.
+        """
+        status = (getattr(exc, "status_code", None)
+                  or getattr(exc, "code", None)
+                  or getattr(exc, "status", None))
+        response = getattr(exc, "response", None)
+        response_status = getattr(response, "status_code", None)
+        status_text = " ".join(
+            str(value).upper() for value in (status, response_status)
+            if value is not None)
+        if any(token in status_text for token in
+               ("429", "RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED", "RATE_LIMIT")):
+            return True
+        message = str(exc).upper()
+        return (
+            "RESOURCE_EXHAUSTED" in message
+            or "QUOTA_EXCEEDED" in message
+            or "RATE LIMIT" in message
+            or "RATE_LIMIT" in message
+            or "TOO MANY REQUESTS" in message
+            or "QUOTA" in message and "EXCEEDED" in message
+            or "UNAVAILABLE" in message
+            or "DEADLINE_EXCEEDED" in message
+            or "TIMEOUT" in message
+            or "TIMED OUT" in message
+            or isinstance(exc, TimeoutError)
+        )
+
     def extract(self, description: str) -> list[TechnicalSkillMention]:
         plain = description_to_plain_text(description)
         if not plain:
@@ -332,20 +371,47 @@ KNOWN_SKILLS (spelling guide): {known_skills}
         client = self._client or self._build_client()
         owns_client = self._client is None
         try:
-            interaction = client.interactions.create(
-                model=settings.GEMINI_SKILL_MODEL,
-                input=self._INSTRUCTIONS.format(
-                    description=prompt_text,
-                    known_skills=known_skills or "(none provided)",
-                    known_categories=known_categories or "(none provided)"),
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": self._SCHEMA,
-                },
-                store=False,
-                timeout=settings.GEMINI_SKILL_TIMEOUT_SECONDS,
-            )
+            models = [settings.GEMINI_SKILL_MODEL]
+            fallback_setting = getattr(
+                settings, "GEMINI_SKILL_FALLBACK_MODEL", "")
+            # Accept a comma-separated list while retaining compatibility with
+            # the original singular setting name.
+            fallbacks = [name.strip() for name in fallback_setting.split(",")
+                         if name.strip()]
+            models.extend(name for name in fallbacks if name not in models)
+
+            interaction = None
+            for index, model_name in enumerate(models):
+                try:
+                    interaction = client.interactions.create(
+                        model=model_name,
+                        input=self._INSTRUCTIONS.format(
+                            description=prompt_text,
+                            known_skills=known_skills or "(none provided)",
+                            known_categories=known_categories or "(none provided)"),
+                        response_format={
+                            "type": "text",
+                            "mime_type": "application/json",
+                            "schema": self._SCHEMA,
+                        },
+                        store=False,
+                        timeout=settings.GEMINI_SKILL_TIMEOUT_SECONDS,
+                    )
+                    if index:
+                        logger.warning(
+                            "Gemini quota reached for %s; using fallback model %s.",
+                            settings.GEMINI_SKILL_MODEL, model_name)
+                    break
+                except Exception as exc:
+                    if index < len(models) - 1 and self._is_failover_error(exc):
+                        logger.warning(
+                            "Gemini model %s is unavailable or timed out; trying fallback %s.",
+                            model_name, models[index + 1])
+                        continue
+                    raise
+
+            if interaction is None:
+                raise GeminiExtractionError("Gemini returned no interaction.")
             output = (getattr(interaction, "output_text", None)
                       or getattr(interaction, "text", None))
             if not output:

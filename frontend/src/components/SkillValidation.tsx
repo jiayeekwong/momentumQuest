@@ -90,6 +90,26 @@ interface ResumeImport {
 /** Mirrors CertificateSkillEvidence.MAX_SKILLS_PER_CERTIFICATE. */
 const MAX_CLAIMED_SKILLS = 10;
 
+/** Convert DRF's string/list/object error shapes into readable text. */
+function readableApiError(value: unknown, fallback: string): string {
+  if (typeof value === 'string' && value.trim()) return value;
+  if (Array.isArray(value)) {
+    const messages = value.map(item => readableApiError(item, '')).filter(Boolean);
+    if (messages.length) return messages.join(' ');
+  }
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const preferred = record.detail ?? record.message ?? record.non_field_errors;
+    if (preferred !== undefined) return readableApiError(preferred, fallback);
+    const messages = Object.entries(record).flatMap(([field, error]) => {
+      const text = readableApiError(error, '');
+      return text ? [`${field}: ${text}`] : [];
+    });
+    if (messages.length) return messages.join(' ');
+  }
+  return fallback;
+}
+
 const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
   BEGINNER: 'Beginner',
   INTERMEDIATE: 'Intermediate',
@@ -698,7 +718,10 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       });
       const data = await res.json();
       if (!res.ok) {
-        setMessage({ kind: 'err', text: data.detail || 'This resume could not be read.' });
+        setMessage({
+          kind: 'err',
+          text: readableApiError(data, 'This resume could not be read.'),
+        });
         return;
       }
       const parsed = data as ParsedResume;
@@ -742,11 +765,9 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       );
       const data = await res.json();
       if (!res.ok) {
-        const first = Object.values(data ?? {})[0];
         setMessage({
           kind: 'err',
-          text: data.detail
-            || (Array.isArray(first) ? String(first[0]) : 'Skills could not be updated.'),
+          text: readableApiError(data, 'Skills could not be updated.'),
         });
         return;
       }

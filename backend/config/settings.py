@@ -317,6 +317,8 @@ GEMINI_SKILL_EXTRACTION_ENABLED = os.getenv(
     "true" if GEMINI_API_KEY else "false").lower() == "true"
 GEMINI_SKILL_MODEL = os.getenv(
     "GEMINI_SKILL_MODEL", "gemini-3.8-flash").strip()
+GEMINI_SKILL_FALLBACK_MODEL = os.getenv(
+    "GEMINI_SKILL_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
 GEMINI_SKILL_PROMPT_VERSION = os.getenv(
     "GEMINI_SKILL_PROMPT_VERSION", "skills-v4").strip()
 GEMINI_SKILL_TIMEOUT_SECONDS = float(os.getenv(
