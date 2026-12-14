@@ -16,12 +16,6 @@ interface StudentSkill {
   skill_level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 }
 
-const LEVEL_VARIANT: Record<string, 'success' | 'secondary' | 'neutral'> = {
-  ADVANCED:     'success',
-  INTERMEDIATE: 'secondary',
-  BEGINNER:     'neutral',
-};
-
 type ProficiencyLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 
 const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
@@ -405,21 +399,13 @@ export default function ProfilePage() {
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: Math.min(i, 10) * 0.04 }}
-                        className={cn(
-                          'p-4 rounded-xl border flex items-center justify-between',
-                          skill.skill_level === 'ADVANCED'
-                            ? 'bg-emerald-50/60 border-emerald-100'
-                            : 'bg-neutral-50 border-neutral-100'
-                        )}
+                        className="p-4 rounded-xl border flex items-center justify-between bg-emerald-50/60 border-emerald-100"
                       >
                         <div className="flex items-center gap-3">
-                          <CheckCircle2
-                            size={18}
-                            className={skill.skill_level === 'ADVANCED' ? 'text-success' : 'text-neutral-400'}
-                          />
+                          <CheckCircle2 size={18} className="text-success" />
                           <span className="font-bold text-neutral-900">{skill.skill_name}</span>
                         </div>
-                        <Badge variant={LEVEL_VARIANT[skill.skill_level] ?? 'neutral'} className="text-[9px]">
+                        <Badge variant="success" className="text-[9px]">
                           {skill.skill_level}
                         </Badge>
                       </motion.div>
