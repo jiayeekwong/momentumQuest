@@ -29,9 +29,23 @@ interface ApprovalItem {
   visibility: 'DEPARTMENT' | 'EVERYONE' | null;
 }
 
-const statusVariants: Record<ApprovalStatus, 'neutral' | 'success' | 'danger'> = {
-  pending: 'neutral', approved: 'success', rejected: 'danger', withdrawn: 'neutral',
+const statusVariants: Record<ApprovalStatus, 'neutral' | 'success' | 'danger' | 'warning'> = {
+  pending: 'warning', approved: 'success', rejected: 'danger', withdrawn: 'neutral',
 };
+
+const statusIcons: Record<ApprovalStatus, typeof Clock> = {
+  pending: Clock, approved: CheckCircle2, rejected: XCircle, withdrawn: X,
+};
+
+function StatusBadge({ status, className }: { status: ApprovalStatus; className?: string }) {
+  const Icon = statusIcons[status];
+  return (
+    <Badge variant={statusVariants[status]}
+      className={cn('inline-flex w-fit items-center gap-1 self-start capitalize font-black tracking-widest shrink-0', className)}>
+      <Icon size={11} strokeWidth={2.5} /> {status}
+    </Badge>
+  );
+}
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -77,7 +91,7 @@ function DetailModal({ item, onClose }: { item: ApprovalItem; onClose: () => voi
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">{typeLabel}</p>
               {item.skill && <Badge variant="primary" className="text-[9px] font-black tracking-widest">{item.skill}</Badge>}
-              <Badge variant={statusVariants[item.status]} className="capitalize text-[9px] font-black tracking-widest">{item.status}</Badge>
+              <StatusBadge status={item.status} className="text-[9px]" />
             </div>
             <h2 className="text-xl font-black text-neutral-900 leading-tight">{item.title}</h2>
             <div className="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-neutral-400 font-medium">
@@ -467,7 +481,7 @@ export default function ApprovalsPage() {
                           {item.title}
                         </button>
                       </div>
-                      <Badge variant={statusVariants[item.status]} className="capitalize text-[10px] font-black tracking-widest shrink-0">{item.status}</Badge>
+                      <StatusBadge status={item.status} className="text-[10px]" />
                     </div>
                     <p className="text-xs font-semibold text-neutral-500 mb-1">
                       By {item.submittedBy} · {item.submittedDate}
