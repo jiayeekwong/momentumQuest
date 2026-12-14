@@ -23,6 +23,7 @@ from accounts.models import AdminProfile, PrivacyAuditLog, Student, UserConsent
 from accounts.permissions import (
     IsAdminUserRole, IsCompany, IsStudent, admin_profile_for,
 )
+from dashboard.review_alerts import email_admins_of_pending_training
 from accounts.privacy_notice import (
     CURRENT_VERSION,
     RESUME_ACCURACY_DECLARATION,
@@ -1038,7 +1039,10 @@ class CompanyTrainingView(APIView):
         serializer = TrainingProgrammeSerializer(
             data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
-        serializer.save(company=request.user.company_profile)
+        programme = serializer.save(company=request.user.company_profile)
+        transaction.on_commit(
+            lambda programme_id=programme.pk:
+            email_admins_of_pending_training(programme_id))
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
@@ -1150,6 +1154,9 @@ class CompanyTrainingDetailView(APIView):
             rejection_reason='',
             reviewed_at=None,
         )
+        transaction.on_commit(
+            lambda programme_id=programme.pk:
+            email_admins_of_pending_training(programme_id, resubmitted=True))
         return Response(serializer.data)
 
     def delete(self, request, pk):

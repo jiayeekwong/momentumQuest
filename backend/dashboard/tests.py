@@ -1503,7 +1503,7 @@ class NotificationFeedTests(TestCase):
         self.assertEqual(len(feed), 3)
         self.assertTrue(all(row["href"] == "/admin-dashboard" for row in feed))
 
-    def test_pending_announcements_do_not_notify_company_or_admin(self):
+    def test_pending_announcement_notifies_admin_but_not_company(self):
         Announcement.objects.create(
             title="Still awaiting review", message="Pending",
             submitted_by=self.company_user,
@@ -1511,11 +1511,17 @@ class NotificationFeedTests(TestCase):
             approval_status=Announcement.ApprovalStatus.PENDING,
             publish_time=None)
 
-        for user in (self.company_user, self.admin_user):
-            self.client.force_authenticate(user)
-            response = self.client.get("/api/dashboard/notifications/")
-            self.assertEqual(response.status_code, 200, response.data)
-            self.assertEqual(response.json()["results"], [])
+        self.client.force_authenticate(self.company_user)
+        response = self.client.get("/api/dashboard/notifications/")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.json()["results"], [])
+
+        self.client.force_authenticate(self.admin_user)
+        feed = self.client.get("/api/dashboard/notifications/").json()["results"]
+        self.assertEqual(len(feed), 1)
+        self.assertEqual(feed[0]["kind"], "REVIEW")
+        self.assertEqual(feed[0]["href"], "/approvals")
+        self.assertIn("Still awaiting review", feed[0]["title"])
 
     def test_an_unauthenticated_visitor_cannot_read_it(self):
         self.client.force_authenticate(None)

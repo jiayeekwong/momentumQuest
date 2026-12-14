@@ -6,7 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Target, Briefcase, GraduationCap, FileText,
   UserCircle, LogOut, Bell, ShieldCheck, Megaphone, FileCheck, Users,
-  Menu, X, UserPlus
+  Menu, X, UserPlus, ClipboardCheck
 } from 'lucide-react';
 import { useAuth } from '@/src/context/AuthContext';
 import { cn } from '@/src/lib/utils';
@@ -22,7 +22,7 @@ interface SidebarItem {
 
 
 interface NotificationItem {
-  kind: 'APPLICATION' | 'CERTIFICATE' | 'TRANSCRIPT' | 'ANNOUNCEMENT';
+  kind: 'APPLICATION' | 'CERTIFICATE' | 'TRANSCRIPT' | 'ANNOUNCEMENT' | 'REVIEW';
   at: string;
   title: string;
   detail: string;
@@ -75,6 +75,7 @@ const KIND_ICON: Record<NotificationItem['kind'], typeof Bell> = {
   CERTIFICATE: FileCheck,
   TRANSCRIPT: GraduationCap,
   ANNOUNCEMENT: Megaphone,
+  REVIEW: ClipboardCheck,
 };
 
 function relativeTime(iso: string): string {
@@ -192,7 +193,9 @@ function NotificationBell({ accountKey, role }: {
               <p className="px-4 py-8 text-center text-sm text-neutral-400">
                 {role === 'student'
                   ? 'Nothing new yet. Application, document and announcement updates will show up here.'
-                  : 'No announcements yet. New platform announcements will show up here.'}
+                  : role === 'admin'
+                    ? 'Nothing to review. New company submissions and announcements will show up here.'
+                    : 'No announcements yet. New platform announcements will show up here.'}
               </p>
             ) : (
               items.map((item, index) => {

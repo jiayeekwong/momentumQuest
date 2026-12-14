@@ -45,7 +45,8 @@ from resources.file_validation import InvalidUpload, validate_document
 
 from .models import Announcement
 from .announcement_email import send_announcement_email_notifications
-from .notifications import build_announcement_feed, build_feed
+from .notifications import build_admin_feed, build_announcement_feed, build_feed
+from .review_alerts import email_admins_of_pending_announcement
 from .audiences import published_announcements, visible_announcements_for
 from .serializers import AnnouncementReviewSerializer, AnnouncementSerializer
 
@@ -1365,6 +1366,9 @@ class CompanyAnnouncementListCreateView(APIView):
             reviewed_at=None,
             publish_time=None,
         )
+        transaction.on_commit(
+            lambda announcement_id=announcement.pk:
+            email_admins_of_pending_announcement(announcement_id))
         return Response(
             AnnouncementSerializer(
                 announcement, context={'request': request}).data,
@@ -1406,6 +1410,10 @@ class CompanyAnnouncementDetailView(APIView):
             rejection_reason='',
             publish_time=None,
         )
+        transaction.on_commit(
+            lambda announcement_id=announcement.pk:
+            email_admins_of_pending_announcement(
+                announcement_id, resubmitted=True))
         return Response(serializer.data)
 
     def delete(self, request, pk):
@@ -1513,9 +1521,7 @@ class NotificationsView(APIView):
             )})
 
         if is_platform_admin(request.user):
-            return Response({"results": build_announcement_feed(
-                href="/admin-dashboard",
-            )})
+            return Response({"results": build_admin_feed(request.user)})
 
         return Response(
             {"detail": "You do not have permission to view notifications."},

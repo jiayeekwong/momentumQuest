@@ -197,3 +197,19 @@ def build_feed(student):
 def build_announcement_feed(*, audiences=None, href):
     """Published announcements for a non-student role, newest first."""
     return list(announcement_events(audiences=audiences, href=href))
+
+
+def build_admin_feed(user):
+    """Submissions awaiting this administrator's review, then announcements.
+
+    Pending reviews come first regardless of age: they need action, and an
+    old one is more overdue, not less relevant. Each leaves the feed as soon
+    as it is approved or rejected, because the feed is re-derived on read.
+    """
+    from .review_alerts import pending_review_events
+
+    pending = sorted(
+        (event for event in pending_review_events(user) if event["at"]),
+        key=lambda event: event["at"], reverse=True)
+    published = list(announcement_events(href="/admin-dashboard"))
+    return (pending + published)[:max(FEED_LIMIT, len(pending))]
