@@ -330,6 +330,16 @@ GEMINI_SKILL_MAX_CANDIDATES = int(os.getenv(
 SKILL_EXTRACTION_LEGACY_FALLBACK = os.getenv(
     "SKILL_EXTRACTION_LEGACY_FALLBACK", "true").lower() == "true"
 
+# Curriculum-vs-industry skill gap (admin dashboard). Demand is the weighted
+# share of scraped adverts from the last WINDOW_DAYS that ask for a skill,
+# with the requirement weights in job_listings.matching. Calibrated on
+# 2026-12-18 data: 7,320 adverts in 90 days, 39 skills at >= 5%.
+CURRICULUM_GAP_WINDOW_DAYS = int(os.getenv("CURRICULUM_GAP_WINDOW_DAYS", "90"))
+CURRICULUM_GAP_HIGH_DEMAND_PCT = float(os.getenv(
+    "CURRICULUM_GAP_HIGH_DEMAND_PCT", "5"))
+CURRICULUM_GAP_LOW_DEMAND_PCT = float(os.getenv(
+    "CURRICULUM_GAP_LOW_DEMAND_PCT", "1"))
+
 # Stack Overflow is deliberately the only external existence check. An API key
 # is optional under Stack Exchange's public quota, but supplying one gives the
 # application its own larger quota. Exact tags and official synonyms qualify;

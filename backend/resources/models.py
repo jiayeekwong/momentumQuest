@@ -160,6 +160,11 @@ class Course(models.Model):
     #: the vocabulary is a fixed constant in accounts.departments, and a table
     #: would be a second copy of it to keep in step.
     departments = models.JSONField(default=list, blank=True)
+    #: The module synopsis as the university publishes it. When an
+    #: administrator pastes one, Gemini reads it and the skills it finds are
+    #: saved as this course's skills (resources.course_synopsis). Blank on
+    #: courses whose skills were typed in by hand.
+    synopsis   = models.TextField(blank=True, default="")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

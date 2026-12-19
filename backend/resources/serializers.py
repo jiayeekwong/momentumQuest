@@ -71,7 +71,7 @@ class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Course
         fields = ["id", "admin", "skill", "skill_names", "course_code", "title",
-                  "course_url", "departments", "updated_at"]
+                  "course_url", "departments", "synopsis", "updated_at"]
 
     def get_skill_names(self, obj):
         """Every skill the course teaches, the headline one first."""
@@ -84,9 +84,17 @@ class CourseWriteSerializer(serializers.ModelSerializer):
     #: Several, because a course teaches several things. The first is the
     #: headline one, kept on Course.skill because every existing caller reads
     #: it; the rest go to CourseSkill, which is the table that exists for this.
+    #:
+    #: Optional when a synopsis is sent: the skills Gemini finds in it come
+    #: first and any typed here are added after them (see ``validate``).
     skill_names = serializers.ListField(
         child=serializers.CharField(allow_blank=False),
-        write_only=True, required=True, allow_empty=False)
+        write_only=True, required=False, allow_empty=True)
+    #: The module synopsis. When it is new or has changed, Gemini reads it
+    #: and the skills it finds become the course's skills, with no review
+    #: step in between -- the agreed design for the curriculum gap.
+    synopsis = serializers.CharField(required=False, allow_blank=True,
+                                     trim_whitespace=True)
     #: Several, because a module is commonly shared -- "Compulsory" for one
     #: cohort and a named department's elective for another -- and one value
     #: made an administrator pick one of them and be wrong for everybody else.
@@ -102,7 +110,7 @@ class CourseWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Course
         fields = ["id", "course_code", "title", "departments", "course_url",
-                  "skill_names", "updated_at"]
+                  "synopsis", "skill_names", "updated_at"]
         read_only_fields = ["id", "updated_at"]
 
     def to_representation(self, instance):
@@ -151,15 +159,72 @@ class CourseWriteSerializer(serializers.ModelSerializer):
         return seen
 
     def validate_skill_names(self, value):
-        """Trimmed, de-duplicated, order kept: the first is the headline one."""
+        """Trimmed, de-duplicated, order kept: the first is the headline one.
+
+        An empty list is allowed through here and judged in ``validate``,
+        because whether a course has enough skills depends on its synopsis.
+        """
         seen = []
         for name in value:
             cleaned = name.strip()
             if cleaned and cleaned not in seen:
                 seen.append(cleaned)
-        if not seen:
-            raise serializers.ValidationError("At least one skill is required.")
         return seen
+
+    def _synopsis_to_extract(self, attrs):
+        """The synopsis Gemini should read on this save, or None.
+
+        Only a synopsis that is new or has changed: re-reading an unchanged
+        one on every edit would spend a Gemini call to get the same answer,
+        and would undo any skill the administrator had removed by hand.
+        """
+        if "synopsis" not in attrs:
+            return None
+        synopsis = attrs["synopsis"].strip()
+        if not synopsis:
+            return None
+        if self.instance is not None and synopsis == (
+                self.instance.synopsis or "").strip():
+            return None
+        return synopsis
+
+    def validate(self, attrs):
+        """Merge the synopsis skills with the typed ones, before any write.
+
+        Gemini runs here rather than in ``create``/``update`` so that when it
+        fails the request is refused whole and nothing is half-saved.
+        """
+        from .course_synopsis import (
+            GeminiExtractionError, extract_synopsis_skill_names)
+
+        synopsis = self._synopsis_to_extract(attrs)
+        typed = attrs.get("skill_names")
+        if synopsis is not None:
+            try:
+                extracted = extract_synopsis_skill_names(synopsis)
+            except GeminiExtractionError:
+                raise serializers.ValidationError({"synopsis": [
+                    "Skills could not be read from the synopsis right now. "
+                    "Try again later, or clear the synopsis and type the "
+                    "skills in."]})
+            if not extracted and not typed:
+                raise serializers.ValidationError({"synopsis": [
+                    "No technical skills were found in this synopsis. Add "
+                    "more detail, or type the skills in."]})
+            merged = list(extracted)
+            folded = {name.casefold() for name in merged}
+            for name in typed or []:
+                if name.casefold() not in folded:
+                    folded.add(name.casefold())
+                    merged.append(name)
+            attrs["skill_names"] = merged
+        elif typed is not None and not typed:
+            raise serializers.ValidationError(
+                {"skill_names": ["At least one skill is required."]})
+        elif self.instance is None and not typed:
+            raise serializers.ValidationError({"skill_names": [
+                "Paste a synopsis or add at least one skill."]})
+        return attrs
 
     @staticmethod
     def _resolve(names):

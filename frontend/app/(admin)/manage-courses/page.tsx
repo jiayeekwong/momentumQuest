@@ -21,6 +21,8 @@ interface Course {
   /** Every skill it teaches, the headline one first. */
   skill_names: string[];
   course_url: string;
+  /** The pasted module synopsis Gemini read the skills from; '' if typed. */
+  synopsis: string;
   updated_at: string;
 }
 
@@ -28,10 +30,21 @@ interface CourseForm {
   course_code: string;
   title: string;
   departments: string[];
+  synopsis: string;
   skill_names: string[];
 }
 
-const emptyForm: CourseForm = { course_code: '', title: '', departments: [], skill_names: [] };
+const emptyForm: CourseForm = { course_code: '', title: '', departments: [], synopsis: '', skill_names: [] };
+
+/** The first message out of a DRF error body, for the form. */
+function firstError(err: Record<string, unknown>): string {
+  for (const key of ['synopsis', 'skill_names', 'course_code', 'title', 'departments', 'detail', 'non_field_errors']) {
+    const value = err[key];
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
+  }
+  return JSON.stringify(err);
+}
 
 export default function ManageCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -47,6 +60,11 @@ export default function ManageCoursesPage() {
   // student can belong to, so this is the wider of the two server lists.
   const { course_departments: DEPARTMENTS } = useDepartments();
   const [formError, setFormError] = useState('');
+  // What the course held when the form opened. A changed synopsis is read
+  // again on save and replaces the skills, so only skills typed during this
+  // edit are sent alongside it -- sending the old ones would keep them.
+  const [original, setOriginal] = useState<{ synopsis: string; skills: string[] }>({ synopsis: '', skills: [] });
+  const synopsisChanged = form.synopsis.trim() !== '' && form.synopsis.trim() !== original.synopsis.trim();
 
   useEffect(() => {
     apiFetch('/api/resources/courses/')
@@ -65,6 +83,7 @@ export default function ManageCoursesPage() {
   const openAdd = () => {
     setEditId(null);
     setForm(emptyForm);
+    setOriginal({ synopsis: '', skills: [] });
     setSkillDraft('');
     setFormError('');
     setModalOpen(true);
@@ -76,8 +95,10 @@ export default function ManageCoursesPage() {
       course_code: course.course_code ?? '',
       title:       course.title,
       departments: course.departments ?? [],
+      synopsis:    course.synopsis ?? '',
       skill_names: course.skill_names ?? [],
     });
+    setOriginal({ synopsis: course.synopsis ?? '', skills: course.skill_names ?? [] });
     setSkillDraft('');
     setFormError('');
     setModalOpen(true);
@@ -93,14 +114,17 @@ export default function ManageCoursesPage() {
       // Saving should not discard a skill merely because the administrator
       // clicked the button instead of pressing Enter in the skill input.
       const pendingSkill = skillDraft.trim();
-      const skillNames = pendingSkill && !form.skill_names.includes(pendingSkill)
+      const typed = pendingSkill && !form.skill_names.includes(pendingSkill)
         ? [...form.skill_names, pendingSkill]
         : form.skill_names;
+      const skillNames = synopsisChanged
+        ? typed.filter(name => !original.skills.includes(name))
+        : typed;
       const payload = { ...form, skill_names: skillNames, course_url: '' };
       const res     = await apiFetch(url, { method, body: JSON.stringify(payload) });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        setFormError(err.detail ?? JSON.stringify(err));
+        setFormError(firstError(err));
         return;
       }
       const saved: Course = await res.json();
@@ -211,7 +235,7 @@ export default function ManageCoursesPage() {
       {/* Add / Edit modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-black text-neutral-900">{editId ? 'Edit Course' : 'Add Course'}</h3>
               <button onClick={() => setModalOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-100">
@@ -260,7 +284,22 @@ export default function ManageCoursesPage() {
                 </div>
               </div>
               <div>
-                <label className="text-[10px] font-black text-neutral-900 uppercase tracking-widest block mb-1.5">Skill *</label>
+                <label className="text-[10px] font-black text-neutral-900 uppercase tracking-widest block mb-1.5">Course synopsis</label>
+                <textarea value={form.synopsis} rows={5}
+                  onChange={e => setForm(f => ({ ...f, synopsis: e.target.value }))}
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y"
+                  placeholder="Paste the module synopsis. Gemini reads the skills it teaches when you save." />
+                {synopsisChanged && (
+                  <p className="mt-1 text-[11px] text-neutral-500">
+                    The skills will be read from this synopsis when you save{editId ? ' and will replace the current ones' : ''}.
+                    Skills you add below are kept as well.
+                  </p>
+                )}
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-neutral-900 uppercase tracking-widest block mb-1.5">
+                  {form.synopsis.trim() ? 'Additional skills' : 'Skill *'}
+                </label>
                 {/* A course called "Web Programming" teaches HTML, CSS and
                     JavaScript. One field is what produced Skill rows whose
                     name was a comma separated list. The first is the headline
@@ -297,7 +336,7 @@ export default function ManageCoursesPage() {
               {formError && <p className="text-xs text-danger font-semibold">{formError}</p>}
               <div className="flex gap-3 pt-2">
                 <Button type="button" variant="outline" fullWidth onClick={() => setModalOpen(false)}>Cancel</Button>
-                <Button type="submit" fullWidth disabled={saving}>{saving ? 'Saving…' : editId ? 'Save Changes' : 'Add Course'}</Button>
+                <Button type="submit" fullWidth disabled={saving}>{saving ? (synopsisChanged ? 'Reading synopsis…' : 'Saving…') : editId ? 'Save Changes' : 'Add Course'}</Button>
               </div>
             </form>
           </div>

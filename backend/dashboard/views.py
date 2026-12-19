@@ -1622,6 +1622,19 @@ class StudentDashboardView(APIView):
         })
 
 
+class AdminCurriculumGapView(APIView):
+    """
+    GET /api/dashboard/admin/curriculum-gap/
+    Skills in high demand in recent adverts that no course in Manage Courses
+    teaches, and taught skills few adverts ask for. See dashboard.curriculum_gap.
+    """
+    permission_classes = [IsAdminUserRole]
+
+    def get(self, request):
+        from .curriculum_gap import build_curriculum_gap
+        return Response(build_curriculum_gap())
+
+
 class AdminDashboardView(APIView):
     """
     GET /api/dashboard/admin/
