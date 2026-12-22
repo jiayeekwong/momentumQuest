@@ -18,7 +18,6 @@ from .views import (
     MarketRoleProfileView,
     MarketDemandView,
     AdminDashboardView,
-    AdminCurriculumGapView,
     CompanyDashboardView,
     NotificationsView,
 )
@@ -50,6 +49,5 @@ urlpatterns = [
     path('market-role/',            MarketRoleProfileView.as_view(), name='market-role-profile'),
     path('market-demand/',          MarketDemandView.as_view(),    name='student-market-demand'),
     path('admin/',                  AdminDashboardView.as_view()),
-    path('admin/curriculum-gap/',   AdminCurriculumGapView.as_view(), name='admin-curriculum-gap'),
     path('company/',                CompanyDashboardView.as_view()),
 ]

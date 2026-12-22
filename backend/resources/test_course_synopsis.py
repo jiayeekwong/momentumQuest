@@ -88,7 +88,7 @@ class SynopsisSkillExtractorTests(TestCase):
 class SynopsisNamesUseTheCatalogueTests(TestCase):
 
     def test_an_alias_comes_back_as_the_catalogue_name(self):
-        """The gap matches courses and adverts by skill, so spelling matters."""
+        """Courses and adverts share skill rows, so spelling matters."""
         oop = Skill.objects.create(skill_name="OOP", is_active=True)
         SkillAlias.objects.create(skill=oop,
                                   alias_name="Object-Oriented Programming")
@@ -165,11 +165,28 @@ class CourseSynopsisSaveTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Course.objects.exists())
 
-    def test_without_a_synopsis_a_skill_is_still_required(self):
-        response = self._add(synopsis="")
+    def test_a_course_cannot_be_added_without_a_synopsis(self):
+        """Typed skills are additional; they do not replace the synopsis."""
+        with patch(EXTRACT) as extract:
+            response = self._add(synopsis="", skill_names=["Java"])
 
         self.assertEqual(response.status_code, 400)
+        self.assertIn("synopsis", response.data)
+        extract.assert_not_called()
         self.assertFalse(Course.objects.exists())
+
+    def test_the_synopsis_cannot_be_blanked_on_an_edit(self):
+        with patch(EXTRACT, return_value=["Java"]):
+            self._add()
+        course = Course.objects.get()
+
+        response = self.client.patch(
+            f"/api/resources/courses/{course.pk}/",
+            {"synopsis": "", "skill_names": ["Java"]}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        course.refresh_from_db()
+        self.assertEqual(course.synopsis, SYNOPSIS)
 
     def test_a_name_the_catalogue_lacks_is_held_for_review(self):
         """Same quarantine as a typed name: not an unchecked new skill."""

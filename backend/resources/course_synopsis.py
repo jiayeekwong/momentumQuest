@@ -2,13 +2,12 @@
 
 Gemini proposes the skills; the catalogue decides what they are called. A
 name that is already a catalogue skill or an active alias of one comes back
-as that skill's own name, so the curriculum gap compares a course with the
-market by the same skill rows the adverts point at. Any other name is
+as that skill's own name, so a course points at the same skill rows the
+adverts do. Any other name is
 returned as Gemini spelled it, and the course serializer then holds it for
 review exactly as it would a name an administrator typed.
 
-Nobody reviews these skills before they are saved (the design agreed for the
-curriculum gap), so the only filters are the ones in the extractor: the
+Nobody reviews these skills before they are saved, so the only filters are the ones in the extractor: the
 synopsis has to actually contain what the model quotes.
 """
 

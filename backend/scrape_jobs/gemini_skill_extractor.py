@@ -541,8 +541,8 @@ class SynopsisSkillExtractor(GeminiSkillExtractor):
     it states no proficiency, so the job prompt's requirement and level rules
     do not apply. What carries over is everything that keeps the result
     comparable with the market side -- the same kinds of skill, the same
-    naming rules and the same KNOWN_SKILLS spelling guide -- because the
-    curriculum gap matches the two by catalogue skill.
+    naming rules and the same KNOWN_SKILLS spelling guide -- because
+    courses and adverts share the same catalogue skills.
 
     The quote check is kept for the same reason as on adverts, and matters
     more here: course skills are saved without anyone reviewing them, so a

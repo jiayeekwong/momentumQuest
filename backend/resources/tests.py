@@ -3145,11 +3145,18 @@ class CoursesCarryTheUniversityCodeTests(APITestCase):
         self.client.force_authenticate(user=self.admin)
         Skill.objects.get_or_create(skill_name="Python",
                                     defaults={"is_active": True})
+        # A synopsis is required; Gemini is stubbed out so the typed skills
+        # are the course's skills.
+        extract = patch("resources.course_synopsis.extract_synopsis_skill_names",
+                        return_value=[])
+        extract.start()
+        self.addCleanup(extract.stop)
 
     def _add(self, **overrides):
         payload = {"course_code": "WIX1001",
                    "title": "Computing Mathematics I",
                    "departments": ["Compulsory"],
+                   "synopsis": "Discrete mathematics with Python exercises.",
                    "skill_names": ["Python"]}
         payload.update(overrides)
         return self.client.post("/api/resources/courses/", payload, format="json")
@@ -3619,10 +3626,17 @@ class CoursesBelongToMoreThanOneThingTests(APITestCase):
         for name in ("HTML", "CSS", "JavaScript", "Python"):
             Skill.objects.get_or_create(skill_name=name,
                                         defaults={"is_active": True})
+        # A synopsis is required; Gemini is stubbed out so the typed skills
+        # are the course's skills.
+        extract = patch("resources.course_synopsis.extract_synopsis_skill_names",
+                        return_value=[])
+        extract.start()
+        self.addCleanup(extract.stop)
 
     def _add(self, **overrides):
         payload = {"course_code": "WIF2003", "title": "Web Programming",
                    "departments": ["Compulsory", "Software Engineering"],
+                   "synopsis": "Building web pages with HTML, CSS and JavaScript.",
                    "skill_names": ["HTML", "CSS", "JavaScript"]}
         payload.update(overrides)
         return self.client.post("/api/resources/courses/", payload,

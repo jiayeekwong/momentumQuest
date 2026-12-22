@@ -21,7 +21,8 @@ interface Course {
   /** Every skill it teaches, the headline one first. */
   skill_names: string[];
   course_url: string;
-  /** The pasted module synopsis Gemini read the skills from; '' if typed. */
+  /** The pasted module synopsis Gemini read the skills from; '' only on
+   *  courses added before it was required. */
   synopsis: string;
   updated_at: string;
 }
@@ -284,8 +285,8 @@ export default function ManageCoursesPage() {
                 </div>
               </div>
               <div>
-                <label className="text-[10px] font-black text-neutral-900 uppercase tracking-widest block mb-1.5">Course synopsis</label>
-                <textarea value={form.synopsis} rows={5}
+                <label className="text-[10px] font-black text-neutral-900 uppercase tracking-widest block mb-1.5">Course synopsis *</label>
+                <textarea required value={form.synopsis} rows={5}
                   onChange={e => setForm(f => ({ ...f, synopsis: e.target.value }))}
                   className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y"
                   placeholder="Paste the module synopsis. Gemini reads the skills it teaches when you save." />
@@ -298,7 +299,7 @@ export default function ManageCoursesPage() {
               </div>
               <div>
                 <label className="text-[10px] font-black text-neutral-900 uppercase tracking-widest block mb-1.5">
-                  {form.synopsis.trim() ? 'Additional skills' : 'Skill *'}
+                  Additional skills <span className="normal-case font-semibold tracking-normal text-neutral-400">(optional)</span>
                 </label>
                 {/* A course called "Web Programming" teaches HTML, CSS and
                     JavaScript. One field is what produced Skill rows whose
@@ -330,8 +331,8 @@ export default function ManageCoursesPage() {
                     setForm(f => ({ ...f, skill_names: [...f.skill_names, name] }));
                     setSkillDraft('');
                   }}
-                  className="w-full h-10 px-3 border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  placeholder="e.g. Python — press Enter to add" />
+                  className="w-full h-9 px-3 border border-neutral-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  placeholder="Skills the synopsis doesn't mention, e.g. Git — press Enter to add" />
               </div>
               {formError && <p className="text-xs text-danger font-semibold">{formError}</p>}
               <div className="flex gap-3 pt-2">

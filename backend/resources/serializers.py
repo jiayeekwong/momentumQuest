@@ -85,14 +85,15 @@ class CourseWriteSerializer(serializers.ModelSerializer):
     #: headline one, kept on Course.skill because every existing caller reads
     #: it; the rest go to CourseSkill, which is the table that exists for this.
     #:
-    #: Optional when a synopsis is sent: the skills Gemini finds in it come
-    #: first and any typed here are added after them (see ``validate``).
+    #: Optional: the skills Gemini finds in the synopsis come first and any
+    #: typed here are added after them (see ``validate``).
     skill_names = serializers.ListField(
         child=serializers.CharField(allow_blank=False),
         write_only=True, required=False, allow_empty=True)
-    #: The module synopsis. When it is new or has changed, Gemini reads it
-    #: and the skills it finds become the course's skills, with no review
-    #: step in between -- the agreed design for the curriculum gap.
+    #: The module synopsis, required for a new course and never blanked.
+    #: When it is new or has changed, Gemini reads it and the skills it finds
+    #: become the course's skills, with no review step in between. Courses
+    #: added before the field existed can still be edited without one.
     synopsis = serializers.CharField(required=False, allow_blank=True,
                                      trim_whitespace=True)
     #: Several, because a module is commonly shared -- "Compulsory" for one
@@ -197,6 +198,14 @@ class CourseWriteSerializer(serializers.ModelSerializer):
         from .course_synopsis import (
             GeminiExtractionError, extract_synopsis_skill_names)
 
+        sent = (attrs.get("synopsis") or "").strip()
+        if self.instance is None and not sent:
+            raise serializers.ValidationError(
+                {"synopsis": ["A course synopsis is required."]})
+        if "synopsis" in attrs and not sent:
+            raise serializers.ValidationError(
+                {"synopsis": ["The course synopsis cannot be removed."]})
+
         synopsis = self._synopsis_to_extract(attrs)
         typed = attrs.get("skill_names")
         if synopsis is not None:
@@ -205,8 +214,8 @@ class CourseWriteSerializer(serializers.ModelSerializer):
             except GeminiExtractionError:
                 raise serializers.ValidationError({"synopsis": [
                     "Skills could not be read from the synopsis right now. "
-                    "Try again later, or clear the synopsis and type the "
-                    "skills in."]})
+                    "Try again later, or type the skills in under "
+                    "Additional skills."]})
             if not extracted and not typed:
                 raise serializers.ValidationError({"synopsis": [
                     "No technical skills were found in this synopsis. Add "
@@ -221,9 +230,6 @@ class CourseWriteSerializer(serializers.ModelSerializer):
         elif typed is not None and not typed:
             raise serializers.ValidationError(
                 {"skill_names": ["At least one skill is required."]})
-        elif self.instance is None and not typed:
-            raise serializers.ValidationError({"skill_names": [
-                "Paste a synopsis or add at least one skill."]})
         return attrs
 
     @staticmethod

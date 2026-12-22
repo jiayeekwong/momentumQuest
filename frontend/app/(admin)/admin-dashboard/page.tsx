@@ -8,7 +8,6 @@ import Link from 'next/link';
 import { apiFetch } from '@/src/lib/apiFetch';
 import AnnouncementDetailModal, { type Announcement }
   from '@/src/components/AnnouncementDetailModal';
-import CurriculumGapCard from '@/src/components/CurriculumGapCard';
 
 interface AdminStats {
   total_users: number;
@@ -87,9 +86,6 @@ export default function AdminDashboardPage() {
             </Card>
           ))}
         </div>
-
-        {/* Curriculum vs industry skill gap */}
-        <CurriculumGapCard />
 
         {/* Recent announcements */}
         <Card className="p-6">
