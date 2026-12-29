@@ -4,6 +4,18 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview only reports; delete permanently removes files"
+        type: choice
+        options:
+          - preview
+          - delete
+        default: preview
+
+# Deletion is irreversible, so it is opt-in. Daily runs only report until the
+# repository variable RETENTION_DELETE_ENABLED is set to "true"; a manual run
+# uses the mode chosen on the form.
 
 concurrency:
   group: purge-private-data
@@ -26,7 +38,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Delete data past its retention period
+      - name: Preview or delete data past its retention period
         env:
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
           DB_NAME: ${{ secrets.DB_NAME }}
@@ -44,7 +56,21 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_REGION: ${{ secrets.R2_REGION }}
           EMAIL_BACKEND: django.core.mail.backends.locmem.EmailBackend
+          DELETE_FILES: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'delete') || (github.event_name == 'schedule' && vars.RETENTION_DELETE_ENABLED == 'true') }}
         run: |
-          python manage.py purge_expired_cvs --delete
-          python manage.py purge_orphaned_documents --delete
-          python manage.py purge_orphaned_attachments --delete
+          for name in DJANGO_SECRET_KEY DB_NAME DB_USER DB_PASSWORD DB_HOST DB_PORT \
+                      R2_BUCKET R2_ENDPOINT_URL R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_REGION; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is missing"
+              exit 1
+            fi
+          done
+          flag=""
+          if [ "$DELETE_FILES" = "true" ]; then
+            flag="--delete"
+          else
+            echo "PREVIEW: nothing will be deleted"
+          fi
+          python manage.py purge_expired_cvs $flag
+          python manage.py purge_orphaned_documents $flag
+          python manage.py purge_orphaned_attachments $flag

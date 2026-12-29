@@ -41,6 +41,11 @@ on:
         type: boolean
         required: false
         default: false
+      reload_taxonomy:
+        description: "Reload the skill seeds first (over an hour from GitHub; only needed when the CSVs changed)"
+        type: boolean
+        required: false
+        default: false
 
 # One refresh at a time. The command also takes a PostgreSQL advisory lock, which
 # is the real guard -- a workstation run and a hosted run cannot see each other's
@@ -113,7 +118,8 @@ jobs:
           python manage.py refresh_market_data \
             --max-pages "${{ inputs.max_pages }}" \
             --max-jobs "${{ inputs.max_jobs }}" \
-            ${{ inputs.allow_no_new_adverts && '--allow-no-new-adverts' || '' }}
+            ${{ inputs.allow_no_new_adverts && '--allow-no-new-adverts' || '' }} \
+            ${{ !inputs.reload_taxonomy && '--skip-taxonomies' || '' }}
 
       # Runs even when the refresh failed, because a failure is the case worth
       # reading. refresh_market_data already exits non-zero on a bad
