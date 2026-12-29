@@ -502,9 +502,7 @@ class SkillExtractionView(APIView):
     written instead of retyping it.
 
     A suggestion, not a decision. The response is loaded into an editable list
-    that the company can correct. Evidence-backed proficiency is pre-filled
-    when the description explicitly states it; otherwise the level remains
-    empty and matching uses skill presence.
+    that the company can correct.
 
     Gemini reads the description in context. Candidates already in the local
     canonical/alias taxonomy are accepted immediately; an unknown candidate is
@@ -546,9 +544,7 @@ class SkillExtractionView(APIView):
                  "evidence": skill.evidence,
                  "match_method": skill.match_method,
                  "taxonomy_added": skill.taxonomy_added,
-                 "requirement_status": skill.requirement_status,
-                 "required_level": skill.required_level or None,
-                 "required_level_evidence": skill.required_level_evidence}
+                 "requirement_status": skill.requirement_status}
                 for skill in sorted(outcome.skills,
                                     key=lambda row: row.skill_name.casefold())
             ],

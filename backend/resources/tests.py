@@ -25,7 +25,7 @@ from accounts.models import (
     User,
     UserConsent,
 )
-from job_listings.matching import match_score, student_skill_levels
+from job_listings.matching import match_score, student_skill_ids
 from job_listings.models import JobListing, JobSkill
 from scrape_jobs.models import Skill, SkillAlias
 from .file_validation import InvalidUpload, validate_document
@@ -71,6 +71,11 @@ Notes
 1.Students are required to complete the final verification and declaration.
 2.The information declared in your profile will be used for all documents.
 """
+
+
+def held_skill_names(student):
+    return set(StudentSkill.objects.filter(student=student)
+               .values_list("skill__skill_name", flat=True))
 
 
 class TranscriptParserTests(TestCase):
@@ -165,9 +170,9 @@ class SkillRecognitionTests(TestCase):
                 "checksum_ok": checksum_ok, "skills": []}
 
     def test_maps_subject_to_all_its_skills(self):
-        levels = resolve_skills([self._subject("WIX1002", "A")])
+        skills = resolve_skills([self._subject("WIX1002", "A")])
 
-        self.assertEqual(levels, {self.programming: "ADVANCED", self.java: "ADVANCED"})
+        self.assertCountEqual(skills, [self.programming, self.java])
 
     def test_annotates_subject_with_skill_names(self):
         subjects = [self._subject("WIX1002", "A")]
@@ -178,78 +183,50 @@ class SkillRecognitionTests(TestCase):
     def test_unmapped_subject_produces_no_skill(self):
         """General-education modules map to nothing — that is expected."""
         subjects = [self._subject("GIG1012", "A")]
-        levels = resolve_skills(subjects)
-
-        self.assertEqual(levels, {})
+        self.assertEqual(resolve_skills(subjects), [])
         self.assertEqual(subjects[0]["skills"], [])
 
     def test_grade_below_c_is_not_recorded(self):
-        self.assertEqual(resolve_skills([self._subject("WIX1002", "D")]), {})
-        self.assertEqual(resolve_skills([self._subject("WIX1002", "F")]), {})
+        self.assertEqual(resolve_skills([self._subject("WIX1002", "D")]), [])
+        self.assertEqual(resolve_skills([self._subject("WIX1002", "F")]), [])
 
     def test_failed_checksum_row_is_skipped(self):
-        levels = resolve_skills([self._subject("WIX1002", "A", checksum_ok=False)])
+        skills = resolve_skills([self._subject("WIX1002", "A", checksum_ok=False)])
 
-        self.assertEqual(levels, {})
+        self.assertEqual(skills, [])
 
-    def test_grade_maps_to_expected_level(self):
-        for grade, expected in [("A+", "ADVANCED"), ("A", "ADVANCED"), ("A-", "ADVANCED"),
-                                ("B+", "INTERMEDIATE"), ("B", "INTERMEDIATE"),
-                                ("B-", "INTERMEDIATE"), ("C+", "BEGINNER"), ("C", "BEGINNER")]:
+    def test_every_recognised_grade_grants_the_same_skill(self):
+        """An exam score is not a skill level: an A and a C count alike."""
+        for grade in ("A+", "A", "A-", "B+", "B", "B-", "C+", "C"):
             with self.subTest(grade=grade):
-                levels = resolve_skills([self._subject("WIA2005", grade)])
-                self.assertEqual(levels[self.algorithms], expected)
+                self.assertEqual(
+                    resolve_skills([self._subject("WIA2005", grade)]),
+                    [self.algorithms])
 
-    def test_highest_grade_wins_across_subjects(self):
-        """Two subjects mapping to the same skill: the better grade decides."""
+    def test_a_skill_taught_by_two_subjects_is_returned_once(self):
         SubjectSkillMapping.objects.create(
             subject_code="WIA2005", subject_name="ALGORITHMS", skill=self.java)
 
-        levels = resolve_skills([
-            self._subject("WIX1002", "C"),    # Java -> BEGINNER
-            self._subject("WIA2005", "A"),    # Java -> ADVANCED
+        skills = resolve_skills([
+            self._subject("WIX1002", "C"),
+            self._subject("WIA2005", "A"),
         ])
 
-        self.assertEqual(levels[self.java], "ADVANCED")
+        self.assertCountEqual(
+            skills, [self.programming, self.java, self.algorithms])
 
     def test_apply_creates_student_skills(self):
-        added, upgraded = apply_skills(self.student, {self.programming: "ADVANCED"})
+        self.assertEqual(apply_skills(self.student, [self.programming]), 1)
 
-        self.assertEqual((added, upgraded), (1, 0))
-        row = StudentSkill.objects.get(student=self.student, skill=self.programming)
-        self.assertEqual(row.skill_level, "ADVANCED")
+        self.assertTrue(StudentSkill.objects.filter(
+            student=self.student, skill=self.programming).exists())
         event = StudentSkillEvent.objects.get(
             student=self.student, skill=self.programming)
         self.assertEqual(event.change_type, StudentSkillEvent.ChangeType.ACQUIRED)
-        self.assertEqual(event.new_level, "ADVANCED")
-
-    def test_apply_upgrades_but_never_downgrades(self):
-        apply_skills(self.student, {self.programming: "ADVANCED"})
-
-        added, upgraded = apply_skills(self.student, {self.programming: "BEGINNER"})
-
-        self.assertEqual((added, upgraded), (0, 0))
-        row = StudentSkill.objects.get(student=self.student, skill=self.programming)
-        self.assertEqual(row.skill_level, "ADVANCED", "a lower grade must not downgrade")
-
-    def test_apply_raises_level_when_grade_is_better(self):
-        apply_skills(self.student, {self.programming: "BEGINNER"})
-
-        added, upgraded = apply_skills(self.student, {self.programming: "ADVANCED"})
-
-        self.assertEqual((added, upgraded), (0, 1))
-        row = StudentSkill.objects.get(student=self.student, skill=self.programming)
-        self.assertEqual(row.skill_level, "ADVANCED")
-        self.assertEqual(
-            list(StudentSkillEvent.objects.filter(student=self.student)
-                 .values_list("change_type", flat=True)),
-            [StudentSkillEvent.ChangeType.UPGRADED,
-             StudentSkillEvent.ChangeType.ACQUIRED],
-        )
 
     def test_reapplying_same_skills_is_idempotent(self):
-        apply_skills(self.student, {self.programming: "ADVANCED"})
-        apply_skills(self.student, {self.programming: "ADVANCED"})
+        apply_skills(self.student, [self.programming])
+        apply_skills(self.student, [self.programming])
 
         self.assertEqual(StudentSkill.objects.filter(student=self.student).count(), 1)
         self.assertEqual(
@@ -335,16 +312,12 @@ class ResumeSkillImportTests(TestCase):
         parsed = self._parse([self.python, self.sql])
 
         response = self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
-            {"skill_id": self.sql.id, "claimed_level": "INTERMEDIATE"},
+            {"skill_id": self.python.id},
+            {"skill_id": self.sql.id},
         ])
 
         self.assertEqual(response.status_code, 200, response.data)
-        levels = dict(
-            StudentSkill.objects.filter(student=self.student)
-            .values_list("skill__skill_name", "skill_level")
-        )
-        self.assertEqual(levels, {"Python": "ADVANCED", "SQL": "INTERMEDIATE"})
+        self.assertEqual(held_skill_names(self.student), {"Python", "SQL"})
         resume_import = ResumeImport.objects.get()
         self.assertEqual(resume_import.status, ResumeImport.Status.ACTIVE)
         self.assertEqual(resume_import.skill_evidence.count(), 2)
@@ -354,10 +327,8 @@ class ResumeSkillImportTests(TestCase):
         self.assertEqual(
             declaration.claims_snapshot,
             [
-                {"skill_id": self.python.id, "skill_name": "Python",
-                 "claimed_level": "ADVANCED"},
-                {"skill_id": self.sql.id, "skill_name": "SQL",
-                 "claimed_level": "INTERMEDIATE"},
+                {"skill_id": self.python.id, "skill_name": "Python"},
+                {"skill_id": self.sql.id, "skill_name": "SQL"},
             ],
         )
         self.assertTrue(PrivacyAuditLog.objects.filter(
@@ -369,28 +340,18 @@ class ResumeSkillImportTests(TestCase):
         parsed = self._parse([self.python])
 
         response = self._confirm(parsed.data["id"], [
-            {"skill_id": self.sql.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.sql.id},
         ])
 
         self.assertEqual(response.status_code, 400)
         self.assertFalse(StudentSkill.objects.exists())
         self.assertEqual(ResumeImport.objects.get().status, ResumeImport.Status.PENDING)
 
-    def test_confirmation_requires_an_explicit_self_declared_level(self):
-        parsed = self._parse([self.python])
-
-        response = self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id},
-        ])
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(StudentSkill.objects.exists())
-
     def test_confirmation_requires_the_separate_accuracy_declaration(self):
         parsed = self._parse([self.python])
 
         response = self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ], declaration=False)
 
         self.assertEqual(response.status_code, 400)
@@ -408,29 +369,23 @@ class ResumeSkillImportTests(TestCase):
         ResumeSkillEvidence.objects.create(
             resume_import=resume_import,
             skill=self.python,
-            claimed_level="BEGINNER",
         )
         recalculate_student_skills(self.student, skills=[self.python])
 
         response = self._confirm(resume_import.id, [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ])
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(
-            resume_import.skill_evidence.get().claimed_level, "ADVANCED")
+        self.assertEqual(resume_import.skill_evidence.get().skill, self.python)
         self.assertTrue(ResumeAccuracyDeclaration.objects.filter(
             resume_import=resume_import).exists())
-        self.assertEqual(
-            StudentSkill.objects.get(
-                student=self.student, skill=self.python).skill_level,
-            "ADVANCED",
-        )
+        self.assertEqual(held_skill_names(self.student), {"Python"})
 
     def test_accuracy_declaration_cannot_be_edited(self):
         parsed = self._parse([self.python])
         self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ])
         declaration = ResumeAccuracyDeclaration.objects.get()
         declaration.declaration_text = "changed"
@@ -447,7 +402,7 @@ class ResumeSkillImportTests(TestCase):
         self.client.force_authenticate(user=other_user)
 
         response = self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ])
 
         self.assertEqual(response.status_code, 404)
@@ -473,21 +428,18 @@ class ResumeSkillImportTests(TestCase):
     def test_new_resume_replaces_old_resume_evidence(self):
         first = self._parse([self.python])
         self._confirm(first.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ])
         second = self._parse([self.sql], filename="new-resume.pdf")
 
         response = self._confirm(second.data["id"], [
-            {"skill_id": self.sql.id, "claimed_level": "BEGINNER"},
+            {"skill_id": self.sql.id},
         ])
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertFalse(StudentSkill.objects.filter(
             student=self.student, skill=self.python).exists())
-        self.assertEqual(
-            StudentSkill.objects.get(student=self.student, skill=self.sql).skill_level,
-            "BEGINNER",
-        )
+        self.assertEqual(held_skill_names(self.student), {"SQL"})
         self.assertEqual(
             ResumeImport.objects.get(pk=first.data["id"]).status,
             ResumeImport.Status.SUPERSEDED,
@@ -502,28 +454,24 @@ class ResumeSkillImportTests(TestCase):
         CertificateSkillEvidence.objects.create(
             certificate=certificate,
             skill=self.python,
-            claimed_level="INTERMEDIATE",
             review_status=CertificateSkillEvidence.ReviewStatus.SELF_DECLARED,
         )
         recalculate_student_skills(self.student, skills=[self.python])
         parsed = self._parse([self.python])
         self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ])
 
         response = self.client.delete(
             reverse("resume-import-detail", args=[parsed.data["id"]]))
 
         self.assertEqual(response.status_code, 204)
-        self.assertEqual(
-            StudentSkill.objects.get(student=self.student, skill=self.python).skill_level,
-            "INTERMEDIATE",
-        )
+        self.assertEqual(held_skill_names(self.student), {"Python"})
 
     def test_withdrawing_resume_upload_consent_removes_the_active_source(self):
         parsed = self._parse([self.python])
         self._confirm(parsed.data["id"], [
-            {"skill_id": self.python.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.python.id},
         ])
         resume_import = ResumeImport.objects.get(pk=parsed.data["id"])
 
@@ -566,8 +514,7 @@ class CertificateUploadTests(TestCase):
 
     def _upload(self, **extra):
         payload = {
-            "skills": json.dumps([{"skill_id": self.skill.id,
-                                   "claimed_level": "INTERMEDIATE"}]),
+            "skills": json.dumps([{"skill_id": self.skill.id}]),
             "source": "Coursera",
             # The upload-time certificate notice acknowledgement.
             "document_consent_ack": True,
@@ -598,9 +545,7 @@ class CertificateUploadTests(TestCase):
             CertificateSkillEvidence.ReviewStatus.SELF_DECLARED,
         )
         self.assertEqual(
-            StudentSkill.objects.get(student=self.student, skill=self.skill).skill_level,
-            "INTERMEDIATE",
-        )
+            held_skill_names(self.student), {self.skill.skill_name})
         self.assertTrue(os.path.exists(
             os.path.join(self.private_root, certificate.file_path)))
 
@@ -662,10 +607,9 @@ class CertificateUploadTests(TestCase):
         JobSkill.objects.create(
             job=job,
             skill=self.skill,
-            required_level="ADVANCED",
         )
         self.assertEqual(
-            match_score(job, student_skill_levels(self.student)),
+            match_score(job, student_skill_ids(self.student)),
             0,
         )
 
@@ -673,8 +617,8 @@ class CertificateUploadTests(TestCase):
 
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(
-            match_score(job, student_skill_levels(self.student)),
-            67,
+            match_score(job, student_skill_ids(self.student)),
+            100,
         )
 
 
@@ -809,8 +753,7 @@ class PrivacyTestBase(TestCase):
 
     def _upload(self, **extra):
         payload = {
-            "skills": json.dumps([{"skill_id": self.skill.id,
-                                   "claimed_level": "INTERMEDIATE"}]),
+            "skills": json.dumps([{"skill_id": self.skill.id}]),
             "source": "Coursera",
             "document_consent_ack": True,
         }
@@ -988,7 +931,7 @@ class CertificateAccessControlTests(PrivacyTestBase):
         legacy = Certificate.objects.create(
             student=self.student, cert_url="https://example.test/legacy")
         CertificateSkillEvidence.objects.create(
-            certificate=legacy, skill=self.skill, claimed_level="INTERMEDIATE")
+            certificate=legacy, skill=self.skill)
         self.assertIsNone(legacy.upload_consent)
 
         self.client.force_authenticate(user=self.user)
@@ -1738,8 +1681,6 @@ class TranscriptUploadFlowTests(TestCase):
 
         evidence = TranscriptSkillEvidence.objects.get(skill=skill)
         self.assertEqual(evidence.transcript, TranscriptUpload.objects.get())
-        # The fixture grades WIA1002 an A, which maps to ADVANCED.
-        self.assertEqual(evidence.skill_level, "ADVANCED")
 
     def test_a_refused_document_grants_nothing(self):
         skill = Skill.objects.create(skill_name="Data Structures")
@@ -1949,8 +1890,7 @@ class EndorsementIsFinalTests(TestCase):
         self.certificate = Certificate.objects.create(
             student=self.student, cert_url="https://example.test/c")
         CertificateSkillEvidence.objects.create(
-            certificate=self.certificate, skill=self.skill,
-            claimed_level="INTERMEDIATE")
+            certificate=self.certificate, skill=self.skill)
 
     def _decide(self, payload):
         if payload.get("verified_status") == "APPROVED" and "skills" not in payload:
@@ -2027,9 +1967,9 @@ class MultiSkillCertificateUploadTests(PrivacyTestBase):
 
     def test_one_certificate_can_claim_several_skills(self):
         response = self._upload_claiming([
-            {"skill_id": self.skill.id, "claimed_level": "INTERMEDIATE"},
-            {"skill_id": self.sql.id, "claimed_level": "INTERMEDIATE"},
-            {"skill_id": self.viz.id, "claimed_level": "BEGINNER"},
+            {"skill_id": self.skill.id},
+            {"skill_id": self.sql.id},
+            {"skill_id": self.viz.id},
         ])
 
         self.assertEqual(response.status_code, 201, response.data)
@@ -2038,21 +1978,10 @@ class MultiSkillCertificateUploadTests(PrivacyTestBase):
         # One document on disk, not three.
         self.assertEqual(Certificate.objects.count(), 1)
 
-    def test_the_claimed_levels_are_recorded_per_skill(self):
-        self._upload_claiming([
-            {"skill_id": self.skill.id, "claimed_level": "ADVANCED"},
-            {"skill_id": self.sql.id, "claimed_level": "BEGINNER"},
-        ])
-
-        levels = dict(Certificate.objects.latest("id").skill_evidence
-                      .values_list("skill__skill_name", "claimed_level"))
-        self.assertEqual(levels[self.skill.skill_name], "ADVANCED")
-        self.assertEqual(levels["SQL"], "BEGINNER")
-
     def test_a_duplicate_skill_in_one_upload_is_refused(self):
         response = self._upload_claiming([
-            {"skill_id": self.skill.id, "claimed_level": "BEGINNER"},
-            {"skill_id": self.skill.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.skill.id},
+            {"skill_id": self.skill.id},
         ])
 
         self.assertEqual(response.status_code, 400)
@@ -2071,13 +2000,6 @@ class MultiSkillCertificateUploadTests(PrivacyTestBase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Certificate.objects.exists())
 
-    def test_an_invalid_level_is_refused(self):
-        response = self._upload_claiming(
-            [{"skill_id": self.skill.id, "claimed_level": "EXPERT"}])
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(Certificate.objects.exists())
-
     def test_more_than_ten_skills_is_refused(self):
         extras = [Skill.objects.create(skill_name=f"Skill {i}") for i in range(12)]
 
@@ -2089,39 +2011,26 @@ class MultiSkillCertificateUploadTests(PrivacyTestBase):
 
     def test_self_declared_certificate_grants_all_claimed_skills_immediately(self):
         self._upload_claiming([
-            {"skill_id": self.skill.id, "claimed_level": "ADVANCED"},
-            {"skill_id": self.sql.id, "claimed_level": "ADVANCED"},
+            {"skill_id": self.skill.id},
+            {"skill_id": self.sql.id},
         ])
 
-        levels = dict(
-            StudentSkill.objects.filter(student=self.student)
-            .values_list("skill__skill_name", "skill_level")
-        )
-        self.assertEqual(levels, {
-            self.skill.skill_name: "ADVANCED",
-            "SQL": "ADVANCED",
-        })
+        self.assertEqual(
+            held_skill_names(self.student), {self.skill.skill_name, "SQL"})
 
-    def test_lower_declaration_does_not_downgrade_and_removal_falls_back(self):
-        self._upload_claiming([
-            {"skill_id": self.skill.id, "claimed_level": "ADVANCED"},
-        ])
-        advanced = Certificate.objects.latest("id")
-        self._upload_claiming([
-            {"skill_id": self.skill.id, "claimed_level": "BEGINNER"},
-        ])
-
-        current = StudentSkill.objects.get(student=self.student, skill=self.skill)
-        self.assertEqual(current.skill_level, "ADVANCED")
+    def test_removing_one_of_two_certificates_keeps_the_skill(self):
+        self._upload_claiming([{"skill_id": self.skill.id}])
+        first = Certificate.objects.latest("id")
+        self._upload_claiming([{"skill_id": self.skill.id}])
 
         with override_settings(PRIVATE_MEDIA_ROOT=self.private_root):
             response = self.client.delete(
-                reverse("certificate-detail", args=[advanced.id])
+                reverse("certificate-detail", args=[first.id])
             )
 
         self.assertEqual(response.status_code, 204)
-        current.refresh_from_db()
-        self.assertEqual(current.skill_level, "BEGINNER")
+        self.assertEqual(
+            held_skill_names(self.student), {self.skill.skill_name})
 
 
 @skip("Legacy per-skill administrator review was replaced by self-declaration.")
@@ -2244,8 +2153,8 @@ class CertificateSkillReviewTests(PrivacyTestBase):
         self.assertIsNone(granted["Data Visualisation"])
 
 
-class HighestLiveEvidenceTests(TestCase):
-    """StudentSkill always equals the highest level live evidence supports."""
+class LiveEvidenceTests(TestCase):
+    """A skill is held exactly while some live evidence supports it."""
 
     def setUp(self):
         self.user = User.objects.create_user(
@@ -2253,88 +2162,62 @@ class HighestLiveEvidenceTests(TestCase):
         self.student = Student.objects.create(user=self.user, student_name="S")
         self.python = Skill.objects.create(skill_name="Python")
 
-    def certificate(self, level, status="APPROVED", review="APPROVED"):
+    def certificate(self, status="APPROVED", review="APPROVED"):
         certificate = Certificate.objects.create(
-            student=self.student, cert_url=f"https://example.test/{level}{status}",
+            student=self.student, cert_url=f"https://example.test/{status}",
             verified_status=status)
         CertificateSkillEvidence.objects.create(
-            certificate=certificate, skill=self.python,
-            claimed_level=level,
-            approved_level=level if review == "APPROVED" else "",
-            review_status=review)
+            certificate=certificate, skill=self.python, review_status=review)
         return certificate
 
-    def level(self):
-        row = StudentSkill.objects.filter(
-            student=self.student, skill=self.python).first()
-        return row.skill_level if row else None
+    def holds_python(self):
+        return StudentSkill.objects.filter(
+            student=self.student, skill=self.python).exists()
 
-    def test_two_certificates_keep_the_highest_level(self):
-        self.certificate("BEGINNER")
-        self.certificate("ADVANCED")
-
+    def test_a_skill_survives_while_any_evidence_remains(self):
+        first = self.certificate()
+        self.certificate()
         recalculate_student_skills(self.student, skills=[self.python])
 
-        self.assertEqual(self.level(), "ADVANCED")
-
-    def test_a_later_lower_certificate_does_not_downgrade(self):
-        self.certificate("ADVANCED")
+        first.delete()
         recalculate_student_skills(self.student, skills=[self.python])
 
-        self.certificate("BEGINNER")
-        recalculate_student_skills(self.student, skills=[self.python])
-
-        self.assertEqual(self.level(), "ADVANCED")
-
-    def test_removing_the_highest_evidence_drops_to_the_next(self):
-        """The bug this service exists to fix: the level used to outlive its
-        evidence, leaving a student showing Advanced backed by nothing."""
-        advanced = self.certificate("ADVANCED")
-        self.certificate("BEGINNER")
-        recalculate_student_skills(self.student, skills=[self.python])
-        self.assertEqual(self.level(), "ADVANCED")
-
-        advanced.delete()
-        recalculate_student_skills(self.student, skills=[self.python])
-
-        self.assertEqual(self.level(), "BEGINNER")
-        latest = StudentSkillEvent.objects.filter(
-            student=self.student, skill=self.python).first()
-        self.assertEqual(latest.change_type,
-                         StudentSkillEvent.ChangeType.DOWNGRADED)
-        self.assertEqual((latest.previous_level, latest.new_level),
-                         ("ADVANCED", "BEGINNER"))
+        self.assertTrue(self.holds_python())
+        # Losing one of two sources changes nothing, so nothing is recorded.
+        self.assertEqual(
+            list(StudentSkillEvent.objects.values_list("change_type", flat=True)),
+            [StudentSkillEvent.ChangeType.ACQUIRED])
 
     def test_removing_all_evidence_removes_the_skill(self):
-        certificate = self.certificate("INTERMEDIATE")
+        certificate = self.certificate()
         recalculate_student_skills(self.student, skills=[self.python])
-        self.assertEqual(self.level(), "INTERMEDIATE")
+        self.assertTrue(self.holds_python())
 
         certificate.delete()
         recalculate_student_skills(self.student, skills=[self.python])
 
-        self.assertIsNone(self.level())
+        self.assertFalse(self.holds_python())
         latest = StudentSkillEvent.objects.filter(
             student=self.student, skill=self.python).first()
         self.assertEqual(latest.change_type,
                          StudentSkillEvent.ChangeType.REMOVED)
 
     def test_pending_evidence_counts_for_nothing(self):
-        self.certificate("ADVANCED", status="PENDING", review="PENDING")
+        self.certificate(status="PENDING", review="PENDING")
 
         recalculate_student_skills(self.student, skills=[self.python])
 
-        self.assertIsNone(self.level())
+        self.assertFalse(self.holds_python())
 
     def test_a_rejected_claim_on_an_approved_document_counts_for_nothing(self):
-        self.certificate("ADVANCED", status="APPROVED", review="REJECTED")
+        self.certificate(status="APPROVED", review="REJECTED")
 
         recalculate_student_skills(self.student, skills=[self.python])
 
-        self.assertIsNone(self.level())
+        self.assertFalse(self.holds_python())
 
     def test_a_withdrawn_consent_takes_its_evidence_with_it(self):
-        certificate = self.certificate("ADVANCED")
+        certificate = self.certificate()
         consent = UserConsent.objects.create(
             user=self.user,
             consent_type=UserConsent.ConsentType.DOCUMENT_VERIFICATION_CONSENT,
@@ -2343,13 +2226,13 @@ class HighestLiveEvidenceTests(TestCase):
         certificate.upload_consent = consent
         certificate.save(update_fields=["upload_consent"])
         recalculate_student_skills(self.student, skills=[self.python])
-        self.assertEqual(self.level(), "ADVANCED")
+        self.assertTrue(self.holds_python())
 
         consent.withdrawn_at = timezone.now()
         consent.save(update_fields=["withdrawn_at"])
         recalculate_student_skills(self.student, skills=[self.python])
 
-        self.assertIsNone(self.level())
+        self.assertFalse(self.holds_python())
 
     def test_a_skill_with_no_recorded_provenance_is_left_alone(self):
         """Transcripts uploaded before evidence tracking granted skills with
@@ -2357,19 +2240,19 @@ class HighestLiveEvidenceTests(TestCase):
         guessing, so a whole-profile pass leaves them in place and the
         management command reports them."""
         StudentSkill.objects.create(
-            student=self.student, skill=self.python, skill_level="ADVANCED")
+            student=self.student, skill=self.python)
 
         recalculate_student_skills(self.student)
 
-        self.assertEqual(self.level(), "ADVANCED")
+        self.assertTrue(self.holds_python())
 
     def test_recalculate_one_skill_returns_the_row(self):
-        self.certificate("INTERMEDIATE")
+        self.certificate()
 
         row = recalculate_student_skill(self.student, self.python)
 
         self.assertIsNotNone(row)
-        self.assertEqual(row.skill_level, "INTERMEDIATE")
+        self.assertEqual(row.skill, self.python)
 
 
 class EvidenceBackfillTests(TransactionTestCase):
@@ -2695,20 +2578,6 @@ class SkillSelectionControlTests(TestCase):
                 serializer = ClaimedSkillSerializer(data={"skill_id": skill.id})
                 self.assertFalse(serializer.is_valid())
                 self.assertIn("skill_id", serializer.errors)
-
-    def test_an_approved_skill_must_be_selectable(self):
-        """The admin side needs the same rule.
-
-        An administrator approving evidence against a quarantined skill would
-        promote it by use, which is the review step happening backwards.
-        """
-        from .serializers import ApprovedSkillSerializer
-
-        serializer = ApprovedSkillSerializer(data={
-            "skill_id": self.quarantined.id, "approved_level": "INTERMEDIATE"})
-
-        self.assertFalse(serializer.is_valid())
-        self.assertIn("skill_id", serializer.errors)
 
 
 class SkillQuarantineOnWriteTests(TestCase):
@@ -3861,7 +3730,7 @@ class TheAdminsCourseMappingReachesTheTranscriptTests(TestCase):
         Course.objects.create(course_code="WIF2003", title="Web Programming",
                               skill=junk)
 
-        self.assertEqual(resolve_skills(self._subjects("WIF2003")), {})
+        self.assertEqual(resolve_skills(self._subjects("WIF2003")), [])
 
     def test_links_win_over_the_headline_key_when_both_exist(self):
         """The fallback is for courses that have no links, not a second source
@@ -3913,7 +3782,7 @@ class TheAdminsCourseMappingReachesTheTranscriptTests(TestCase):
         """Still the correct answer for a general-education module."""
         subjects = self._subjects("GIG1012")
 
-        self.assertEqual(resolve_skills(subjects), {})
+        self.assertEqual(resolve_skills(subjects), [])
         self.assertEqual(subjects[0]["skills"], [])
 
     def test_a_course_with_no_code_cannot_match_anything(self):
@@ -3921,4 +3790,4 @@ class TheAdminsCourseMappingReachesTheTranscriptTests(TestCase):
         must not become a module that matches every unmapped subject."""
         Course.objects.create(title="Untitled", skill=self.js)
 
-        self.assertEqual(resolve_skills(self._subjects("WIF2003")), {})
+        self.assertEqual(resolve_skills(self._subjects("WIF2003")), [])

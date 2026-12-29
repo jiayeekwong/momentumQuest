@@ -7,12 +7,10 @@ import { apiFetch, API_BASE } from '@/src/lib/apiFetch';
 import { Button, Input } from '@/src/components/ui';
 import { RichTextEditor } from '@/src/components/RichTextEditor';
 
-type SkillLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 type RequirementStatus = 'REQUIRED' | 'PREFERRED' | 'ROLE_IMPLIED';
 
 interface RequiredSkill {
   name: string;
-  level: SkillLevel | null;
   requirementStatus: RequirementStatus;
 }
 
@@ -29,8 +27,6 @@ interface SkillExtractionResponse {
     skill_type: string;
     taxonomy_added: boolean;
     requirement_status: RequirementStatus;
-    required_level: SkillLevel | null;
-    required_level_evidence: string;
   }>;
   unverified: Array<{
     skill_name: string;
@@ -61,11 +57,6 @@ interface PostJobModalProps {
 
 const workModes = ['On-site', 'Hybrid', 'Remote'];
 const experienceLevels = ['Entry Level', 'Mid Level', 'Senior Level', 'Internship'];
-const skillLevels: { value: SkillLevel; label: string }[] = [
-  { value: 'BEGINNER', label: 'Beginner' },
-  { value: 'INTERMEDIATE', label: 'Intermediate' },
-  { value: 'ADVANCED', label: 'Advanced' },
-];
 const requirementStatuses: { value: RequirementStatus; label: string }[] = [
   { value: 'REQUIRED', label: 'Required' },
   { value: 'PREFERRED', label: 'Preferred' },
@@ -102,7 +93,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
   const [description, setDescription] = useState('');
   const [skillInput, setSkillInput] = useState('');
   const [skills, setSkills] = useState<RequiredSkill[]>([]);
-  const [skillLevel, setSkillLevel] = useState<SkillLevel>('INTERMEDIATE');
   const [skillRequirementStatus, setSkillRequirementStatus] =
     useState<RequirementStatus>('REQUIRED');
   const [extractingSkills, setExtractingSkills] = useState(false);
@@ -148,7 +138,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
     setDescription('');
     setSkillInput('');
     setSkills([]);
-    setSkillLevel('INTERMEDIATE');
     setSkillRequirementStatus('REQUIRED');
     setExtractingSkills(false);
     setSkillExtractionMessage('');
@@ -161,7 +150,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
     }
     setSkills(current => [...current, {
       name: trimmed,
-      level: skillLevel,
       requirementStatus: skillRequirementStatus,
     }]);
     setSkillInput('');
@@ -197,7 +185,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
           if (!names.has(suggestion.skill_name.toLowerCase())) {
             next.push({
               name: suggestion.skill_name,
-              level: suggestion.required_level,
               requirementStatus: suggestion.requirement_status,
             });
             names.add(suggestion.skill_name.toLowerCase());
@@ -209,7 +196,7 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
       const added = newSuggestions.length;
       const messages = [
         added > 0
-          ? `Added ${added} skill suggestion${added === 1 ? '' : 's'}. Explicit proficiency wording was applied where available; review each suggestion.`
+          ? `Added ${added} skill suggestion${added === 1 ? '' : 's'}. Review each suggestion.`
           : 'No new skill suggestions were found.',
       ];
       if (result.unverified?.length) {
@@ -249,7 +236,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
       closing_date: closing || null,
       required_skills: skills.map(skill => ({
         name: skill.name,
-        level: skill.level,
         requirement_status: skill.requirementStatus,
       })),
     };
@@ -420,7 +406,7 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
                     <div className="space-y-3">
                       <div>
                         <label className="block text-[10px] font-black uppercase tracking-widest text-neutral-900">Job Competencies</label>
-                        <p className="mt-1 text-xs text-neutral-500">Set how the role uses each competency and the proficiency needed.</p>
+                        <p className="mt-1 text-xs text-neutral-500">Set how the role uses each competency.</p>
                       </div>
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <input value={skillInput} onChange={event => setSkillInput(event.target.value)}
@@ -433,13 +419,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
                           className="h-10 rounded-lg border border-neutral-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
                           {requirementStatuses.map(status => (
                             <option key={status.value} value={status.value}>{status.label}</option>
-                          ))}
-                        </select>
-                        <select value={skillLevel} onChange={event => setSkillLevel(event.target.value as SkillLevel)}
-                          aria-label="Required proficiency for the next skill"
-                          className="h-10 rounded-lg border border-neutral-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
-                          {skillLevels.map(level => (
-                            <option key={level.value} value={level.value}>{level.label}</option>
                           ))}
                         </select>
                         <Button type="button" variant="outline" className="h-10" onClick={addSkill} aria-label="Add required skill">
@@ -461,20 +440,6 @@ export function PostJobModal({ open, onClose, onCreated }: PostJobModalProps) {
                             >
                               {requirementStatuses.map(status => (
                                 <option key={status.value} value={status.value}>{status.label}</option>
-                              ))}
-                            </select>
-                            <select
-                              value={skill.level ?? ''}
-                              onChange={event => setSkills(current => current.map(entry =>
-                                entry.name === skill.name
-                                  ? { ...entry, level: event.target.value ? event.target.value as SkillLevel : null }
-                                  : entry))}
-                              aria-label={`Required proficiency for ${skill.name}`}
-                              className="cursor-pointer bg-transparent text-[10px] font-black uppercase tracking-wider focus:outline-none"
-                            >
-                              <option value="">Not stated</option>
-                              {skillLevels.map(level => (
-                                <option key={level.value} value={level.value}>{level.label}</option>
                               ))}
                             </select>
                             <button type="button" onClick={() => setSkills(current => current.filter(entry => entry.name !== skill.name))}

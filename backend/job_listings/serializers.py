@@ -1,12 +1,12 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from accounts.models import StudentSkill, UserConsent
+from accounts.models import UserConsent
 from . import cv_receipt
 from resources.models import Certificate
 from scrape_jobs.models import Skill
 from .matching import (
-    MatchScoreMixin, match_score, snapshot_skill_levels, student_skill_levels,
+    MatchScoreMixin, match_score, snapshot_skill_ids, student_skill_ids,
 )
 from .models import JobApplication, JobListing, JobSkill
 
@@ -14,35 +14,29 @@ from .models import JobApplication, JobListing, JobSkill
 class RequiredSkillField(serializers.Field):
     """One entry of ``required_skills``.
 
-    Accepts either ``"Python"`` or ``{"name": "Python", "level": "ADVANCED"}``.
-    The bare-string form is kept for older clients. It stores the level as not
-    stated; matching later applies the documented Intermediate assumption
-    without presenting it as an explicit employer requirement.
+    Accepts either ``"Python"`` or
+    ``{"name": "Python", "requirement_status": "PREFERRED"}``. The bare-string
+    form is kept for older clients.
     """
 
     def to_internal_value(self, data):
         if isinstance(data, str):
-            name, level = data, None
+            name = data
             requirement_status = JobSkill.RequirementStatus.REQUIRED
         elif isinstance(data, dict):
             name = data.get('name', '')
-            level = data.get('level') or None
             requirement_status = (
                 data.get('requirement_status')
                 or JobSkill.RequirementStatus.REQUIRED
             )
         else:
             raise serializers.ValidationError(
-                'Expected a skill name or {"name": ..., "level": ..., '
+                'Expected a skill name or {"name": ..., '
                 '"requirement_status": ...}.')
 
         name = str(name).strip()
         if not name:
             raise serializers.ValidationError('Skill name is required.')
-        if level is not None and level not in StudentSkill.SkillLevel.values:
-            raise serializers.ValidationError(
-                f'Unknown proficiency level: {level}. '
-                f'Expected one of {", ".join(StudentSkill.SkillLevel.values)}.')
         if requirement_status not in JobSkill.RequirementStatus.values:
             raise serializers.ValidationError(
                 f'Unknown requirement relationship: {requirement_status}. '
@@ -50,13 +44,9 @@ class RequiredSkillField(serializers.Field):
                 f'{", ".join(JobSkill.RequirementStatus.values)}.')
         return {
             'name': name[:100],
-            'level': level,
             'requirement_status': requirement_status,
-            # Distinguishes "Advanced, explicitly" from "level not stated".
-            # _sync_skills preserves an existing level in the latter case.
-            # A present null explicitly means "not stated". Only a missing
-            # key (or the legacy bare-string shape) preserves an old value.
-            'level_specified': isinstance(data, dict) and 'level' in data,
+            # _sync_skills keeps the stored relationship when a payload does
+            # not state one.
             'requirement_status_specified': (
                 isinstance(data, dict) and 'requirement_status' in data
             ),
@@ -123,36 +113,22 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
         return attrs
 
     def _sync_skills(self, job, skill_specs):
-        # Requirements are rebuilt from scratch on every edit, so a level the
-        # payload does not state has to be carried across explicitly.
-        # Otherwise an older client that sends names only would silently clear
-        # every explicit requirement, changing who matches the job.
-        previous_requirements = {
-            row.skill_id: (
-                row.required_level,
-                row.required_level_source,
-                row.requirement_status,
-            )
-            for row in JobSkill.objects.filter(job=job)
-        }
+        # Requirements are rebuilt from scratch on every edit, so a
+        # relationship the payload does not state has to be carried across
+        # explicitly. Otherwise a client that sends names only would silently
+        # turn every preferred skill into a required one.
+        previous_statuses = dict(
+            JobSkill.objects.filter(job=job)
+            .values_list('skill_id', 'requirement_status'))
         JobSkill.objects.filter(job=job).delete()
 
         for spec in skill_specs:
             skill = spec['resolved_skill']
 
-            level = spec['level']
-            if (not spec['level_specified']
-                    and skill.id in previous_requirements):
-                level, source, _ = previous_requirements[skill.id]
-            else:
-                source = (JobSkill.RequiredLevelSource.MANUAL
-                          if spec['level_specified'] and level
-                          else JobSkill.RequiredLevelSource.NOT_STATED)
-
             requirement_status = spec['requirement_status']
             if (not spec['requirement_status_specified']
-                    and skill.id in previous_requirements):
-                requirement_status = previous_requirements[skill.id][2]
+                    and skill.id in previous_statuses):
+                requirement_status = previous_statuses[skill.id]
 
             JobSkill.objects.get_or_create(
                 job=job,
@@ -161,8 +137,6 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
                     'matched_text': spec['name'][:120],
                     'match_method': JobSkill.MatchMethod.MANUAL,
                     'requirement_status': requirement_status,
-                    'required_level': level,
-                    'required_level_source': source,
                 },
             )
 
@@ -197,7 +171,7 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
     # Same rule, same reason: whether *you* applied is not a question an
     # anonymous visitor or a company account is asking.
     has_applied        = serializers.SerializerMethodField()
-    required_skill_levels = serializers.SerializerMethodField()
+    skill_requirements = serializers.SerializerMethodField()
     category_name      = serializers.CharField(source='category.category_name',
                                                read_only=True, default=None)
     company            = serializers.SerializerMethodField()
@@ -208,7 +182,7 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
             'id', 'job_title', 'category', 'category_name', 'company', 'description',
             'salary_min', 'salary_max', 'work_mode', 'experience_level',
             'closing_date', 'status', 'posted_time',
-            'required_skills', 'required_skill_levels',
+            'required_skills', 'skill_requirements',
             'applicants_count', 'match_score', 'has_applied',
         ]
 
@@ -217,13 +191,12 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
         # queryset is actually used and match_score adds no queries.
         return [row.skill.skill_name for row in obj.job_skills.all()]
 
-    def get_required_skill_levels(self, obj):
+    def get_skill_requirements(self, obj):
         # Kept separate from required_skills so the existing name-only shape
         # that the frontend consumes is unchanged.
         return [
             {
                 'skill': row.skill.skill_name,
-                'required_level': row.required_level,
                 'requirement_status': row.requirement_status,
             }
             for row in obj.job_skills.all()
@@ -358,7 +331,7 @@ class ApplicantSnapshotSerializer(serializers.Serializer):
 
         # The parser proposes skills as objects; the student's client may send
         # them back unchanged. Accept either shape and keep only the id -- the
-        # name and level are re-read from the database, never trusted.
+        # name is re-read from the database, never trusted.
         skills = data.get("skills")
         if isinstance(skills, list):
             data = dict(data)
@@ -396,19 +369,16 @@ class ApplicantSnapshotSerializer(serializers.Serializer):
         ``validated_data`` -- the parent's holds the result -- so reading it
         here would raise instead of returning the data.
 
-        Skill levels and verified status are read from the database here, not
-        from the client: a CV says which skills are claimed, the profile says
-        how good the student is at them, and an administrator's decision says
-        whether that is backed by evidence. Letting a client assert any of the
-        three would let anyone score 100% on any advert and appear verified
+        Whether a skill is held and verified is read from the database here,
+        not from the client: a CV says which skills are claimed, the profile
+        says which the student holds, and an administrator's decision says
+        whether that is backed by evidence. Letting a client assert any of
+        these would let anyone score 100% on any advert and appear verified
         doing it.
         """
         skill_ids = confirmed.get("skills", [])
 
-        held_levels = {
-            row.skill_id: row.skill_level
-            for row in student.student_skills.all()
-        }
+        held_ids = student_skill_ids(student)
         # Captured now, and never recomputed. An employer looking at this
         # application in six weeks must see what was true when it was sent,
         # not what has become true since.
@@ -418,9 +388,9 @@ class ApplicantSnapshotSerializer(serializers.Serializer):
             {
                 "skill_id": skill.id,
                 "skill_name": skill.skill_name,
-                # None when the skill is claimed but never validated; the
-                # match score treats that as unproven.
-                "skill_level": held_levels.get(skill.id),
+                # False when the CV claims a skill the profile does not
+                # hold; the match score treats that as unproven.
+                "held": skill.id in held_ids,
                 "verified": skill.id in verified_ids,
             }
             for skill in Skill.objects.filter(id__in=skill_ids)
@@ -611,7 +581,6 @@ class JobApplicationSerializer(serializers.ModelSerializer):
             return [
                 {
                     "skill_name": entry.get("skill_name"),
-                    "skill_level": entry.get("skill_level"),
                     # Older snapshots predate the verified flag. Absent means
                     # unknown, and unknown must not be presented as verified.
                     "verified": bool(entry.get("verified", False)),
@@ -628,20 +597,19 @@ class JobApplicationSerializer(serializers.ModelSerializer):
         return [
             {
                 'skill_name': row.skill.skill_name,
-                'skill_level': row.skill_level,
                 'verified': row.skill_id in verified,
             }
             for row in obj.student.student_skills.select_related('skill')
         ]
 
     def get_match_score(self, obj):
-        """Proficiency-weighted match against the submitted snapshot.
+        """Match against the submitted snapshot.
 
         Scored on what the applicant presented, not on their profile today:
         an employer must see the application as sent, and a student editing
         their skills must not silently re-score applications already made.
         """
-        return match_score(obj.job, snapshot_skill_levels(obj))
+        return match_score(obj.job, snapshot_skill_ids(obj))
 
 
 class JobApplicationStatusSerializer(serializers.ModelSerializer):

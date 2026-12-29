@@ -1,6 +1,6 @@
 from django.db import models
 
-from accounts.models import AdminProfile, Company, Student, StudentSkill
+from accounts.models import AdminProfile, Company, Student
 from scrape_jobs.models import Skill
 from config.sanitization import sanitize_html, sanitize_text
 
@@ -235,7 +235,7 @@ class Certificate(models.Model):
 
     The document only. The skills the student declares from it are
     CertificateSkillEvidence rows, because one certificate routinely covers
-    several skills and each claim may have its own level.
+    several skills.
 
     An uploaded document may show the student's NRIC/MyKad or passport number.
     That number is never read out of the file into a column here or anywhere
@@ -365,9 +365,8 @@ class CertificateSkillEvidence(models.Model):
     about it. Modelling them as rows rather than as a single FK lets one upload
     cover several skills without storing the file several times.
 
-    ``claimed_level`` is what the student asserted. ``approved_level`` remains
-    for legacy administrator-reviewed records created before self-declaration.
-    New SELF_DECLARED rows contribute their claimed level immediately.
+    New SELF_DECLARED rows count towards the profile immediately. APPROVED rows
+    are legacy administrator-reviewed records from before self-declaration.
     """
 
     class ReviewStatus(models.TextChoices):
@@ -384,15 +383,6 @@ class CertificateSkillEvidence(models.Model):
                                        related_name="skill_evidence")
     skill          = models.ForeignKey(Skill, on_delete=models.CASCADE,
                                        related_name="certificate_evidence")
-    claimed_level  = models.CharField(max_length=20,
-                                      choices=StudentSkill.SkillLevel.choices,
-                                      default=StudentSkill.SkillLevel.INTERMEDIATE)
-    # Blank until reviewed. Separate from claimed_level so the student's claim
-    # survives the decision -- overwriting it would destroy the evidence that
-    # the claim was ever corrected.
-    approved_level = models.CharField(max_length=20,
-                                      choices=StudentSkill.SkillLevel.choices,
-                                      blank=True)
     review_status  = models.CharField(max_length=20, choices=ReviewStatus.choices,
                                       default=ReviewStatus.SELF_DECLARED)
     # Why this particular claim was refused, when the document itself is fine.
@@ -402,8 +392,7 @@ class CertificateSkillEvidence(models.Model):
 
     class Meta:
         # One decision per skill per document. Without this a student could
-        # claim Python three times at three levels and the highest would win
-        # by accident.
+        # claim Python three times on one document.
         constraints = [
             models.UniqueConstraint(fields=["certificate", "skill"],
                                     name="unique_certificate_skill_evidence"),
@@ -413,12 +402,11 @@ class CertificateSkillEvidence(models.Model):
 
     def __str__(self):
         return (f"{self.skill.skill_name} "
-                f"({self.approved_level or self.claimed_level}) "
                 f"[{self.review_status}]")
 
     @property
     def is_live(self):
-        """Whether this row currently supports a StudentSkill level.
+        """Whether this row currently supports a StudentSkill.
 
         Self-declared claims are live immediately. The approved branch keeps
         previously reviewed certificates working without presenting new claims
@@ -432,20 +420,10 @@ class CertificateSkillEvidence(models.Model):
             )
             or (
                 self.review_status == self.ReviewStatus.APPROVED
-                and bool(self.approved_level)
                 and self.certificate.verified_status
                     == Certificate.VerifiedStatus.APPROVED
             )
         )
-
-    @property
-    def effective_level(self):
-        """The live level contributed by this row, if any."""
-        if not self.is_live:
-            return None
-        if self.review_status == self.ReviewStatus.SELF_DECLARED:
-            return self.claimed_level
-        return self.approved_level
 
 
 class ResumeImport(models.Model):
@@ -505,8 +483,6 @@ class ResumeSkillEvidence(models.Model):
         ResumeImport, on_delete=models.CASCADE, related_name="skill_evidence")
     skill = models.ForeignKey(
         Skill, on_delete=models.CASCADE, related_name="resume_evidence")
-    claimed_level = models.CharField(
-        max_length=20, choices=StudentSkill.SkillLevel.choices)
     created_time = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -519,12 +495,11 @@ class ResumeSkillEvidence(models.Model):
         verbose_name_plural = "resume skill evidence"
 
     @property
-    def effective_level(self):
-        return self.claimed_level if self.resume_import.is_live else None
+    def is_live(self):
+        return self.resume_import.is_live
 
     def __str__(self):
-        return (f"{self.resume_import_id}: {self.skill.skill_name} "
-                f"= {self.claimed_level}")
+        return (f"{self.resume_import_id}: {self.skill.skill_name}")
 
 
 class ResumeAccuracyDeclaration(models.Model):
@@ -705,7 +680,7 @@ class TranscriptUpload(models.Model):
 
 
 class TranscriptSkillEvidence(models.Model):
-    """Which transcript created or upgraded which skill.
+    """Which transcript granted which skill.
 
     Without this there is no way to answer "where did this skill come from",
     which is why the legacy migration cannot safely revoke skills applied
@@ -718,7 +693,6 @@ class TranscriptSkillEvidence(models.Model):
                                     related_name="skill_evidence")
     skill       = models.ForeignKey(Skill, on_delete=models.CASCADE,
                                     related_name="transcript_evidence")
-    skill_level = models.CharField(max_length=20)
     applied_at  = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -727,7 +701,7 @@ class TranscriptSkillEvidence(models.Model):
         verbose_name_plural = "Transcript skill evidence"
 
     def __str__(self):
-        return f"{self.transcript_id}: {self.skill.skill_name} = {self.skill_level}"
+        return f"{self.transcript_id}: {self.skill.skill_name}"
 
 
 class TrainingProgramme(models.Model):

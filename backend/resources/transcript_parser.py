@@ -18,8 +18,7 @@ Two properties of the document shape this module:
 import re
 
 
-# UM grade points per credit. Note A+ and A are both 4.00 on this scale, so
-# the letter — not the grade point — is what distinguishes them.
+# UM grade points per credit, used only to checksum each parsed row.
 GRADE_POINTS = {
     "A+": 4.00, "A": 4.00, "A-": 3.70,
     "B+": 3.30, "B": 3.00, "B-": 2.70,
@@ -27,15 +26,12 @@ GRADE_POINTS = {
     "D+": 1.30, "D": 1.00, "F": 0.00,
 }
 
-# Grade -> StudentSkill.SkillLevel. C- and below are not recorded at all: a
-# bare pass is not evidence of a skill.
-GRADE_TO_LEVEL = {
-    "A+": "ADVANCED",     "A": "ADVANCED",     "A-": "ADVANCED",
-    "B+": "INTERMEDIATE", "B": "INTERMEDIATE", "B-": "INTERMEDIATE",
-    "C+": "BEGINNER",     "C": "BEGINNER",
-}
-
-LEVEL_RANK = {"BEGINNER": 1, "INTERMEDIATE": 2, "ADVANCED": 3}
+# Grades that count as having completed the subject. The grade decides only
+# whether the subject is recognised at all, never how skilled the student is:
+# an A and a C grant exactly the same skill. C- and below are not recognised.
+RECOGNISED_GRADES = frozenset({
+    "A+", "A", "A-", "B+", "B", "B-", "C+", "C",
+})
 
 # Grade points are printed to 2dp, so exact arithmetic is expected; the
 # tolerance only absorbs the university's own rounding.

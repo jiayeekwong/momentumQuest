@@ -2,7 +2,6 @@ import os
 import re
 import uuid
 
-from collections import defaultdict
 from datetime import date
 
 from django.http import FileResponse, Http404
@@ -19,14 +18,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import (
-    User, Student, Company, StudentSkill, StudentSkillEvent,
+    User, Student, Company, StudentSkillEvent,
 )
 from accounts.permissions import (
     admin_profile_for, is_platform_admin, IsStudent, IsCompany,
     IsAdminUserRole,
 )
 from scrape_jobs.models import JobCategory, MarketRole, Skill
-from job_listings.matching import proficiency_value, requirement_weight, skill_score
 from job_listings.models import JobListing, ScrapeLog
 from scrape_jobs.serializers import ScrapeLogSerializer
 from resources import private_storage
@@ -504,69 +502,8 @@ def build_market_demand(student, months=DEMAND_TREND_MONTHS, broad_area=None,
 
 
 
-#: The one proficiency scale, imported rather than restated. Job matching and
-#: the skill gap disagreeing about what "Intermediate" is worth would make two
-#: numbers on the same page incomparable.
 READINESS_MATCHED = 'MATCHED'
-READINESS_DEVELOPING = 'DEVELOPING'
 READINESS_MISSING = 'MISSING'
-UNSPECIFIED_LEVEL = 'UNSPECIFIED'
-
-
-def required_levels(scoped_jobs):
-    """{skill_id: (required_level, distribution, assumed)} for adverts.
-
-    Unstated adverts contribute to demand but never to a categorical
-    proficiency. When at least one advert states a level, the most common
-    explicit level is used; otherwise the requirement stays null and matching
-    is based on skill presence.
-
-    The distribution comes back with it so the page can show the spread rather
-    than asking the student to trust a single word.
-    """
-    from job_listings.models import JobSkill
-
-    rows = (JobSkill.objects
-            .filter(job__in=scoped_jobs)
-            .values('skill_id', 'required_level')
-            .annotate(n=Count('id')))
-
-    spread = defaultdict(dict)
-    for row in rows:
-        level = row['required_level'] or UNSPECIFIED_LEVEL
-        spread[row['skill_id']][level] = row['n']
-
-    resolved = {}
-    for skill_id, distribution in spread.items():
-        explicit_distribution = {
-            level: distribution.get(level, 0)
-            for level in StudentSkill.SkillLevel.values
-            if distribution.get(level, 0)
-        }
-        level = (
-            max(
-                explicit_distribution.items(),
-                key=lambda item: (item[1], proficiency_value(item[0])),
-            )[0]
-            if explicit_distribution else None
-        )
-        resolved[skill_id] = (
-            level,
-            distribution,
-            False,
-        )
-    return resolved
-
-
-def readiness(student_level, required_level):
-    """MATCHED / DEVELOPING / MISSING for one skill."""
-    if student_level is None:
-        return READINESS_MISSING
-    if required_level is None:
-        return READINESS_MATCHED
-    if proficiency_value(student_level) >= proficiency_value(required_level):
-        return READINESS_MATCHED
-    return READINESS_DEVELOPING
 
 
 def priority_for(demand_percentage):
@@ -700,89 +637,48 @@ def build_skill_gap(student, broad_area=None, role=None, use_saved_target=True):
     technical_rows = demand_base.exclude(is_soft)[:CRITICAL_SKILL_COUNT]
     soft_rows = demand_base.filter(is_soft)[:SOFT_SKILL_COUNT]
 
-    owned_levels = {
-        row.skill_id: row.skill_level
-        for row in student.student_skills.select_related('skill')
-    }
-
-    # What the market asks for, per skill, from the adverts in scope.
-    requirements = required_levels(scoped_jobs)
+    owned_ids = {row.skill_id for row in student.student_skills.all()}
 
     def as_entry(skill):
         demand_percentage = (
             round(skill.demand_count / total_listings * 100, 1)
             if total_listings else 0
         )
-        required_level, distribution, required_level_assumed = requirements.get(
-            skill.id,
-            (
-                None,
-                {UNSPECIFIED_LEVEL: skill.demand_count},
-                False,
-            ),
-        )
-        student_level = owned_levels.get(skill.id)
         return {
             'skill_id': skill.id,
             'skill': skill.skill_name,
             'category': skill.skill_category,
             'demand_count': skill.demand_count,
             'demand_percentage': demand_percentage,
-            # The three values that make a gap a gap. Holding a skill is not
-            # the same as being ready for it: a student with Intermediate
-            # Python against an Advanced requirement was previously counted as
-            # a full match, which flattered the score and hid the actual gap.
-            'required_level': required_level,
-            'required_level_assumed': required_level_assumed,
-            'student_level': student_level,
-            'level_distribution': distribution,
-            'readiness_status': readiness(student_level, required_level),
+            'readiness_status': (READINESS_MATCHED if skill.id in owned_ids
+                                 else READINESS_MISSING),
         }
 
-    # One entry per demanded skill, built once. matched/missing are views over
-    # it, so a skill can appear in both without being counted twice anywhere
-    # that matters.
+    # One entry per demanded skill, built once. matched/missing split it in
+    # two: a skill is either held or it is a gap.
     technical = []
     for skill in technical_rows:
         entry = as_entry(skill)
-        if entry['student_level'] is not None:
-            entry['skill_level'] = entry['student_level']
         if entry['readiness_status'] != READINESS_MATCHED:
             entry['priority_level'] = priority_for(entry['demand_percentage'])
         technical.append(entry)
 
-    # MATCHED and DEVELOPING both mean the student holds the skill, so both
-    # belong in `matched`. DEVELOPING is also a real gap, so it appears in
-    # `missing` too: dropping it there would leave the student with no prompt
-    # to close the distance, and dropping it from `matched` would deny them
-    # credit for what they already have.
     matched = [row for row in technical
-               if row['readiness_status'] != READINESS_MISSING]
+               if row['readiness_status'] == READINESS_MATCHED]
     missing = [row for row in technical
-               if row['readiness_status'] != READINESS_MATCHED]
+               if row['readiness_status'] == READINESS_MISSING]
 
     soft_skills = []
     for skill in soft_rows:
         entry = as_entry(skill)
-        entry['held'] = skill.id in owned_levels
-        if entry['held']:
-            entry['skill_level'] = owned_levels[skill.id]
+        entry['held'] = skill.id in owned_ids
         soft_skills.append(entry)
 
     critical_total = len(technical)
 
-    # The same proficiency formula the job recommendations use, so a student
-    # comparing "78% match" on a listing with "78% ready" for the role is
-    # comparing like with like. Counting skills held would answer a different
-    # question and give a different number.
-    required_points = sum(
-        requirement_weight(row['required_level']) for row in technical)
-    achieved_points = sum(
-        skill_score(row['required_level'], row['student_level'])
-        for row in technical)
+    # Skill presence only, the same basis the job recommendations score on.
     match_percentage = (
-        round(achieved_points / required_points * 100)
-        if required_points else 0
+        round(len(matched) / critical_total * 100) if critical_total else 0
     )
 
     # Skills the student holds that are not in the critical list still belong
@@ -793,15 +689,13 @@ def build_skill_gap(student, broad_area=None, role=None, use_saved_target=True):
         {
             'skill_id': row.skill_id,
             'skill': row.skill.skill_name,
-            'skill_level': row.skill_level,
         }
         for row in student.student_skills.select_related('skill')
         if row.skill_id not in critical_ids
     ]
 
     # `missing` is already in demand order, so it doubles as the priority
-    # order for what to learn first. A developing skill belongs here: the
-    # student needs resources to close the distance, not only to start.
+    # order for what to learn first.
     missing_ids = [row['skill_id'] for row in missing]
     priority_by_skill = {row['skill_id']: row['priority_level'] for row in missing}
     demand_by_skill = {row['skill_id']: row['demand_percentage'] for row in missing}
@@ -873,7 +767,7 @@ def build_skill_gap(student, broad_area=None, role=None, use_saved_target=True):
                 role is not None or bool(broad_area)
             ),
             'evidence_floor': MIN_LISTINGS_FOR_TARGET,
-            'student_skill_count': len(owned_levels),
+            'student_skill_count': len(owned_ids),
         },
     }
 
@@ -1036,17 +930,12 @@ class StudentSkillProgressView(APIView):
                 'new_skills': sum(
                     event.change_type == StudentSkillEvent.ChangeType.ACQUIRED
                     for event in events),
-                'level_upgrades': sum(
-                    event.change_type == StudentSkillEvent.ChangeType.UPGRADED
-                    for event in events),
             },
             'events': [
                 {
                     'id': event.id,
                     'skill_id': event.skill_id,
                     'skill_name': event.skill_name,
-                    'previous_level': event.previous_level or None,
-                    'new_level': event.new_level or None,
                     'change_type': event.change_type,
                     'source': event.source,
                     'source_label': event.get_source_display(),

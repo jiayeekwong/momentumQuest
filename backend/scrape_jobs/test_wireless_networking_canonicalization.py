@@ -1,12 +1,7 @@
-import importlib
-
-from accounts.models import Student, StudentSkill, User
-from django.apps import apps as django_apps
-from django.test import SimpleTestCase, TestCase
-from job_listings.models import JobListing, JobSkill
+from django.test import SimpleTestCase, TransactionTestCase
 
 from .catalogue import DATA_DIR, file_snapshot
-from .models import Skill, SkillAlias, SkillSource
+from .migration_testing import HistoricalSchemaMixin
 
 
 class WirelessNetworkingSeedTests(SimpleTestCase):
@@ -47,95 +42,94 @@ class WirelessNetworkingSeedTests(SimpleTestCase):
         )
 
 
-class WirelessNetworkingMergeMigrationTests(TestCase):
+class WirelessNetworkingMergeMigrationTests(HistoricalSchemaMixin, TransactionTestCase):
     """Existing WiFi/WLAN data is consolidated without losing evidence."""
 
-    def setUp(self):
-        self.wifi = Skill.objects.create(skill_name="WiFi")
-        self.wlan = Skill.objects.create(skill_name="WLAN")
+    MIGRATION = "0033_merge_wifi_wlan_into_wireless_networking"
 
-        listing = JobListing.objects.create(
+    def setUp(self):
+        super().setUp()
+        self.wifi = self.model("scrape_jobs", "Skill").objects.create(skill_name="WiFi")
+        self.wlan = self.model("scrape_jobs", "Skill").objects.create(skill_name="WLAN")
+
+        listing = self.model("job_listings", "JobListing").objects.create(
             job_title="Network Engineer",
-            source_type=JobListing.SourceType.SCRAPED,
+            source_type="SCRAPED",
             source_url="https://example.test/wireless-networking-merge",
         )
-        JobSkill.objects.create(
+        self.model("job_listings", "JobSkill").objects.create(
             job=listing,
             skill=self.wifi,
             matched_text="WiFi",
-            match_method=JobSkill.MatchMethod.DIRECT_CANONICAL,
-            requirement_status=JobSkill.RequirementStatus.PREFERRED,
+            match_method="DIRECT_CANONICAL",
+            requirement_status="PREFERRED",
             required_level="BEGINNER",
-            required_level_source=JobSkill.RequiredLevelSource.EXPLICIT_TEXT,
+            required_level_source="EXPLICIT_TEXT",
         )
-        JobSkill.objects.create(
+        self.model("job_listings", "JobSkill").objects.create(
             job=listing,
             skill=self.wlan,
             matched_text="WLAN",
-            match_method=JobSkill.MatchMethod.MANUAL,
-            requirement_status=JobSkill.RequirementStatus.REQUIRED,
+            match_method="MANUAL",
+            requirement_status="REQUIRED",
             required_level="ADVANCED",
-            required_level_source=JobSkill.RequiredLevelSource.MANUAL,
+            required_level_source="MANUAL",
         )
         self.listing = listing
 
-        user = User.objects.create_user(
+        user = self.model("accounts", "User").objects.create(
             email="wireless-merge@student.test", password="test-password"
         )
-        student = Student.objects.create(user=user, student_name="Student")
-        StudentSkill.objects.create(
+        student = self.model("accounts", "Student").objects.create(user=user, student_name="Student")
+        self.model("accounts", "StudentSkill").objects.create(
             student=student, skill=self.wifi, skill_level="BEGINNER"
         )
-        StudentSkill.objects.create(
+        self.model("accounts", "StudentSkill").objects.create(
             student=student, skill=self.wlan, skill_level="ADVANCED"
         )
         self.student = student
 
-        SkillAlias.objects.create(
-            skill=self.wifi, alias_name="Wi-Fi", source=SkillAlias.Source.INTERNAL
+        self.model("scrape_jobs", "SkillAlias").objects.create(
+            skill=self.wifi, alias_name="Wi-Fi", source="INTERNAL"
         )
-        SkillAlias.objects.create(
+        self.model("scrape_jobs", "SkillAlias").objects.create(
             skill=self.wlan,
             alias_name="Wireless LAN",
-            source=SkillAlias.Source.INTERNAL,
+            source="INTERNAL",
         )
-        SkillSource.objects.create(
+        self.model("scrape_jobs", "SkillSource").objects.create(
             skill=self.wifi,
-            source=SkillSource.Source.MALAYSIA_JD,
+            source="MALAYSIA_JD",
             external_label="WiFi",
         )
-        SkillSource.objects.create(
+        self.model("scrape_jobs", "SkillSource").objects.create(
             skill=self.wlan,
-            source=SkillSource.Source.MALAYSIA_JD,
+            source="MALAYSIA_JD",
             external_label="WLAN",
         )
 
-    @staticmethod
-    def run_migration():
-        migration = importlib.import_module(
-            "scrape_jobs.migrations.0033_merge_wifi_wlan_into_wireless_networking"
-        )
-        migration.merge_wireless_networking_skills(django_apps, None)
+    def run_migration(self):
+        self.migration_module().merge_wireless_networking_skills(self.apps, None)
 
     def test_rows_and_evidence_are_merged(self):
         self.run_migration()
 
-        canonical = Skill.objects.get(skill_name="Wireless Networking")
+        canonical = self.model("scrape_jobs", "Skill").objects.get(skill_name="Wireless Networking")
         self.assertEqual(canonical.pk, self.wifi.pk)
-        self.assertFalse(Skill.objects.filter(skill_name="WiFi").exists())
-        self.assertFalse(Skill.objects.filter(skill_name="WLAN").exists())
+        self.assertFalse(self.model("scrape_jobs", "Skill").objects.filter(skill_name="WiFi").exists())
+        self.assertFalse(self.model("scrape_jobs", "Skill").objects.filter(skill_name="WLAN").exists())
         self.assertEqual(canonical.skill_category, "Networking")
         self.assertEqual(canonical.skill_type, "Protocol")
         self.assertEqual(canonical.technical_domain, "Networking")
 
-        job_skill = JobSkill.objects.get(job=self.listing, skill=canonical)
-        self.assertEqual(job_skill.match_method, JobSkill.MatchMethod.MANUAL)
+        job_skill = self.model("job_listings", "JobSkill").objects.get(job=self.listing, skill=canonical)
+        self.assertEqual(job_skill.match_method, "MANUAL")
         self.assertEqual(job_skill.required_level, "ADVANCED")
         self.assertEqual(
-            job_skill.requirement_status, JobSkill.RequirementStatus.REQUIRED
+            job_skill.requirement_status, "REQUIRED"
         )
         self.assertEqual(
-            StudentSkill.objects.get(
+            self.model("accounts", "StudentSkill").objects.get(
                 student=self.student, skill=canonical
             ).skill_level,
             "ADVANCED",
@@ -143,7 +137,7 @@ class WirelessNetworkingMergeMigrationTests(TestCase):
 
         for alias in ("WiFi", "Wi-Fi", "WLAN", "Wireless LAN"):
             self.assertEqual(
-                SkillAlias.objects.get(alias_name=alias).skill_id, canonical.pk
+                self.model("scrape_jobs", "SkillAlias").objects.get(alias_name=alias).skill_id, canonical.pk
             )
         self.assertEqual(
             set(canonical.sources.values_list("external_label", flat=True)),
@@ -154,11 +148,11 @@ class WirelessNetworkingMergeMigrationTests(TestCase):
         self.run_migration()
         self.run_migration()
 
-        canonical = Skill.objects.get(skill_name="Wireless Networking")
-        self.assertEqual(Skill.objects.filter(pk=canonical.pk).count(), 1)
+        canonical = self.model("scrape_jobs", "Skill").objects.get(skill_name="Wireless Networking")
+        self.assertEqual(self.model("scrape_jobs", "Skill").objects.filter(pk=canonical.pk).count(), 1)
         for alias in ("WiFi", "Wi-Fi", "WLAN", "Wireless LAN"):
             self.assertEqual(
-                SkillAlias.objects.filter(
+                self.model("scrape_jobs", "SkillAlias").objects.filter(
                     alias_name=alias, skill=canonical
                 ).count(),
                 1,

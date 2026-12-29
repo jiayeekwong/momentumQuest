@@ -1,11 +1,8 @@
 """
 Turns parsed transcript subjects into StudentSkill rows.
 
-Two rules govern the write, and both exist to stop a transcript from making a
-student's profile worse than it already is:
-
-  * highest grade wins when two subjects map to the same skill
-  * an existing StudentSkill is never downgraded, only raised
+A completed subject grants the skills it teaches. The grade is not carried
+onto the skill, and a transcript only ever adds skills to a profile.
 """
 
 import logging
@@ -15,7 +12,7 @@ from django.db import transaction
 
 from accounts.models import StudentSkill, StudentSkillEvent
 from .models import Course, SubjectSkillMapping
-from .transcript_parser import GRADE_TO_LEVEL, LEVEL_RANK
+from .transcript_parser import RECOGNISED_GRADES
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +67,7 @@ def _skills_for(codes):
 
 def resolve_skills(subjects):
     """
-    Map parsed subject rows to {Skill: level}, highest grade winning.
+    The distinct skills taught by the subjects the student completed.
 
     Also annotates each subject dict in place with the skill names it produced,
     so the student can see which subject earned what.
@@ -81,70 +78,47 @@ def resolve_skills(subjects):
     codes = {subject["code"] for subject in subjects}
     skills_by_code = _skills_for(codes)
 
-    best_level = {}
+    recognised = {}
     for subject in subjects:
         if not subject["checksum_ok"]:
             continue
-
-        level = GRADE_TO_LEVEL.get(subject["grade"])
-        if not level:
+        if subject["grade"] not in RECOGNISED_GRADES:
             continue
 
         for skill in skills_by_code.get(subject["code"], []):
             subject["skills"].append(skill.skill_name)
+            recognised[skill.pk] = skill
 
-            current = best_level.get(skill)
-            if current is None or LEVEL_RANK[level] > LEVEL_RANK[current]:
-                best_level[skill] = level
-
-    return best_level
+    return list(recognised.values())
 
 
 @transaction.atomic
-def apply_skills(student, skill_levels):
+def apply_skills(student, skills):
     """
-    Upsert StudentSkill rows for the student.
+    Add the given skills to the student's profile.
 
-    Returns (added, upgraded). Re-uploading the same transcript is a no-op,
+    Returns the number added. Re-uploading the same transcript is a no-op,
     which keeps the endpoint safe to retry.
 
-    A change here also refreshes the student's recorded skill gaps. This is the
-    upgrade-only path for parsed transcripts; certificate declarations use the
-    authoritative recalculation service, which can also lower or remove a
+    A change here also refreshes the student's recorded skill gaps. This path
+    only adds; the authoritative recalculation service is what can remove a
     skill. Recording changes immediately keeps progress history current.
     """
     added = 0
-    upgraded = 0
 
-    for skill, level in skill_levels.items():
-        row, created = StudentSkill.objects.get_or_create(
-            student=student,
-            skill=skill,
-            defaults={"skill_level": level},
-        )
+    for skill in skills:
+        _row, created = StudentSkill.objects.get_or_create(
+            student=student, skill=skill)
         if created:
             StudentSkillEvent.record_change(
                 student=student,
                 skill=skill,
-                previous_level='',
-                new_level=level,
+                change_type=StudentSkillEvent.ChangeType.ACQUIRED,
                 source=StudentSkillEvent.Source.VERIFIED_EVIDENCE,
             )
             added += 1
-        elif LEVEL_RANK[level] > LEVEL_RANK.get(row.skill_level, 0):
-            previous_level = row.skill_level
-            row.skill_level = level
-            row.save(update_fields=["skill_level"])
-            StudentSkillEvent.record_change(
-                student=student,
-                skill=skill,
-                previous_level=previous_level,
-                new_level=level,
-                source=StudentSkillEvent.Source.VERIFIED_EVIDENCE,
-            )
-            upgraded += 1
 
-    if added or upgraded:
+    if added:
         # Imported here, not at module level: dashboard.skill_gap_snapshots
         # reaches dashboard.views, which imports resources.models, and a
         # top-level import would close that cycle.
@@ -161,4 +135,4 @@ def apply_skills(student, skill_levels):
                 student.pk,
             )
 
-    return added, upgraded
+    return added

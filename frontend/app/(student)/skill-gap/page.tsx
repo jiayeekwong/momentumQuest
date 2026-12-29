@@ -11,42 +11,19 @@ import { Card, Badge, Button } from '@/src/components/ui';
 import { cn } from '@/src/lib/utils';
 import { apiFetch } from '@/src/lib/apiFetch';
 
-type ProficiencyLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
-
-const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
-  BEGINNER: 'Beginner',
-  INTERMEDIATE: 'Intermediate',
-  ADVANCED: 'Advanced',
-};
-
-const requiredLevelLabel = (level: ProficiencyLevel | null): string => {
-  return level ? LEVEL_LABEL[level] : 'Level not stated';
-};
-
 interface DemandSkill {
   skill_id: number;
   skill: string;
   category: string;
   demand_count: number;
   demand_percentage: number;
-  skill_level?: string;
   priority_level?: 'HIGH' | 'MEDIUM' | 'LOW';
-  // Holding a skill is not the same as being ready for it. The level the
-  // market asks for, the level the student holds, and the verdict comparing
-  // them -- reporting only "you have it" hid every partial gap.
-  required_level: ProficiencyLevel | null;
-  required_level_assumed: boolean;
-  student_level: ProficiencyLevel | null;
-  readiness_status: 'MATCHED' | 'DEVELOPING' | 'MISSING';
-  // How the adverts in scope actually split, so the required level can be
-  // checked rather than taken on trust.
-  level_distribution: Partial<Record<ProficiencyLevel | 'UNSPECIFIED', number>>;
+  readiness_status: 'MATCHED' | 'MISSING';
 }
 
 interface OwnedSkill {
   skill_id: number;
   skill: string;
-  skill_level: string;
 }
 
 interface SoftSkill {
@@ -55,7 +32,6 @@ interface SoftSkill {
   demand_count: number;
   demand_percentage: number;
   held: boolean;
-  skill_level?: string;
 }
 
 interface Resource {
@@ -168,16 +144,12 @@ interface RoleProfile {
 type SkillProgressChange =
   | 'BASELINE'
   | 'ACQUIRED'
-  | 'UPGRADED'
-  | 'DOWNGRADED'
   | 'REMOVED';
 
 interface SkillProgressEvent {
   id: number;
   skill_id: number | null;
   skill_name: string;
-  previous_level: ProficiencyLevel | null;
-  new_level: ProficiencyLevel | null;
   change_type: SkillProgressChange;
   source: 'BASELINE' | 'VERIFIED_EVIDENCE' | 'EVIDENCE_RECALCULATION';
   source_label: string;
@@ -193,19 +165,13 @@ interface SkillProgress {
   summary: {
     skills_in_scope: number;
     new_skills: number;
-    level_upgrades: number;
   };
   events: SkillProgressEvent[];
 }
 
 function progressDescription(event: SkillProgressEvent): string {
-  const previous = event.previous_level ? LEVEL_LABEL[event.previous_level] : null;
-  const current = event.new_level ? LEVEL_LABEL[event.new_level] : null;
-
-  if (event.change_type === 'BASELINE') return `Tracking started at ${current}`;
-  if (event.change_type === 'ACQUIRED') return `Added at ${current}`;
-  if (event.change_type === 'UPGRADED') return `${previous} → ${current}`;
-  if (event.change_type === 'DOWNGRADED') return `Adjusted from ${previous} to ${current}`;
+  if (event.change_type === 'BASELINE') return 'Held when tracking started';
+  if (event.change_type === 'ACQUIRED') return 'Added to your skills';
   return 'Removed from the verified portfolio';
 }
 
@@ -736,22 +702,10 @@ export default function SkillGapPage() {
                             {gap.matched_skills.map(skill => (
                               <Badge
                                 key={skill.skill_id}
-                                variant={skill.readiness_status === 'MATCHED' ? 'success' : 'warning'}
+                                variant="success"
                                 className="bg-white px-3 py-1.5 flex items-center gap-1.5"
-                                title={skill.required_level
-                                  ? `Market asks ${requiredLevelLabel(skill.required_level)}`
-                                  : 'Advert level not stated; skill presence is matched'}
                               >
                                 <CheckCircle2 size={14} /> {skill.skill}
-                                {' · '}
-                                {skill.student_level ? LEVEL_LABEL[skill.student_level] : '—'}
-                                {skill.readiness_status === 'DEVELOPING' && (
-                                  <span className="font-normal opacity-70">
-                                    {` of ${requiredLevelLabel(
-                                      skill.required_level,
-                                    )}`}
-                                  </span>
-                                )}
                               </Badge>
                             ))}
                           </div>
@@ -765,7 +719,7 @@ export default function SkillGapPage() {
                           <div className="flex flex-wrap gap-2">
                             {gap.other_skills.map(skill => (
                               <Badge key={skill.skill_id} variant="neutral" className="bg-white px-3 py-1.5">
-                                {skill.skill} · {skill.skill_level}
+                                {skill.skill}
                               </Badge>
                             ))}
                           </div>
@@ -794,22 +748,10 @@ export default function SkillGapPage() {
                           <div>
                             <h5 className="font-bold text-neutral-900">{gapSkill.skill}</h5>
                             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
-                              {gapSkill.readiness_status === 'DEVELOPING'
-                                ? `${LEVEL_LABEL[gapSkill.student_level!]} → ${requiredLevelLabel(
-                                  gapSkill.required_level,
-                                )}`
-                                : `Needs ${requiredLevelLabel(
-                                  gapSkill.required_level,
-                                )}`}
+                              {gapSkill.category}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <Badge
-                              variant={gapSkill.readiness_status === 'DEVELOPING' ? 'warning' : 'neutral'}
-                              className="text-[9px]"
-                            >
-                              {gapSkill.readiness_status}
-                            </Badge>
                             <Badge variant={PRIORITY_VARIANT[gapSkill.priority_level ?? 'LOW']}>
                               {gapSkill.priority_level}
                             </Badge>
@@ -829,17 +771,6 @@ export default function SkillGapPage() {
                         <div className="mt-4 flex items-center justify-between">
                           <span className="text-xs font-semibold text-neutral-600">
                             {gapSkill.demand_percentage}% of listings ({gapSkill.demand_count} jobs)
-                          </span>
-                          {/* The spread behind the required level, so the
-                              student can see the evidence rather than trust a
-                              single word. */}
-                          <span className="text-[10px] text-neutral-400">
-                            {(Object.entries(gapSkill.level_distribution) as
-                              [ProficiencyLevel | 'UNSPECIFIED', number][])
-                              .map(([level, n]) => `${level === 'UNSPECIFIED'
-                                ? 'Not stated'
-                                : LEVEL_LABEL[level]} ${n}`)
-                              .join(' · ')}
                           </span>
                         </div>
                       </Card>
@@ -1037,7 +968,7 @@ export default function SkillGapPage() {
                 </Card>
               ) : (
                 <Card className="p-5 md:p-6 bg-gradient-to-br from-white to-indigo-50/40">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                     {[
                       {
                         label: 'Skills in scope',
@@ -1046,10 +977,6 @@ export default function SkillGapPage() {
                       {
                         label: 'New skills',
                         value: visibleProgress.summary.new_skills,
-                      },
-                      {
-                        label: 'Level upgrades',
-                        value: visibleProgress.summary.level_upgrades,
                       },
                     ].map(item => (
                       <div
@@ -1087,8 +1014,7 @@ export default function SkillGapPage() {
                   ) : (
                     <div className="space-y-1">
                       {shownProgressEvents.map(event => {
-                        const isPositive = event.change_type === 'ACQUIRED'
-                          || event.change_type === 'UPGRADED';
+                        const isPositive = event.change_type === 'ACQUIRED';
                         const isBaseline = event.change_type === 'BASELINE';
                         return (
                           <div
@@ -1142,8 +1068,8 @@ export default function SkillGapPage() {
 
                   {progressEvents.some(event => event.change_type === 'BASELINE') && (
                     <p className="text-[10px] text-neutral-400 border-t border-neutral-100 mt-4 pt-3">
-                      Existing portfolio levels are marked as a baseline; only later verified
-                      changes are counted as new skills or upgrades.
+                      Skills you already held are marked as a baseline; only skills gained
+                      later are counted as new.
                     </p>
                   )}
                 </Card>

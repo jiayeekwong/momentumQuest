@@ -14,11 +14,49 @@ administration.
 The diagrams describe the intended design. Django models and applied migrations
 remain the executable source of truth for the deployed database.
 
+## Skill levels removed (29 December 2026)
+
+A skill is held or not held. No proficiency is stored, asked for or compared.
+This supersedes every mention of levels in the older records below.
+
+**Why.** Only 1,465 of 103,862 advert skill links (1.4%) had a level that came
+from the advert or an employer. About 60,000 more held an `INTERMEDIATE` nobody
+had stated, and the match score was weighing students against it. On the student
+side, transcript grades were converted to levels (A = Advanced, B =
+Intermediate, C = Beginner), but an exam result does not measure how well a
+student can use a skill.
+
+**Match score.** `sum(weight of held skills) / sum(weight of requested skills)`,
+with Required = 1, Preferred = 0.5 and Role-implied = 0.25. Soft skills stay
+outside the score. The skill gap uses the plain share of demanded skills held.
+
+**Transcripts.** A subject passed at C or above grants the skills it teaches.
+The grade only decides whether the subject counts; an A and a C are equal.
+
+**Schema.** Columns dropped, no tables added or removed:
+
+| Table | Columns removed | Migration |
+|---|---|---|
+| `StudentSkill` | `skill_level` | `accounts/0024` |
+| `StudentSkillEvent` | `previous_level`, `new_level` | `accounts/0024` |
+| `JobSkill` | `required_level`, `required_level_source`, `required_level_evidence` | `job_listings/0038` |
+| `CertificateSkillEvidence` | `claimed_level`, `approved_level` | `resources/0032` |
+| `ResumeSkillEvidence` | `claimed_level` | `resources/0032` |
+| `TranscriptSkillEvidence` | `skill_level` | `resources/0032` |
+
+`accounts/0024` also deletes `UPGRADED` and `DOWNGRADED` events, which mean
+nothing without levels. The dropped data cannot be recovered by migrating
+backwards, so back up the database first. Deploy the code and the migrations
+together: neither version of the code runs on the other's schema.
+
+`required_skill_levels` in the job APIs is now `skill_requirements`. Privacy
+notice 1.7 and accuracy declaration 1.1 no longer mention levels.
+
 ## Self-declared certificate skills (19 November 2026)
 
 Certificate skills no longer wait for administrator endorsement. A student
 uploads a certificate or supplies its credential URL, selects one or more
-skills and levels, and those claims are materialized into `StudentSkill` in the
+skills, and those claims are materialized into `StudentSkill` in the
 same database transaction. Existing job recommendation matching already reads
 `StudentSkill`, so the single match score reflects the declaration immediately.
 

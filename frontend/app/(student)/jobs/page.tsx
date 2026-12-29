@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, MapPin, DollarSign, Calendar, CheckCircle2, XCircle, AlertCircle, Bookmark, Briefcase, Sparkles, ExternalLink, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Search, MapPin, DollarSign, Calendar, CheckCircle2, XCircle, Bookmark, Briefcase, Sparkles, ExternalLink, ChevronDown, ArrowLeft } from 'lucide-react';
 import { DashboardLayout } from '@/src/components/Layout';
 import { Card, Badge, Button, Checkbox } from '@/src/components/ui';
 import { cn } from '@/src/lib/utils';
@@ -23,8 +23,7 @@ interface ScrapedJob {
   source_portal: string;
   job_category: string | null;
   skills: string[];
-  required_skill_levels: { skill: string; required_level: string | null }[];
-  // Proficiency-weighted, computed server-side against the logged-in student.
+  // Computed server-side against the logged-in student.
   // Null when the advert lists no skills, so the UI can show nothing at all
   // rather than a misleading 0%.
   match_score: number | null;
@@ -45,7 +44,6 @@ interface CompanyJob {
   salary_max: number | null;
   work_mode: string;
   required_skills: string[];
-  required_skill_levels: { skill: string; required_level: string | null }[];
   match_score: number | null;
   // Null for anyone who is not a student: the question is about the person
   // asking, and there is nobody to ask it about.
@@ -64,7 +62,6 @@ interface MappedJob {
   postedDate: string;
   job_type: string;
   requiredSkills: string[];
-  requiredSkillLevels: { skill: string; required_level: string | null }[];
   source_url: string;
   category: string;
   matchScore: number | null;
@@ -76,41 +73,6 @@ interface MappedJob {
   isSaved: boolean;
   isClosed: boolean;
 }
-
-// Mirrors backend/job_listings/matching.py: Beginner 1, Intermediate 2,
-// Advanced 3, and a skill scores min(student, required). The per-skill verdict
-// below has to use the same scale as the percentage shown beside it — when it
-// was a name-only check, a student holding every skill at Beginner saw a green
-// tick on each one next to a 33% match.
-const PROFICIENCY_VALUE: Record<string, number> = {
-  BEGINNER: 1,
-  INTERMEDIATE: 2,
-  ADVANCED: 3,
-};
-
-type SkillVerdict = 'met' | 'partial' | 'missing';
-
-const skillVerdict = (
-  requiredLevel: string | null | undefined,
-  studentLevel: string | undefined,
-): SkillVerdict => {
-  if (!studentLevel) return 'missing';
-  if (!requiredLevel) return 'met';
-  const held = PROFICIENCY_VALUE[studentLevel] ?? 0;
-  const needed = PROFICIENCY_VALUE[requiredLevel] ?? 0;
-  return held >= needed ? 'met' : 'partial';
-};
-
-const LEVEL_LABEL: Record<string, string> = {
-  BEGINNER: 'Beginner',
-  INTERMEDIATE: 'Intermediate',
-  ADVANCED: 'Advanced',
-};
-
-const requiredLevelFor = (job: MappedJob, skill: string): string | null | undefined =>
-  job.requiredSkillLevels.find(
-    row => row.skill.toLowerCase() === skill.toLowerCase()
-  )?.required_level;
 
 const stringToColor = (str: string): string => {
   let hash = 0;
@@ -142,7 +104,7 @@ const formatSalary = (min: number | null, max: number | null, text?: string): st
 };
 
 // The match score is no longer computed here. It used to be a client-side
-// count of overlapping skill names, which ignored proficiency and disagreed
+// count of overlapping skill names, which disagreed
 // with the score the employer saw for the same pairing. Both sides now read
 // job_listings/matching.py, and the API returns the result as match_score.
 
@@ -158,7 +120,6 @@ const mapScrapedJob = (job: ScrapedJob): MappedJob => ({
     : 'Recently',
   job_type: job.job_type || 'Full-time',
   requiredSkills: job.skills ?? [],
-  requiredSkillLevels: job.required_skill_levels ?? [],
   source_url: job.source_url,
   category: job.job_category ?? 'General',
   matchScore: job.match_score,
@@ -183,7 +144,6 @@ const mapCompanyJob = (job: CompanyJob): MappedJob => {
     isSaved: false,
     isClosed: false,
     requiredSkills: job.required_skills || [],
-    requiredSkillLevels: job.required_skill_levels ?? [],
     source_url: '', // N/A for company jobs
     category: job.category_name,
     matchScore: job.match_score,
@@ -359,9 +319,9 @@ async function submitJobApplication(payload: ApplicationPayload): Promise<{ ok: 
 export default function JobListingsPage() {
   const [scrapedJobs, setScrapedJobs] = useState<ScrapedJob[]>([]);
   const [companyJobs, setCompanyJobs] = useState<CompanyJob[]>([]);
-  // Keyed by lowercased skill name -> the student's proficiency. The level is
-  // what makes the per-skill verdict agree with the match percentage.
-  const [myLevels, setMyLevels] = useState<Record<string, string>>({});
+  // Lowercased names of the skills the student holds. A skill is held or it is
+  // not, the same rule backend/job_listings/matching.py scores on.
+  const [mySkills, setMySkills] = useState<Set<string>>(new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Below lg there is no room for a panel beside the list, so the details
   // open over it. Separate from selectedId because selectedJob falls back to
@@ -604,17 +564,14 @@ export default function JobListingsPage() {
     return () => { cancelled = true; };
   }, [activeId, needsDescriptionFetch]);
 
-  // Fetch the student's skills and proficiencies once on mount. Both the
-  // per-skill verdict and the level captions read from this.
+  // Fetch the student's skills once on mount, for the per-skill verdict.
   useEffect(() => {
     if (!localStorage.getItem('accessToken')) return;
     apiFetch('/api/auth/student/skills/')
       .then(r => r.json())
-      .then((data: { skill_name: string; skill_level: string }[]) => {
+      .then((data: { skill_name: string }[]) => {
         if (!Array.isArray(data)) return;
-        setMyLevels(Object.fromEntries(
-          data.map(row => [row.skill_name.toLowerCase(), row.skill_level])
-        ));
+        setMySkills(new Set(data.map(row => row.skill_name.toLowerCase())));
       })
       .catch(() => {});
   }, []);
@@ -974,16 +931,11 @@ export default function JobListingsPage() {
                     {job.requiredSkills.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-2">
                         {job.requiredSkills.slice(0, 4).map(skill => {
-                          const verdict = skillVerdict(
-                            requiredLevelFor(job, skill),
-                            myLevels[skill.toLowerCase()],
-                          );
+                          const held = mySkills.has(skill.toLowerCase());
                           return (
                             <span key={skill} className={cn(
                               'px-2 py-0.5 rounded-full text-[10px] font-bold',
-                              verdict === 'met' && 'bg-emerald-100 text-emerald-700',
-                              verdict === 'partial' && 'bg-amber-100 text-amber-700',
-                              verdict === 'missing' && 'bg-neutral-100 text-neutral-500',
+                              held ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-500',
                             )}>
                               {skill}
                             </span>
@@ -1163,40 +1115,18 @@ export default function JobListingsPage() {
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {selectedJob.requiredSkills.map(skill => {
-                        const requiredLevel = requiredLevelFor(selectedJob, skill);
-                        const studentLevel = myLevels[skill.toLowerCase()];
-                        const verdict = skillVerdict(requiredLevel, studentLevel);
+                        const held = mySkills.has(skill.toLowerCase());
                         return (
                           <div key={skill} className={cn(
                             'p-4 rounded-xl border flex items-center justify-between gap-3',
-                            verdict === 'met' && 'bg-emerald-50 border-emerald-100 text-success',
-                            verdict === 'partial' && 'bg-amber-50 border-amber-100 text-amber-700',
-                            verdict === 'missing' && 'bg-neutral-50 border-neutral-100 text-neutral-400',
+                            held
+                              ? 'bg-emerald-50 border-emerald-100 text-success'
+                              : 'bg-neutral-50 border-neutral-100 text-neutral-400',
                           )}>
-                            <div className="min-w-0">
-                              <span className="text-sm font-bold block truncate">{skill}</span>
-                              {verdict === 'partial' && (
-                                <span className="text-[11px] font-semibold">
-                                  You are {LEVEL_LABEL[studentLevel!] ?? studentLevel} · asks for{' '}
-                                  {requiredLevel
-                                    ? LEVEL_LABEL[requiredLevel] ?? requiredLevel
-                                    : 'Level not stated'}
-                                </span>
-                              )}
-                              {verdict === 'met' && requiredLevel && (
-                                <span className="text-[11px] font-semibold opacity-70">
-                                  {LEVEL_LABEL[requiredLevel] ?? requiredLevel} required
-                                </span>
-                              )}
-                              {!requiredLevel && (
-                                <span className="text-[11px] font-semibold opacity-70">
-                                  Level not stated · skill presence matched
-                                </span>
-                              )}
-                            </div>
-                            {verdict === 'met' && <CheckCircle2 size={18} className="shrink-0" />}
-                            {verdict === 'partial' && <AlertCircle size={18} className="shrink-0" />}
-                            {verdict === 'missing' && <XCircle size={18} className="text-neutral-300 shrink-0" />}
+                            <span className="text-sm font-bold truncate min-w-0">{skill}</span>
+                            {held
+                              ? <CheckCircle2 size={18} className="shrink-0" />
+                              : <XCircle size={18} className="text-neutral-300 shrink-0" />}
                           </div>
                         );
                       })}

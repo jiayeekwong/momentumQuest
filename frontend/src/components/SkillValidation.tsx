@@ -38,16 +38,12 @@ interface Transcript {
   skills_applied_at: string | null;
 }
 
-type ProficiencyLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
-
 interface SkillEvidence {
   id: number;
   skill: string;
   skill_id: number;
-  claimed_level: ProficiencyLevel;
-  approved_level: ProficiencyLevel | '';
-  // What this declaration currently contributes to the skill profile.
-  granted_level: ProficiencyLevel | null;
+  // Whether this declaration currently counts towards the skill profile.
+  is_live: boolean;
   review_status: 'SELF_DECLARED' | 'PENDING' | 'APPROVED' | 'REJECTED';
   review_note: string;
 }
@@ -73,8 +69,7 @@ interface ResumeSkillEvidence {
   id: number;
   skill: string;
   skill_id: number;
-  claimed_level: ProficiencyLevel;
-  granted_level: ProficiencyLevel | null;
+  is_live: boolean;
 }
 
 interface ResumeImport {
@@ -109,18 +104,6 @@ function readableApiError(value: unknown, fallback: string): string {
   }
   return fallback;
 }
-
-const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
-  BEGINNER: 'Beginner',
-  INTERMEDIATE: 'Intermediate',
-  ADVANCED: 'Advanced',
-};
-
-const LEVEL_DESCRIPTION: Record<ProficiencyLevel, string> = {
-  BEGINNER: 'Understands fundamentals and completes basic tasks with guidance.',
-  INTERMEDIATE: 'Completes common real-world tasks independently and troubleshoots typical problems.',
-  ADVANCED: 'Designs or optimises complex work and solves unfamiliar problems.',
-};
 
 interface SkillOption {
   id: number;
@@ -350,8 +333,8 @@ function DocumentConsentPanel({
  * Adds one certificate with one or more self-declared skills.
  *
  * A single document routinely evidences several skills, so the form collects
- * a list of claims rather than one skill. Each claim carries the level the
- * student is asserting and is added to the skill profile immediately.
+ * a list of claims rather than one skill. Each claim is added to
+ * the skill profile immediately.
  *
  * Two kinds of proof are accepted because students hold them in two forms: a
  * downloaded PDF/image, or a credential URL from the issuing platform. The
@@ -367,9 +350,8 @@ function CertificateUploadForm({
   uploadNotice: DocumentNotice | null;
   onUploaded: (message: { kind: 'ok' | 'err'; text: string }) => void;
 }) {
-  const [claims, setClaims] = useState<{ skillId: string; level: ProficiencyLevel }[]>([]);
+  const [claims, setClaims] = useState<string[]>([]);
   const [pendingSkill, setPendingSkill] = useState('');
-  const [pendingLevel, setPendingLevel] = useState<ProficiencyLevel>('INTERMEDIATE');
   const [source, setSource] = useState('');
   const [certUrl, setCertUrl] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -385,18 +367,14 @@ function CertificateUploadForm({
 
   const addClaim = () => {
     if (!pendingSkill) return;
-    // Refused rather than silently merged: two entries for one skill at two
-    // levels is a claim the student has not decided on, and quietly keeping
-    // the higher one would ask for a level they may not have meant.
-    if (claims.some(claim => claim.skillId === pendingSkill)) return;
+    if (claims.includes(pendingSkill)) return;
     if (claims.length >= MAX_CLAIMED_SKILLS) return;
-    setClaims([...claims, { skillId: pendingSkill, level: pendingLevel }]);
+    setClaims([...claims, pendingSkill]);
     setPendingSkill('');
-    setPendingLevel('INTERMEDIATE');
   };
 
   const removeClaim = (skillId: string) =>
-    setClaims(claims.filter(claim => claim.skillId !== skillId));
+    setClaims(claims.filter(claim => claim !== skillId));
 
   const skillName = (id: string) =>
     skillOptions.find(option => String(option.id) === id)?.skill_name ?? id;
@@ -404,7 +382,6 @@ function CertificateUploadForm({
   const reset = () => {
     setClaims([]);
     setPendingSkill('');
-    setPendingLevel('INTERMEDIATE');
     setSource('');
     setCertUrl('');
     setFile(null);
@@ -420,9 +397,8 @@ function CertificateUploadForm({
     const body = new FormData();
     // A JSON string, because multipart has no representation for a list of
     // objects and the request carries a file.
-    body.append('skills', JSON.stringify(claims.map(claim => ({
-      skill_id: Number(claim.skillId),
-      claimed_level: claim.level,
+    body.append('skills', JSON.stringify(claims.map(skillId => ({
+      skill_id: Number(skillId),
     }))));
     if (source.trim()) body.append('source', source.trim());
     if (certUrl.trim()) body.append('cert_url', certUrl.trim());
@@ -472,21 +448,18 @@ function CertificateUploadForm({
 
             {claims.length > 0 && (
               <ul className="flex flex-wrap gap-2">
-                {claims.map(claim => (
+                {claims.map(skillId => (
                   <li
-                    key={claim.skillId}
+                    key={skillId}
                     className="inline-flex items-center gap-2 rounded-full bg-indigo-50
                                px-3 py-1.5 text-xs font-semibold text-primary"
                   >
-                    {skillName(claim.skillId)}
-                    <span className="font-normal text-primary/70">
-                      {LEVEL_LABEL[claim.level]}
-                    </span>
+                    {skillName(skillId)}
                     <button
                       type="button"
-                      onClick={() => removeClaim(claim.skillId)}
+                      onClick={() => removeClaim(skillId)}
                       className="text-primary/60 hover:text-danger"
-                      aria-label={`Remove ${skillName(claim.skillId)}`}
+                      aria-label={`Remove ${skillName(skillId)}`}
                     >
                       <X size={12} />
                     </button>
@@ -495,7 +468,7 @@ function CertificateUploadForm({
               </ul>
             )}
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_auto]">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <select
                 value={pendingSkill}
                 onChange={e => setPendingSkill(e.target.value)}
@@ -504,23 +477,13 @@ function CertificateUploadForm({
               >
                 <option value="">Select a skill…</option>
                 {skillOptions
-                  .filter(skill => !claims.some(c => c.skillId === String(skill.id)))
+                  .filter(skill => !claims.includes(String(skill.id)))
                   .map(skill => (
                     <option key={skill.id} value={skill.id}>
                       {skill.skill_name}
                       {skill.skill_category ? ` — ${skill.skill_category}` : ''}
                     </option>
                   ))}
-              </select>
-              <select
-                value={pendingLevel}
-                onChange={e => setPendingLevel(e.target.value as ProficiencyLevel)}
-                className="h-10 w-full min-w-0 rounded-lg border border-neutral-200 px-3 text-sm
-                           focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                {(Object.keys(LEVEL_LABEL) as ProficiencyLevel[]).map(level => (
-                  <option key={level} value={level}>{LEVEL_LABEL[level]}</option>
-                ))}
               </select>
               <Button
                 type="button"
@@ -533,8 +496,8 @@ function CertificateUploadForm({
               </Button>
             </div>
             <p className="text-xs text-neutral-400">
-              Choose the level you want to self-declare. It will be used in
-              your skill profile and job recommendation matching immediately.
+              These skills are self-declared. They are used in your skill
+              profile and job recommendation matching immediately.
               {claims.length >= MAX_CLAIMED_SKILLS
                 && ` Up to ${MAX_CLAIMED_SKILLS} skills per certificate.`}
             </p>
@@ -635,7 +598,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
   const [resumes, setResumes] = useState<ResumeImport[]>([]);
   const [parsedResume, setParsedResume] = useState<ParsedResume | null>(null);
   const [resumeClaims, setResumeClaims] = useState<
-    { skillId: number; skillName: string; level: ProficiencyLevel | '' }[]
+    { skillId: number; skillName: string }[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -736,7 +699,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       setResumeClaims(parsed.skills.map(skill => ({
         skillId: skill.skill_id,
         skillName: skill.skill_name,
-        level: '',
       })));
       setResumeAccuracyDeclared(false);
       setIsLegacyResumeReview(false);
@@ -752,7 +714,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
 
   const confirmResume = async () => {
     if (!parsedResume || resumeClaims.length === 0
-        || resumeClaims.some(claim => !claim.level)
         || !resumeAccuracyDeclared) return;
     setResumeConfirming(true);
     setMessage(null);
@@ -764,7 +725,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
           body: JSON.stringify({
             skills: resumeClaims.map(claim => ({
               skill_id: claim.skillId,
-              claimed_level: claim.level as ProficiencyLevel,
             })),
             accuracy_declaration_ack: true,
           }),
@@ -836,7 +796,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
     setParsedResume({
       id: resume.id,
       original_name: resume.original_name,
-      detail: 'Review every skill level and accept the accuracy declaration.',
+      detail: 'Review every skill and accept the accuracy declaration.',
       skills: resume.skill_evidence.map(evidence => ({
         skill_id: evidence.skill_id,
         skill_name: evidence.skill,
@@ -846,7 +806,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
     setResumeClaims(resume.skill_evidence.map(evidence => ({
       skillId: evidence.skill_id,
       skillName: evidence.skill,
-      level: '',
     })));
     setResumeAccuracyDeclared(false);
     setIsLegacyResumeReview(true);
@@ -1018,8 +977,8 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
               <Upload size={22} className="mx-auto text-neutral-400" />
               <p className="mt-3 font-medium text-neutral-800">Upload your resume</p>
               <p className="text-sm text-neutral-500 mt-1 max-w-md mx-auto">
-                Upload a text-based PDF. Review the recognised skills and choose your
-                level before they are added to your profile.
+                Upload a text-based PDF. Review the recognised skills before
+                they are added to your profile.
               </p>
               <input
                 ref={resumeFileInput}
@@ -1059,7 +1018,7 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                   <div>
                     <p className="font-semibold text-neutral-900">Review recognised skills</p>
                     <p className="mt-1 text-sm text-neutral-500">
-                      Remove anything incorrect and explicitly choose a level for every skill you keep.
+                      Remove anything incorrect and keep only the skills you have.
                     </p>
                   </div>
                   <Badge variant="primary">SELF-DECLARED</Badge>
@@ -1071,20 +1030,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                       <span className="min-w-0 flex-1 font-medium text-neutral-800">
                         {claim.skillName}
                       </span>
-                      <select
-                        aria-label={`Level for ${claim.skillName}`}
-                        value={claim.level}
-                        onChange={e => setResumeClaims(current => current.map(item =>
-                          item.skillId === claim.skillId
-                            ? { ...item, level: e.target.value as ProficiencyLevel | '' }
-                            : item))}
-                        className="h-9 rounded-lg border border-neutral-200 px-3 text-sm focus:border-primary focus:outline-none"
-                      >
-                        <option value="" disabled>Select your proficiency</option>
-                        {(Object.keys(LEVEL_LABEL) as ProficiencyLevel[]).map(level => (
-                          <option key={level} value={level}>{LEVEL_LABEL[level]}</option>
-                        ))}
-                      </select>
                       <Button
                         type="button"
                         size="sm"
@@ -1098,19 +1043,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                     </li>
                   ))}
                 </ul>
-                <div className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                    Proficiency guide
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-xs text-neutral-600">
-                    {(Object.keys(LEVEL_LABEL) as ProficiencyLevel[]).map(level => (
-                      <li key={level}>
-                        <span className="font-semibold text-neutral-800">{LEVEL_LABEL[level]}:</span>{' '}
-                        {LEVEL_DESCRIPTION[level]}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
                 {notice?.resume_notice && (
                   <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50/50 p-4">
                     <Checkbox
@@ -1127,7 +1059,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                     isLoading={resumeConfirming}
                     disabled={
                       resumeClaims.length === 0
-                      || resumeClaims.some(claim => !claim.level)
                       || !resumeAccuracyDeclared
                       || !notice?.resume_notice
                       || resumeConfirming
@@ -1169,15 +1100,14 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                     {resume.skill_evidence.map(evidence => (
                       <li key={evidence.id}
                           className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                        {evidence.skill}{' '}
-                        <span className="font-normal">{LEVEL_LABEL[evidence.claimed_level]}</span>
+                        {evidence.skill}
                       </li>
                     ))}
                   </ul>
                   {!resume.accuracy_declaration_recorded && (
                     <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                       This resume was confirmed before the accuracy declaration was introduced.
-                      Review every level and declare it again before relying on it as an explicit claim.
+                      Review every skill and declare it again before relying on it as an explicit claim.
                     </div>
                   )}
                 </div>
@@ -1271,11 +1201,6 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
                               title={evidence.review_note || undefined}
                             >
                               {evidence.skill}
-                              <span className="font-normal">
-                                {evidence.granted_level
-                                  ? LEVEL_LABEL[evidence.granted_level]
-                                  : `claimed ${LEVEL_LABEL[evidence.claimed_level]}`}
-                              </span>
                             </li>
                           ))}
                         </ul>

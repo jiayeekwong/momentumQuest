@@ -42,23 +42,12 @@ class JobListingAdmin(admin.ModelAdmin):
 class JobSkillAdmin(admin.ModelAdmin):
     list_display  = (
         "job", "skill", "requirement_status", "importance_level",
-        "required_level", "required_level_source",
     )
     list_filter   = (
-        "requirement_status", "importance_level", "required_level",
-        "required_level_source", "skill__skill_category",
+        "requirement_status", "importance_level", "skill__skill_category",
     )
     search_fields = ("job__job_title", "skill__skill_name")
-    readonly_fields = ("relationship_evidence", "required_level_evidence")
-
-    def save_model(self, request, obj, form, change):
-        if "required_level" in form.changed_data:
-            obj.required_level_source = (
-                JobSkill.RequiredLevelSource.MANUAL
-                if obj.required_level else
-                JobSkill.RequiredLevelSource.NOT_STATED)
-            obj.required_level_evidence = ""
-        super().save_model(request, obj, form, change)
+    readonly_fields = ("relationship_evidence",)
 
 
 @admin.register(JobApplication)

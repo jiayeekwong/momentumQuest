@@ -86,10 +86,9 @@ class TranscriptUploadAdmin(admin.ModelAdmin):
 @admin.register(TranscriptSkillEvidence)
 class TranscriptSkillEvidenceAdmin(admin.ModelAdmin):
     """Which transcript granted which skill. Read-only: it is a record."""
-    list_display  = ("transcript", "skill", "skill_level", "applied_at")
+    list_display  = ("transcript", "skill", "applied_at")
     search_fields = ("transcript__student__student_name", "skill__skill_name")
-    list_filter   = ("skill_level",)
-    readonly_fields = ("transcript", "skill", "skill_level", "applied_at")
+    readonly_fields = ("transcript", "skill", "applied_at")
 
     def has_add_permission(self, request):
         return False
@@ -122,7 +121,7 @@ class CertificateSkillEvidenceInline(admin.TabularInline):
     """Self-declared and legacy claims on one certificate, shown read-only."""
     model = CertificateSkillEvidence
     extra = 0
-    fields = ("skill", "claimed_level", "approved_level", "review_status",
+    fields = ("skill", "review_status",
               "review_note", "reviewed_at")
     readonly_fields = fields
 

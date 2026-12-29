@@ -13,8 +13,6 @@ from dataclasses import dataclass, replace
 from django.conf import settings
 from django.utils.html import strip_tags
 
-from .skill_extractor import infer_required_level
-
 
 logger = logging.getLogger(__name__)
 
@@ -32,8 +30,6 @@ class TechnicalSkillMention:
     category: str = ""
     stackoverflow_tag: str = ""
     relationship_evidence: str = ""
-    required_level: str = ""
-    required_level_evidence: str = ""
     requirement_status: str = "REQUIRED"
 
     @property
@@ -184,26 +180,6 @@ class GeminiSkillExtractor:
                                 "known, otherwise an empty string."
                             ),
                         },
-                        "required_level": {
-                            "type": "string",
-                            "enum": [
-                                "BEGINNER", "INTERMEDIATE", "ADVANCED",
-                                "NOT_STATED",
-                            ],
-                            "description": (
-                                "The proficiency explicitly attached to this "
-                                "skill, or NOT_STATED when the advert does not "
-                                "state one."
-                            ),
-                        },
-                        "required_level_evidence": {
-                            "type": "string",
-                            "description": (
-                                "A short exact quote containing both the skill "
-                                "and its proficiency wording. Empty when "
-                                "required_level is NOT_STATED."
-                            ),
-                        },
                         "requirement_status": {
                             "type": "string",
                             "enum": ["REQUIRED", "PREFERRED", "ROLE_IMPLIED"],
@@ -216,7 +192,6 @@ class GeminiSkillExtractor:
                         "canonical_name", "surface_form", "evidence",
                         "relationship_evidence",
                         "skill_type", "category", "stackoverflow_tag",
-                        "required_level", "required_level_evidence",
                         "requirement_status",
                     ],
                 },
@@ -244,8 +219,8 @@ count only when the surrounding context clearly means the technology.
 
 LANGUAGE
 The advert may be in English, Malay or Chinese, or a mixture. Return
-canonical_name in English. Keep surface_form, evidence and
-required_level_evidence exactly as written in the advert.
+canonical_name in English. Keep surface_form and evidence
+exactly as written in the advert.
 
 NAMING
 canonical_name is the official name without version numbers ("Python", not
@@ -271,30 +246,17 @@ requirement_status, decided per skill from the wording around it:
   technical responsibility, even when it is not listed as a requirement.
 Always return relationship_evidence as an exact quote proving this status.
 
-required_level is separate from requirement_type. Classify it only from explicit
-wording directly attached to that skill:
-- BEGINNER: basic, foundational, introductory, beginner, familiarity or exposure.
-- INTERMEDIATE: intermediate, proficient, solid/practical knowledge, working
-  knowledge or independent use.
-- ADVANCED: advanced, expert, expertise, deep/in-depth/extensive/strong
-  proficiency or mastery.
-- NOT_STATED: the advert names the skill but does not explicitly state its level.
-
-Do not copy seniority from a job title onto its skills. Do not infer a level
-from general experience, responsibilities, or likely expectations. Do not map a
-number of years to BEGINNER, INTERMEDIATE or ADVANCED. When a level is stated,
-required_level_evidence must be an exact quote containing both the skill name
-and the level wording. Otherwise return NOT_STATED and an empty evidence string.
+Do not report how proficient the applicant must be. Wording such as "strong",
+"familiar with" or "advanced" does not change which skills you return.
 
 EXAMPLES
 Text: "Must know Python 3. Familiar with cloud platforms such as AWS or Azure.
 Docker is an advantage."
-Python: canonical_name Python, REQUIRED, NOT_STATED level.
+Python: canonical_name Python, REQUIRED.
 AWS and Azure: EXAMPLE. Docker: PREFERRED.
 
 Text: "Our stack: React, Node.js and PostgreSQL. Strong knowledge of SQL."
-React, Node.js, PostgreSQL: REQUIRED. SQL: REQUIRED, ADVANCED, with the quote
-"Strong knowledge of SQL" as required_level_evidence.
+React, Node.js, PostgreSQL: REQUIRED. SQL: REQUIRED.
 
 Text: "Pengalaman dengan JavaScript dan Git adalah satu kelebihan."
 JavaScript and Git: PREFERRED; canonical names in English; surface_form and
@@ -490,26 +452,6 @@ KNOWN_SKILLS (spelling guide): {known_skills}
                         relationship_evidence=relationship_evidence)
                 continue
 
-            proposed_level = str(
-                row.get("required_level") or "NOT_STATED").strip().upper()
-            level_evidence = str(
-                row.get("required_level_evidence") or "").strip()[:500]
-            required_level = ""
-            required_level_evidence = ""
-            if proposed_level in {"BEGINNER", "INTERMEDIATE", "ADVANCED"}:
-                # Structured output constrains the enum, but not whether the
-                # model's quote really supports the category. The local
-                # evidence parser is the authority: unsupported or mismatched
-                # claims stay unstated rather than becoming employer evidence.
-                if (level_evidence
-                        and _fold(level_evidence) in plain_folded
-                        and infer_required_level(
-                            level_evidence,
-                            [(surface, "GEMINI"), (canonical, "GEMINI")],
-                        ) == proposed_level):
-                    required_level = proposed_level
-                    required_level_evidence = level_evidence
-
             index_by_key[key] = len(mentions)
             mentions.append(TechnicalSkillMention(
                 canonical_name=canonical,
@@ -520,8 +462,6 @@ KNOWN_SKILLS (spelling guide): {known_skills}
                 category=str(row.get("category") or "").strip()[:100],
                 stackoverflow_tag=str(
                     row.get("stackoverflow_tag") or "").strip()[:100],
-                required_level=required_level,
-                required_level_evidence=required_level_evidence,
                 requirement_status=requirement_status,
             ))
         return mentions
@@ -537,9 +477,8 @@ class SynopsisSkillMention:
 class SynopsisSkillExtractor(GeminiSkillExtractor):
     """Extract the technical skills a university course teaches.
 
-    A synopsis is not an advert: nothing in it is required or preferred, and
-    it states no proficiency, so the job prompt's requirement and level rules
-    do not apply. What carries over is everything that keeps the result
+    A synopsis is not an advert: nothing in it is required or preferred, so
+    the job prompt's requirement rules do not apply. What carries over is everything that keeps the result
     comparable with the market side -- the same kinds of skill, the same
     naming rules and the same KNOWN_SKILLS spelling guide -- because
     courses and adverts share the same catalogue skills.

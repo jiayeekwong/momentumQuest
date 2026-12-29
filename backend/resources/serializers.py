@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from accounts.departments import COURSE_DEPARTMENTS, validate_department
-from accounts.models import Department, StudentSkill, User
+from accounts.models import Department, User
 from scrape_jobs.models import Skill
 from . import private_storage
 from .attachments import (
@@ -292,16 +292,12 @@ class CertificateSkillEvidenceSerializer(serializers.ModelSerializer):
 
     skill      = serializers.CharField(source="skill.skill_name", read_only=True)
     skill_id   = serializers.IntegerField(read_only=True)
-    # What this claim currently contributes to the student's skill profile.
-    granted_level = serializers.SerializerMethodField()
+    # Whether this claim currently counts towards the skill profile.
+    is_live    = serializers.BooleanField(read_only=True)
 
     class Meta:
         model  = CertificateSkillEvidence
-        fields = ["id", "skill", "skill_id", "claimed_level", "approved_level",
-                  "granted_level", "review_status", "review_note", "reviewed_at"]
-
-    def get_granted_level(self, obj):
-        return obj.effective_level
+        fields = ["id", "skill", "skill_id", "is_live", "review_status", "review_note", "reviewed_at"]
 
 
 class ClaimedSkillSerializer(serializers.Serializer):
@@ -312,9 +308,6 @@ class ClaimedSkillSerializer(serializers.Serializer):
     # only for callers who used the form.
     skill_id      = serializers.PrimaryKeyRelatedField(
         queryset=Skill.objects.selectable(), source="skill")
-    claimed_level = serializers.ChoiceField(
-        choices=StudentSkill.SkillLevel.choices,
-        default=StudentSkill.SkillLevel.INTERMEDIATE)
 
 
 class CertificateSerializer(serializers.ModelSerializer):
@@ -381,8 +374,7 @@ class CertificateUploadSerializer(serializers.ModelSerializer):
             except ValueError:
                 raise serializers.ValidationError({
                     "skills": ["Send the claimed skills as a JSON list, "
-                               "e.g. [{\"skill_id\": 12, "
-                               "\"claimed_level\": \"INTERMEDIATE\"}]."]
+                               "e.g. [{\"skill_id\": 12}]."]
                 })
             # A plain dict, not a QueryDict copy: DRF treats a QueryDict as
             # HTML form input and would try to read the nested list back with
@@ -401,10 +393,8 @@ class CertificateUploadSerializer(serializers.ModelSerializer):
                 f"A certificate may claim at most "
                 f"{CertificateSkillEvidence.MAX_SKILLS_PER_CERTIFICATE} skills."
             )
-        # Rejected rather than silently collapsed: two entries for one skill at
-        # two levels is a client that does not know what it is claiming, and
-        # quietly keeping the higher one would grant the student a level they
-        # may not have meant to ask for.
+        # Rejected rather than silently collapsed: a client listing one skill
+        # twice does not know what it is claiming.
         seen = set()
         for entry in value:
             skill = entry["skill"]
@@ -439,14 +429,11 @@ class ResumeSkillEvidenceSerializer(serializers.ModelSerializer):
 
     skill = serializers.CharField(source="skill.skill_name", read_only=True)
     skill_id = serializers.IntegerField(read_only=True)
-    granted_level = serializers.SerializerMethodField()
+    is_live = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = ResumeSkillEvidence
-        fields = ["id", "skill", "skill_id", "claimed_level", "granted_level"]
-
-    def get_granted_level(self, obj):
-        return obj.effective_level
+        fields = ["id", "skill", "skill_id", "is_live"]
 
 
 class ResumeImportSerializer(serializers.ModelSerializer):
@@ -467,16 +454,12 @@ class ResumeImportSerializer(serializers.ModelSerializer):
 
 
 class ResumeConfirmSerializer(serializers.Serializer):
-    """Skills and levels a student confirms after their resume is parsed."""
+    """Skills a student confirms after their resume is parsed."""
 
     MAX_SKILLS = 50
     class ResumeClaimedSkillSerializer(serializers.Serializer):
         skill_id = serializers.PrimaryKeyRelatedField(
             queryset=Skill.objects.selectable(), source="skill")
-        # A parser cannot infer proficiency.  Requiring a value makes every
-        # level an explicit student declaration rather than a server guess.
-        claimed_level = serializers.ChoiceField(
-            choices=StudentSkill.SkillLevel.choices)
 
     skills = ResumeClaimedSkillSerializer(many=True, allow_empty=False)
     accuracy_declaration_ack = serializers.BooleanField(write_only=True)

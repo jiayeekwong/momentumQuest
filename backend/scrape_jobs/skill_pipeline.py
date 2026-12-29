@@ -31,8 +31,6 @@ class SkillSuggestion:
     evidence: str = ""
     match_method: str = ""
     taxonomy_added: bool = False
-    required_level: str = ""
-    required_level_evidence: str = ""
     requirement_status: str = "REQUIRED"
     relationship_evidence: str = ""
     prepared_resolution: object | None = None
@@ -62,17 +60,11 @@ class SkillExtractionOutcome:
 
 def _legacy_outcome(description: str, *, degraded: bool = False,
                     reason: str = "", terms_by_skill=None) -> SkillExtractionOutcome:
-    from .skill_extractor import (
-        extract_skill_matches, infer_required_level_with_evidence,
-    )
+    from .skill_extractor import extract_skill_matches
 
     matches = extract_skill_matches(description, terms_by_skill=terms_by_skill)
 
     def suggestion(skill, matched_text, method):
-        level, level_evidence = infer_required_level_with_evidence(
-            description,
-            [(matched_text, method), (skill.skill_name, "DIRECT_CANONICAL")],
-        )
         return SkillSuggestion(
             skill_id=skill.id,
             skill_name=skill.skill_name,
@@ -80,8 +72,6 @@ def _legacy_outcome(description: str, *, degraded: bool = False,
             skill_type=skill.skill_type,
             evidence=matched_text,
             match_method=method,
-            required_level=level or "",
-            required_level_evidence=level_evidence,
         )
 
     return SkillExtractionOutcome(
@@ -167,8 +157,6 @@ def extract_description_skills(
             evidence=mention.evidence,
             match_method=match_method,
             taxonomy_added=False,
-            required_level=mention.required_level,
-            required_level_evidence=mention.required_level_evidence,
             requirement_status=mention.requirement_status,
             relationship_evidence=mention.relationship_evidence,
             prepared_resolution=prepared if resolved is None else None,

@@ -14,12 +14,12 @@
       "body": "Your CV is read so that MomentumQuest can suggest the skills, education and experience to include in your application. You can edit or remove anything that was read from it before you submit.\n\nThe file itself is kept and sent to the employer with your application, because reading a CV loses things a person would notice.\n\nOnly the employer you applied to can open it, and only for that application. It is deleted six months after you apply, and you can remove it yourself at any time without withdrawing your application.",
       "heading": "How we use your CV"
     },
-    "effective_date": "2026-12-06",
+    "effective_date": "2026-12-29",
     "resume_notice": {
-      "accuracy_declaration": "I confirm that the skills I selected and the proficiency levels I declared are accurate to the best of my knowledge. I understand that this information is self-declared and may be used for skill-gap analysis, learning recommendations and job recommendations. I can correct this information later.",
-      "accuracy_declaration_version": "1.0",
+      "accuracy_declaration": "I confirm that the skills I selected are accurate to the best of my knowledge. I understand that this information is self-declared and may be used for skill-gap analysis, learning recommendations and job recommendations. I can correct this information later.",
+      "accuracy_declaration_version": "1.1",
       "acknowledgement": "I agree to MomentumQuest processing this resume to identify skills. The uploaded file will be deleted after processing, and only the information I confirm will be retained and used for my profile and recommendations.",
-      "body": "MomentumQuest reads this resume to recognise skills from its standard skill catalogue. The resume file is deleted immediately after reading; its contact details, employment history and other text are not kept.\n\nYou remove incorrect suggestions and explicitly choose Beginner, Intermediate or Advanced for every skill you keep. Confirmed skills and levels are self-declared, not independently verified, and are used in your profile, skill gaps and job matching immediately. A newly confirmed resume replaces skills declared from an older resume.",
+      "body": "MomentumQuest reads this resume to recognise skills from its standard skill catalogue. The resume file is deleted immediately after reading; its contact details, employment history and other text are not kept.\n\nYou remove incorrect suggestions and keep the skills you have. Confirmed skills are self-declared, not independently verified, and are used in your profile, skill gaps and job matching immediately. A newly confirmed resume replaces skills declared from an older resume.",
       "heading": "Resume skill recognition"
     },
     "sections": [
@@ -66,7 +66,7 @@
               "academic qualifications;",
               "examination results;",
               "certificates;",
-              "skills and skill levels;",
+              "skills;",
               "completed courses and training programmes; and",
               "other supporting academic or professional information you submit."
             ],
@@ -111,7 +111,7 @@
             "type": "paragraph"
           },
           {
-            "text": "A resume uploaded under Skill Validation is read only to suggest catalogue skills. The file is deleted immediately, and the skills change the profile only after the student confirms them and their levels. Those claims are self-declared, not verified.",
+            "text": "A resume uploaded under Skill Validation is read only to suggest catalogue skills. The file is deleted immediately, and the skills change the profile only after the student confirms them. Those claims are self-declared, not verified.",
             "type": "paragraph"
           },
           {
@@ -136,15 +136,15 @@
             "type": "paragraph"
           },
           {
-            "text": "From a transcript, MomentumQuest keeps the subject codes, grades and skills recognised from them. The transcript file itself is deleted as soon as reading finishes.",
+            "text": "From a transcript, MomentumQuest keeps the subject codes, grades and skills recognised from them. A grade is used only to tell whether you completed the subject; it is not treated as a measure of your skill. The transcript file itself is deleted as soon as reading finishes.",
             "type": "paragraph"
           },
           {
-            "text": "From a certificate, MomentumQuest keeps the skills and levels you select. They are self-declared and used immediately. No administrator reads the certificate and MomentumQuest does not confirm it with the issuer.",
+            "text": "From a certificate, MomentumQuest keeps the skills you select. They are self-declared and used immediately. No administrator reads the certificate and MomentumQuest does not confirm it with the issuer.",
             "type": "paragraph"
           },
           {
-            "text": "A resume submitted for skill recognition is not retained. MomentumQuest keeps its original filename, the catalogue skills recognised from it, the levels you confirm and the consent record for that processing.",
+            "text": "A resume submitted for skill recognition is not retained. MomentumQuest keeps its original filename, the catalogue skills you confirm from it and the consent record for that processing.",
             "type": "paragraph"
           }
         ],
@@ -153,11 +153,11 @@
       {
         "blocks": [
           {
-            "text": "When you add a certificate, you choose the skills and levels that you believe it represents. Those declarations are added to your existing skill set immediately.",
+            "text": "When you add a certificate, you choose the skills that you believe it represents. Those declarations are added to your existing skill set immediately.",
             "type": "paragraph"
           },
           {
-            "text": "MomentumQuest does not verify the certificate, the issuing organisation, your completion of the course, or the skill level you selected. These skills must therefore be understood as self-declared, not endorsed or independently verified.",
+            "text": "MomentumQuest does not verify the certificate, the issuing organisation, or your completion of the course. These skills must therefore be understood as self-declared, not endorsed or independently verified.",
             "type": "paragraph"
           },
           {
@@ -169,7 +169,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Before resume skills are added, the student must explicitly select a proficiency for every retained skill and separately declare that the selected skills and levels are accurate to the best of their knowledge. MomentumQuest records the declaration version, wording, time and confirmed claims as historical evidence. Students may correct their live profile by confirming a later resume or removing the active resume source.",
+            "text": "Before resume skills are added, the student must review which skills to keep and separately declare that the selected skills are accurate to the best of their knowledge. MomentumQuest records the declaration version, wording, time and confirmed claims as historical evidence. Students may correct their live profile by confirming a later resume or removing the active resume source.",
             "type": "paragraph"
           }
         ],
@@ -356,7 +356,7 @@
         "heading": "13. Changes to This Privacy Notice"
       }
     ],
-    "summary": "MomentumQuest processes your personal and academic information to provide skill profiles, learning recommendations and job-matching functions.\n\nA resume uploaded for skill recognition is deleted as soon as it is read. You choose Beginner, Intermediate or Advanced for every recognised skill you keep, then separately confirm that those self-declared claims are accurate to the best of your knowledge.\n\nWhen you apply for a job, the separate CV application flow keeps and shares that CV only with the employer receiving the application.",
+    "summary": "MomentumQuest processes your personal and academic information to provide skill profiles, learning recommendations and job-matching functions.\n\nA resume uploaded for skill recognition is deleted as soon as it is read. You choose which recognised skills to keep, then separately confirm that those self-declared claims are accurate to the best of your knowledge.\n\nWhen you apply for a job, the separate CV application flow keeps and shares that CV only with the employer receiving the application.",
     "system": "MomentumQuest",
     "transcript_notice": {
       "acknowledgement": "I agree to MomentumQuest reading this document to recognise my skills. I understand the file is deleted immediately afterwards.",
@@ -364,10 +364,10 @@
       "heading": "Examination result verification"
     },
     "upload_notice": {
-      "acknowledgement": "I agree to MomentumQuest privately storing this certificate and using the skills and levels I declare from it in my profile and recommendations.",
-      "body": "This certificate is stored privately and can be opened only by you. MomentumQuest does not ask an administrator or the issuing organisation to verify it.\n\nThe skills and levels you choose are self-declared. They are added to your skill profile and used for skill gaps and job recommendations immediately. MomentumQuest does not extract or store any identification number shown in the certificate.",
+      "acknowledgement": "I agree to MomentumQuest privately storing this certificate and using the skills I declare from it in my profile and recommendations.",
+      "body": "This certificate is stored privately and can be opened only by you. MomentumQuest does not ask an administrator or the issuing organisation to verify it.\n\nThe skills you choose are self-declared. They are added to your skill profile and used for skill gaps and job recommendations immediately. MomentumQuest does not extract or store any identification number shown in the certificate.",
       "heading": "Self-declared certificate skills"
     },
-    "version": "1.6"
+    "version": "1.7"
   }
 }

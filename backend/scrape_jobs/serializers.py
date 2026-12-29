@@ -52,12 +52,11 @@ class ScrapedJobListSerializer(MatchScoreMixin, serializers.ModelSerializer):
     job_category = serializers.StringRelatedField(source="category")
     scraped_time = serializers.DateTimeField(source="posted_time", read_only=True)
     skills = serializers.SerializerMethodField()
-    # The proficiency each skill is wanted at, so the student page can show a
-    # per-skill verdict that agrees with match_score instead of a name-only
-    # tick. Kept separate from `skills` so the existing shape is unchanged.
-    required_skill_levels = serializers.SerializerMethodField()
-    # Proficiency-weighted, computed server-side against the logged-in
-    # student. Null for anonymous visitors — see MatchScoreMixin.
+    # Each skill with its relationship to the role. Kept separate from
+    # `skills` so the existing shape is unchanged.
+    skill_requirements = serializers.SerializerMethodField()
+    # Computed server-side against the logged-in student. Null for anonymous
+    # visitors — see MatchScoreMixin.
     match_score = serializers.SerializerMethodField()
     # Whether the logged-in student has bookmarked this listing, so the save
     # button renders in the right state on first paint instead of flickering
@@ -74,7 +73,7 @@ class ScrapedJobListSerializer(MatchScoreMixin, serializers.ModelSerializer):
             "salary_text", "salary_min", "salary_max",
             "job_type", "posted_date", "source_url",
             "source_portal", "scraped_time", "job_category", "skills",
-            "required_skill_levels", "match_score", "is_saved", "status",
+            "skill_requirements", "match_score", "is_saved", "status",
         ]
 
     def get_is_saved(self, obj):
@@ -89,12 +88,11 @@ class ScrapedJobListSerializer(MatchScoreMixin, serializers.ModelSerializer):
         # that prefetch and re-query once per listing.
         return [rel.skill.skill_name for rel in obj.job_skills.all()]
 
-    def get_required_skill_levels(self, obj):
+    def get_skill_requirements(self, obj):
         # Same prefetched rows as get_skills, so this adds no queries.
         return [
             {
                 "skill": rel.skill.skill_name,
-                "required_level": rel.required_level,
                 "requirement_status": rel.requirement_status,
             }
             for rel in obj.job_skills.all()

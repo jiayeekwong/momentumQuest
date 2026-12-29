@@ -13,16 +13,7 @@ import { useDepartments } from '@/src/lib/privacyNotice';
 
 interface StudentSkill {
   skill_name: string;
-  skill_level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 }
-
-type ProficiencyLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
-
-const LEVEL_LABEL: Record<ProficiencyLevel, string> = {
-  BEGINNER: 'Beginner',
-  INTERMEDIATE: 'Intermediate',
-  ADVANCED: 'Advanced',
-};
 
 interface VerifiedCertificate {
   id: number;
@@ -32,7 +23,7 @@ interface VerifiedCertificate {
   skill_evidence: {
     id: number;
     skill: string;
-    granted_level: ProficiencyLevel | null;
+    is_live: boolean;
   }[];
 }
 
@@ -69,7 +60,7 @@ export default function ProfilePage() {
           (Array.isArray(data) ? data : [])
             .filter(cert => (cert.verified_status === 'SELF_DECLARED'
                 || cert.verified_status === 'APPROVED')
-              && cert.skill_evidence.some(e => e.granted_level))))
+              && cert.skill_evidence.some(e => e.is_live))))
       .catch(() => {});
   }, []);
 
@@ -405,9 +396,6 @@ export default function ProfilePage() {
                           <CheckCircle2 size={18} className="text-success" />
                           <span className="font-bold text-neutral-900">{skill.skill_name}</span>
                         </div>
-                        <Badge variant="success" className="text-[9px]">
-                          {skill.skill_level}
-                        </Badge>
                       </motion.div>
                     ))
                   )}
@@ -453,7 +441,7 @@ export default function ProfilePage() {
                         </div>
                         <ul className="mt-3 space-y-1">
                           {cert.skill_evidence
-                            .filter(evidence => evidence.granted_level)
+                            .filter(evidence => evidence.is_live)
                             .map(evidence => (
                               <li
                                 key={evidence.id}
@@ -461,8 +449,6 @@ export default function ProfilePage() {
                               >
                                 <CheckCircle2 size={14} className="text-success shrink-0" />
                                 <span className="font-semibold">{evidence.skill}</span>
-                                <span className="text-neutral-400">—</span>
-                                <span>{LEVEL_LABEL[evidence.granted_level!]}</span>
                               </li>
                             ))}
                         </ul>

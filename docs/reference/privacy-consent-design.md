@@ -59,13 +59,12 @@ So the trade is: no stored number, and no claim to verify one.
 | Document is readable and legible | Yes |
 | Issuing institution or organisation is identifiable | Yes |
 | Qualification/skill information matches the submission | Yes |
-| Each claimed skill is genuinely evidenced, at the level claimed | Yes |
+| Each claimed skill is genuinely evidenced | Yes |
 | Identification number matches a stored identity record | **No — nothing to compare against** |
 
 A decision is made per claimed skill as well as per document. One certificate
 evidences several skills (`CertificateSkillEvidence`), and an administrator may
-approve every claim, approve only the ones the document supports, or lower an
-exaggerated claimed level — so an approved certificate can legitimately carry
+approve every claim or only the ones the document supports — so an approved certificate can legitimately carry
 refused claims. Refusing the whole document because one claim was overstated
 would discard the ones it genuinely proves.
 
@@ -339,12 +338,10 @@ What it does:
    consent is refused at submission, so it cannot outlive the permission it
    represents.
 4. **Recalculates skills.** Delegates to `resources.skill_evidence`, the one
-   authority on what level each skill is currently supported at. A skill is
+   authority on which skills are currently supported. A skill is
    re-derived from every live source — approved claims on approved
    certificates, verified transcripts, neither resting on a withdrawn consent
-   — and dropped when nothing supports it. Withdrawing an Advanced certificate
-   now *lowers* a skill to whatever the remaining evidence supports rather
-   than leaving it standing. Skills with no evidence row at all are left
+   — and dropped when nothing supports it. Skills with no evidence row at all are left
    alone: they predate evidence tracking, and removing them would be guessing.
 5. **Writes a `CONSENT_WITHDRAWN` audit row.**
 
@@ -394,7 +391,7 @@ administrator should not see a 500 because the log table was briefly unavailable
 Companies get the verification **result** and nothing behind it.
 
 `JobApplicationSerializer.get_student_skills` returns
-`{skill_name, skill_level, verified}` **read from the frozen snapshot**, not
+`{skill_name, verified}` **read from the frozen snapshot**, not
 from the live profile. `verified` means an administrator had checked the
 evidence for that skill *at the moment the application was submitted*.
 

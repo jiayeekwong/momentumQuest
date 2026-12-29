@@ -107,7 +107,7 @@ class Command(BaseCommand):
                     f"\n{student.student_name}: {held.count()} skill(s) from an "
                     f"unverified transcript")
                 for row in held:
-                    self.stdout.write(f"    {row.skill.skill_name} ({row.skill_level})")
+                    self.stdout.write(f"    {row.skill.skill_name}")
             if protected:
                 self.stdout.write(
                     f"  ({len(protected)} skill(s) protected by a verified "

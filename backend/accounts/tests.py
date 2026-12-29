@@ -848,14 +848,13 @@ class WithdrawalServiceTests(TestCase):
             upload_consent=consent)
         CertificateSkillEvidence.objects.create(
             certificate=certificate, skill=skill,
-            claimed_level="INTERMEDIATE", approved_level="INTERMEDIATE",
             review_status=CertificateSkillEvidence.ReviewStatus.APPROVED)
         return certificate
 
     def test_withdrawal_removes_skills_left_without_live_evidence(self):
         skill = Skill.objects.create(skill_name="Evidenced Skill")
         StudentSkill.objects.create(
-            student=self.student, skill=skill, skill_level="INTERMEDIATE")
+            student=self.student, skill=skill)
         self._approved_certificate(skill, self.consent)
 
         response = self._withdraw()
@@ -867,7 +866,7 @@ class WithdrawalServiceTests(TestCase):
     def test_a_skill_with_other_live_evidence_survives(self):
         skill = Skill.objects.create(skill_name="Doubly Evidenced")
         StudentSkill.objects.create(
-            student=self.student, skill=skill, skill_level="INTERMEDIATE")
+            student=self.student, skill=skill)
         self._approved_certificate(skill, self.consent)
         # A second certificate under a consent that is still live.
         other = UserConsent.objects.create(
@@ -888,7 +887,7 @@ class WithdrawalServiceTests(TestCase):
         """Skills predating evidence tracking must not be guessed away."""
         skill = Skill.objects.create(skill_name="Unevidenced Skill")
         StudentSkill.objects.create(
-            student=self.student, skill=skill, skill_level="BEGINNER")
+            student=self.student, skill=skill)
 
         self._withdraw()
 

@@ -251,6 +251,7 @@ class AdminSelfRegistrationTests(TestCase):
             "confirm_password": "Str0ng!pass",
             "name": "Attacker",
             "role": "ADMIN",
+            "department": "Software Engineering",
             "privacy_notice_accepted": True,
             "document_verification_consent": True,
         }
@@ -355,13 +356,17 @@ class CreateAdminCommandTests(TestCase):
         from django.core.management import call_command
 
         call_command("create_admin", "--email", "boss@uni.test",
-                     "--name", "Boss", stdout=StringIO())
+                     "--name", "Boss",
+                     "--department", "Software Engineering",
+                     stdout=StringIO())
 
         user = User.objects.get(email="boss@uni.test")
         self.assertEqual(user.role, User.Role.ADMIN)
         self.assertTrue(user.is_staff)
         self.assertTrue(user.email_verified)
         self.assertEqual(user.admin_profile.admin_name, "Boss")
+        self.assertEqual(user.admin_profile.department.name,
+                         "Software Engineering")
 
     def test_it_refuses_to_clobber_an_existing_account(self):
         from io import StringIO
@@ -373,7 +378,9 @@ class CreateAdminCommandTests(TestCase):
 
         with self.assertRaises(CommandError):
             call_command("create_admin", "--email", "taken@uni.test",
-                         "--name", "X", stdout=StringIO())
+                         "--name", "X",
+                         "--department", "Software Engineering",
+                         stdout=StringIO())
 
 
 class AdminCannotBypassTheEndorsementFlowTests(TestCase):
@@ -415,7 +422,7 @@ class AdminCannotBypassTheEndorsementFlowTests(TestCase):
         self.assertFalse(inline.has_change_permission(None))
         self.assertFalse(inline.has_add_permission(None))
         self.assertFalse(inline.has_delete_permission(None))
-        for field in ("approved_level", "review_status"):
+        for field in ("skill", "review_status"):
             with self.subTest(field=field):
                 self.assertIn(field, inline.readonly_fields)
 

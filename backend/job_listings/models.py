@@ -4,7 +4,7 @@ from django.db.models import Q
 
 from config.sanitization import sanitize_html, sanitize_text
 
-from accounts.models import Company, Student, StudentSkill
+from accounts.models import Company, Student
 from scrape_jobs import pagination
 from scrape_jobs.models import JobCategory, JobTitle, Skill
 
@@ -160,11 +160,6 @@ class JobSkill(models.Model):
         GEMINI_STACKOVERFLOW = ('GEMINI_STACKOVERFLOW',
                                 'Gemini extraction, Stack Overflow verified')
 
-    class RequiredLevelSource(models.TextChoices):
-        NOT_STATED = 'NOT_STATED', 'Not stated in advert'
-        EXPLICIT_TEXT = 'EXPLICIT_TEXT', 'Explicit advert wording'
-        MANUAL = 'MANUAL', 'Set by employer or reviewer'
-
     class RequirementStatus(models.TextChoices):
         REQUIRED = 'REQUIRED', 'Required'
         PREFERRED = 'PREFERRED', 'Preferred'
@@ -185,9 +180,7 @@ class JobSkill(models.Model):
     importance_level = models.CharField(max_length=10,
                                         choices=ImportanceLevel.choices,
                                         default=ImportanceLevel.MEDIUM)
-    # How the advert relates the skill to the role. This is independent from
-    # proficiency: a preferred skill can ask for advanced knowledge, while a
-    # required skill may only need a basic grasp. Existing and manually-added
+    # How the advert relates the skill to the role. Existing and manually-added
     # requirements default to REQUIRED for backwards compatibility.
     requirement_status = models.CharField(
         max_length=20, choices=RequirementStatus.choices,
@@ -199,30 +192,6 @@ class JobSkill(models.Model):
     # relationship without pretending they were one quote.
     relationship_evidence = models.CharField(
         max_length=500, blank=True, default='', db_default='')
-    # The proficiency the advert asks for, which the match score weighs against
-    # StudentSkill.skill_level. Deliberately separate from importance_level:
-    # how much a skill matters to the role and how good you have to be at it
-    # are different questions, and an advert can want a beginner-level grasp of
-    # something critical.
-    #
-    # Choices come from StudentSkill so the two sides of the comparison cannot
-    # drift apart. Null means the advert asks for the skill but states no
-    # proficiency. It stays null so the system does not turn an assumption
-    # into employer evidence; matching evaluates null as Intermediate and the
-    # UI labels that level as assumed.
-    required_level   = models.CharField(max_length=20,
-                                        choices=StudentSkill.SkillLevel.choices,
-                                        null=True, blank=True, default=None)
-    required_level_source = models.CharField(
-        max_length=20, choices=RequiredLevelSource.choices,
-        default=RequiredLevelSource.NOT_STATED)
-    # Exact plain-text excerpt supporting an extracted proficiency. Kept
-    # separately from matched_text because "Python" proves the skill exists
-    # while "advanced proficiency in Python" proves a level. Manual and
-    # unstated levels intentionally leave this blank.
-    required_level_evidence = models.CharField(
-        max_length=500, blank=True, default='', db_default='')
-
     class Meta:
         unique_together = ('job', 'skill')
 
@@ -332,7 +301,7 @@ class JobApplication(models.Model):
     #
     # Plain JSON, not foreign keys, precisely so nothing downstream can change
     # it. Shape:
-    #   {"skills": [{"skill_id", "skill_name", "skill_level"}],
+    #   {"skills": [{"skill_id", "skill_name", "held", "verified"}],
     #    "education": [str], "experience": [str], "captured_at": iso8601}
     applicant_snapshot = models.JSONField(default=dict, blank=True)
     # Legacy. CVs are no longer stored: they are parsed once and deleted, and

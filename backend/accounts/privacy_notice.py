@@ -28,6 +28,9 @@ from datetime import date
 
 from django.conf import settings
 
+# 1.7 stops recording skill levels. Students choose skills only, and a grade is
+# used solely to tell whether a subject was completed.
+#
 # 1.6 separates resume-processing consent from the student's accuracy
 # declaration and requires an explicit proficiency selection for every skill
 # the student keeps.
@@ -49,15 +52,24 @@ from django.conf import settings
 # document function asks for its acknowledgement at the point of use and
 # records it against whatever version is current, so the next upload is itself
 # the re-acknowledgement.
-CURRENT_VERSION = "1.6"
+CURRENT_VERSION = "1.7"
 
-RESUME_ACCURACY_DECLARATION_VERSION = "1.0"
-RESUME_ACCURACY_DECLARATION = (
+# The wording 1.6 was published with. Kept so that version still reads as it did
+# when students agreed to it.
+_RESUME_ACCURACY_DECLARATION_1_0 = (
     "I confirm that the skills I selected and the proficiency levels I "
     "declared are accurate to the best of my knowledge. I understand that "
     "this information is self-declared and may be used for skill-gap "
     "analysis, learning recommendations and job recommendations. I can "
     "correct this information later."
+)
+
+RESUME_ACCURACY_DECLARATION_VERSION = "1.1"
+RESUME_ACCURACY_DECLARATION = (
+    "I confirm that the skills I selected are accurate to the best of my "
+    "knowledge. I understand that this information is self-declared and may "
+    "be used for skill-gap analysis, learning recommendations and job "
+    "recommendations. I can correct this information later."
 )
 
 # Shown on the sign-up screen above the consent checkboxes. Kept short on
@@ -1222,8 +1234,8 @@ def _separate_resume_declaration(notice):
             "information I confirm will be retained and used for my profile and "
             "recommendations."
         ),
-        "accuracy_declaration": RESUME_ACCURACY_DECLARATION,
-        "accuracy_declaration_version": RESUME_ACCURACY_DECLARATION_VERSION,
+        "accuracy_declaration": _RESUME_ACCURACY_DECLARATION_1_0,
+        "accuracy_declaration_version": "1.0",
     }
 
     for section in updated["sections"]:
@@ -1243,6 +1255,83 @@ def _separate_resume_declaration(notice):
 
 
 NOTICES["1.6"] = _separate_resume_declaration(NOTICES["1.5"])
+
+
+def _remove_skill_levels(notice):
+    """1.7: skills are held or not held, and no level is recorded."""
+    import copy
+
+    updated = copy.deepcopy(notice)
+    updated["version"] = "1.7"
+    updated["effective_date"] = date(2026, 12, 29)
+
+    # (1.6 wording, 1.7 wording). Each must match, so a later edit to an
+    # earlier version cannot silently leave a promise about levels behind.
+    replacements = [
+        ("You choose Beginner, Intermediate or Advanced for every recognised "
+         "skill you keep, then separately confirm that those self-declared "
+         "claims are accurate",
+         "You choose which recognised skills to keep, then separately confirm "
+         "that those self-declared claims are accurate"),
+        ("The skills and levels you choose are self-declared.",
+         "The skills you choose are self-declared."),
+        ("using the skills and levels I declare from it",
+         "using the skills I declare from it"),
+        ("skills and skill levels;", "skills;"),
+        ("only after the student confirms them and their levels.",
+         "only after the student confirms them."),
+        ("MomentumQuest keeps the skills and levels you select.",
+         "MomentumQuest keeps the skills you select."),
+        ("the catalogue skills recognised from it, the levels you confirm and "
+         "the consent record",
+         "the catalogue skills you confirm from it and the consent record"),
+        ("you choose the skills and levels that you believe it represents.",
+         "you choose the skills that you believe it represents."),
+        ("your completion of the course, or the skill level you selected.",
+         "or your completion of the course."),
+        ("the student must explicitly select a proficiency for every retained "
+         "skill and separately declare that the selected skills and levels are "
+         "accurate",
+         "the student must review which skills to keep and separately declare "
+         "that the selected skills are accurate"),
+        ("You remove incorrect suggestions and explicitly choose Beginner, "
+         "Intermediate or Advanced for every skill you keep. Confirmed skills "
+         "and levels are self-declared",
+         "You remove incorrect suggestions and keep the skills you have. "
+         "Confirmed skills are self-declared"),
+        (_RESUME_ACCURACY_DECLARATION_1_0, RESUME_ACCURACY_DECLARATION),
+        ("From a transcript, MomentumQuest keeps the subject codes, grades and "
+         "skills recognised from them.",
+         "From a transcript, MomentumQuest keeps the subject codes, grades and "
+         "skills recognised from them. A grade is used only to tell whether "
+         "you completed the subject; it is not treated as a measure of your "
+         "skill."),
+    ]
+    used = set()
+
+    def rewrite(value):
+        if isinstance(value, dict):
+            return {key: rewrite(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [rewrite(item) for item in value]
+        if isinstance(value, str):
+            for old, new in replacements:
+                if old in value:
+                    used.add(old)
+                    value = value.replace(old, new)
+        return value
+
+    updated = rewrite(updated)
+    unmatched = [old for old, _new in replacements if old not in used]
+    if unmatched:
+        raise ValueError(f"Notice 1.7 wording not found in 1.6: {unmatched}")
+
+    updated["resume_notice"]["accuracy_declaration_version"] = (
+        RESUME_ACCURACY_DECLARATION_VERSION)
+    return updated
+
+
+NOTICES["1.7"] = _remove_skill_levels(NOTICES["1.6"])
 
 
 def get_notice(version=None):

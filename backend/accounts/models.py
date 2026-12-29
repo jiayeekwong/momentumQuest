@@ -328,26 +328,25 @@ class SkillGap(models.Model):
 
 
 class StudentSkill(models.Model):
-    class SkillLevel(models.TextChoices):
-        BEGINNER     = 'BEGINNER',     'Beginner'
-        INTERMEDIATE = 'INTERMEDIATE', 'Intermediate'
-        ADVANCED     = 'ADVANCED',     'Advanced'
+    """A skill the student holds. Presence only: no proficiency is recorded.
+
+    Adverts rarely state how good a candidate must be, and an exam grade is
+    not a measure of skill, so there is nothing reliable to compare on either
+    side.
+    """
 
     student     = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='student_skills')
     skill       = models.ForeignKey('scrape_jobs.Skill', on_delete=models.CASCADE, related_name='student_skills')
-    # Every source must provide a level explicitly. A database default would
-    # turn an omitted student decision into a silent Beginner claim.
-    skill_level = models.CharField(max_length=20, choices=SkillLevel.choices)
 
     class Meta:
         unique_together = ('student', 'skill')
 
     def __str__(self):
-        return f"{self.student.student_name} — {self.skill.skill_name} ({self.skill_level})"
+        return f"{self.student.student_name} — {self.skill.skill_name}"
 
 
 class StudentSkillEvent(models.Model):
-    """Append-only history of a student's materialized skill level.
+    """Append-only history of the skills a student gains and loses.
 
     ``StudentSkill`` remains the materialized current answer used everywhere
     else. This row records only genuine transitions so the skill-gap page can
@@ -357,11 +356,9 @@ class StudentSkillEvent(models.Model):
     """
 
     class ChangeType(models.TextChoices):
-        BASELINE   = 'BASELINE',   'Tracking started'
-        ACQUIRED   = 'ACQUIRED',   'Skill acquired'
-        UPGRADED   = 'UPGRADED',   'Level upgraded'
-        DOWNGRADED = 'DOWNGRADED', 'Level adjusted down'
-        REMOVED    = 'REMOVED',    'Skill removed'
+        BASELINE = 'BASELINE', 'Tracking started'
+        ACQUIRED = 'ACQUIRED', 'Skill acquired'
+        REMOVED  = 'REMOVED',  'Skill removed'
 
     class Source(models.TextChoices):
         BASELINE = 'BASELINE', 'Existing portfolio baseline'
@@ -375,10 +372,6 @@ class StudentSkillEvent(models.Model):
         'scrape_jobs.Skill', on_delete=models.SET_NULL, null=True, blank=True,
         related_name='student_skill_events')
     skill_name = models.CharField(max_length=255)
-    previous_level = models.CharField(
-        max_length=20, choices=StudentSkill.SkillLevel.choices, blank=True)
-    new_level = models.CharField(
-        max_length=20, choices=StudentSkill.SkillLevel.choices, blank=True)
     change_type = models.CharField(max_length=20, choices=ChangeType.choices)
     source = models.CharField(max_length=30, choices=Source.choices)
     occurred_at = models.DateTimeField(auto_now_add=True)
@@ -391,41 +384,19 @@ class StudentSkillEvent(models.Model):
         ]
 
     @classmethod
-    def record_change(cls, *, student, skill, previous_level, new_level,
-                      source):
-        """Record one real transition and return it; identical levels are no-op."""
-        previous_level = previous_level or ''
-        new_level = new_level or ''
-        if previous_level == new_level:
-            return None
-
-        rank = {
-            StudentSkill.SkillLevel.BEGINNER: 1,
-            StudentSkill.SkillLevel.INTERMEDIATE: 2,
-            StudentSkill.SkillLevel.ADVANCED: 3,
-        }
-        if not previous_level:
-            change_type = cls.ChangeType.ACQUIRED
-        elif not new_level:
-            change_type = cls.ChangeType.REMOVED
-        elif rank.get(new_level, 0) > rank.get(previous_level, 0):
-            change_type = cls.ChangeType.UPGRADED
-        else:
-            change_type = cls.ChangeType.DOWNGRADED
-
+    def record_change(cls, *, student, skill, change_type, source):
+        """Record one real transition and return it."""
         return cls.objects.create(
             student=student,
             skill=skill,
             skill_name=skill.skill_name,
-            previous_level=previous_level,
-            new_level=new_level,
             change_type=change_type,
             source=source,
         )
 
     def __str__(self):
         return (f"{self.student.student_name} - {self.skill_name}: "
-                f"{self.previous_level or 'none'} -> {self.new_level or 'none'}")
+                f"{self.get_change_type_display()}")
 
 
 class UserConsent(models.Model):

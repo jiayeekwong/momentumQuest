@@ -62,11 +62,7 @@ def _recalculate_skills_for(student):
     """Re-derive the student's skills now that some evidence is withdrawn.
 
     Delegates to resources.skill_evidence, which is the single authority on
-    what level each skill is currently supported at. This used to be a second,
-    boolean-only implementation living here: it could drop a skill whose
-    evidence had gone entirely, but not *lower* one whose remaining evidence
-    supported less -- so withdrawing an Advanced certificate left the student
-    at Advanced on the strength of a Beginner one.
+    which skills the student's evidence currently supports.
 
     Skills with no recorded provenance are outside the scope of this mechanism
     and are left alone; see evidenced_skill_ids.

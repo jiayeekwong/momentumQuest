@@ -747,7 +747,7 @@ class StudentSkillSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StudentSkill
-        fields = ['skill_name', 'skill_level']
+        fields = ['skill_name']
 
 
 class UserConsentSerializer(serializers.ModelSerializer):

@@ -350,7 +350,7 @@ class SkillGapTests(TestCase):
 
         # Student holds Python only.
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='ADVANCED')
+            student=cls.student, skill=cls.python)
 
         # Six adverts on the target Market Role clears MIN_LISTINGS_FOR_TARGET.
         for index in range(6):
@@ -465,7 +465,7 @@ class SkillGapTests(TestCase):
 
     def test_student_skills_outside_critical_list_still_returned(self):
         extra = Skill.objects.create(skill_name='Photoshop')
-        StudentSkill.objects.create(student=self.student, skill=extra, skill_level='BEGINNER')
+        StudentSkill.objects.create(student=self.student, skill=extra)
         StudentTargetRole.objects.create(
             student=self.student, market_role=self.role)
 
@@ -496,7 +496,7 @@ class SkillGapTests(TestCase):
         for listing in JobListing.objects.filter(market_role=self.role)[:3]:
             JobSkill.objects.create(job=listing, skill=teamwork)
         StudentSkill.objects.create(
-            student=self.student, skill=teamwork, skill_level='INTERMEDIATE')
+            student=self.student, skill=teamwork)
         StudentTargetRole.objects.create(
             student=self.student, market_role=self.role)
 
@@ -504,7 +504,6 @@ class SkillGapTests(TestCase):
                    if r['skill'] == 'Teamwork')
 
         self.assertTrue(row['held'])
-        self.assertEqual(row['skill_level'], 'INTERMEDIATE')
         self.assertEqual(row['demand_percentage'], 50.0)
 
     def test_match_percentage_ignores_soft_skills(self):
@@ -514,7 +513,7 @@ class SkillGapTests(TestCase):
         for listing in JobListing.objects.filter(market_role=self.role):
             JobSkill.objects.create(job=listing, skill=communication)
         StudentSkill.objects.create(
-            student=self.student, skill=communication, skill_level='ADVANCED')
+            student=self.student, skill=communication)
         StudentTargetRole.objects.create(
             student=self.student, market_role=self.role)
 
@@ -530,7 +529,7 @@ class SkillGapTests(TestCase):
         for listing in JobListing.objects.filter(market_role=self.role):
             JobSkill.objects.create(job=listing, skill=communication)
         StudentSkill.objects.create(
-            student=self.student, skill=communication, skill_level='ADVANCED')
+            student=self.student, skill=communication)
         StudentTargetRole.objects.create(
             student=self.student, market_role=self.role)
 
@@ -591,7 +590,7 @@ class BroadAreaSkillGapTests(TestCase):
         cls.python = Skill.objects.create(skill_name='Python')
         cls.react = Skill.objects.create(skill_name='React')
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='ADVANCED')
+            student=cls.student, skill=cls.python)
 
         for index in range(6):
             listing = JobListing.objects.create(
@@ -758,9 +757,8 @@ class SkillProgressApiTests(APITestCase):
         JobSkill.objects.create(job=software_job, skill=self.python)
         JobSkill.objects.create(job=data_job, skill=self.sql)
 
-        apply_skills(self.student, {self.python: "BEGINNER"})
-        apply_skills(self.student, {self.python: "ADVANCED"})
-        apply_skills(self.student, {self.sql: "INTERMEDIATE"})
+        apply_skills(self.student, [self.python])
+        apply_skills(self.student, [self.sql])
 
     def test_without_a_target_returns_history_for_all_possessed_skills(self):
         response = self.client.get('/api/dashboard/skill-progress/')
@@ -783,7 +781,6 @@ class SkillProgressApiTests(APITestCase):
         self.assertEqual(response.data['summary'], {
             'skills_in_scope': 1,
             'new_skills': 1,
-            'level_upgrades': 1,
         })
         self.assertEqual(
             {event['skill_name'] for event in response.data['events']},
@@ -796,7 +793,7 @@ class SkillProgressApiTests(APITestCase):
         other = Student.objects.create(
             user=other_user, student_name="Other Student")
         other_skill = Skill.objects.create(skill_name="Rust")
-        apply_skills(other, {other_skill: "ADVANCED"})
+        apply_skills(other, [other_skill])
 
         response = self.client.get('/api/dashboard/skill-progress/')
 
@@ -865,7 +862,7 @@ class SkillGapSnapshotTests(TestCase):
     def test_acquiring_a_skill_closes_the_gap_without_deleting_it(self):
         refresh_skill_gaps(self.student)
         StudentSkill.objects.create(
-            student=self.student, skill=self.python, skill_level="INTERMEDIATE")
+            student=self.student, skill=self.python)
 
         opened, closed, reopened = refresh_skill_gaps(self.student)
 
@@ -1049,8 +1046,7 @@ class SkillGapRefreshTriggerTests(TestCase):
                 market_role=self.role,
                 classification_method='EXACT_MARKET_ROLE')
             JobSkill.objects.create(
-                job=listing, skill=self.python,
-                required_level='INTERMEDIATE')
+                job=listing, skill=self.python)
 
     def test_validating_a_skill_closes_the_gap_immediately(self):
         # The gap exists first...
@@ -1061,7 +1057,7 @@ class SkillGapRefreshTriggerTests(TestCase):
                 status=SkillGap.Status.OPEN).exists())
 
         # ...and apply_skills closes it without any scheduled job running.
-        apply_skills(self.student, {self.python: 'ADVANCED'})
+        apply_skills(self.student, [self.python])
 
         row = SkillGap.objects.get(student=self.student, skill=self.python)
         self.assertEqual(row.status, SkillGap.Status.CLOSED)
@@ -1072,8 +1068,8 @@ class SkillGapRefreshTriggerTests(TestCase):
         JobSkill.objects.create(
             job=JobListing.objects.first(), skill=sql)
 
-        # Meets the adverts' requirement, so Python is genuinely closed.
-        apply_skills(self.student, {self.python: 'INTERMEDIATE'})
+        # Holding Python closes its gap; SQL stays open.
+        apply_skills(self.student, [self.python])
 
         open_skills = set(
             SkillGap.objects
@@ -1081,36 +1077,24 @@ class SkillGapRefreshTriggerTests(TestCase):
             .values_list('skill__skill_name', flat=True))
         self.assertEqual(open_skills, {'SQL'})
 
-    def test_holding_a_skill_below_the_required_level_keeps_the_gap_open(self):
-        """Holding a skill is not the same as being ready for it.
-
-        The adverts ask Intermediate Python. A student at Beginner used to be
-        counted as a full match and told the gap was closed, which is exactly
-        the flattery this change removes.
-        """
-        apply_skills(self.student, {self.python: 'BEGINNER'})
-
-        row = SkillGap.objects.get(student=self.student, skill=self.python)
-        self.assertEqual(row.status, SkillGap.Status.OPEN)
-
     def test_applying_nothing_new_does_not_touch_the_gaps(self):
         # The gap has to be opened while the skill is still missing; closing
         # it is what leaves a row behind to compare against.
         refresh_skill_gaps(self.student)
-        apply_skills(self.student, {self.python: 'ADVANCED'})
+        apply_skills(self.student, [self.python])
         before = SkillGap.objects.get(student=self.student, skill=self.python).updated_time
 
-        # Re-applying the same level is a no-op upstream, so nothing refreshes.
-        added, upgraded = apply_skills(self.student, {self.python: 'ADVANCED'})
+        # Re-applying a held skill is a no-op upstream, so nothing refreshes.
+        added = apply_skills(self.student, [self.python])
 
-        self.assertEqual((added, upgraded), (0, 0))
+        self.assertEqual(added, 0)
         after = SkillGap.objects.get(student=self.student, skill=self.python).updated_time
         self.assertEqual(before, after)
 
     def test_a_failing_refresh_never_breaks_the_skill_write(self):
         with patch('dashboard.skill_gap_snapshots.refresh_skill_gaps',
                    side_effect=RuntimeError('boom')):
-            added, upgraded = apply_skills(self.student, {self.python: 'ADVANCED'})
+            added = apply_skills(self.student, [self.python])
 
         self.assertEqual(added, 1)
         self.assertTrue(
@@ -1379,7 +1363,6 @@ class NotificationFeedTests(TestCase):
             verified_at=timezone.now())
         CertificateSkillEvidence.objects.create(
             certificate=certificate, skill=skill,
-            claimed_level="INTERMEDIATE",
             review_status=CertificateSkillEvidence.ReviewStatus.REJECTED)
 
         feed = self._feed()
@@ -1399,7 +1382,7 @@ class NotificationFeedTests(TestCase):
             verification_notes="Looks forged, escalate to registrar",
             verified_at=timezone.now())
         CertificateSkillEvidence.objects.create(
-            certificate=certificate, skill=skill, claimed_level="INTERMEDIATE",
+            certificate=certificate, skill=skill,
             review_status=CertificateSkillEvidence.ReviewStatus.REJECTED)
 
         self.assertNotIn("escalate to registrar", str(self._feed()))
@@ -1437,7 +1420,6 @@ class NotificationFeedTests(TestCase):
             verified_at=timezone.now() - timedelta(days=3))
         CertificateSkillEvidence.objects.create(
             certificate=certificate, skill=skill,
-            claimed_level="INTERMEDIATE", approved_level="INTERMEDIATE",
             review_status=CertificateSkillEvidence.ReviewStatus.APPROVED)
         JobApplication.objects.create(
             student=self.student, job=self.job,
@@ -1612,13 +1594,7 @@ class ApplicationStatusStampTests(TestCase):
 
 
 class ProficiencyAwareSkillGapTests(TestCase):
-    """Holding a skill is not the same as being ready for it.
-
-    The gap used to count a skill as matched the moment the student owned it
-    at any level, so a student with Beginner Python against an Advanced market
-    requirement read as a full match and was told nothing about the distance
-    they still had to travel.
-    """
+    """A skill is either held or it is a gap; no level is involved."""
 
     @classmethod
     def setUpTestData(cls):
@@ -1634,7 +1610,6 @@ class ProficiencyAwareSkillGapTests(TestCase):
         cls.sql = Skill.objects.create(skill_name='SQL', skill_category='Technical')
         cls.docker = Skill.objects.create(skill_name='Docker', skill_category='Technical')
 
-        # Python: mostly Advanced. SQL: mostly Intermediate. Docker: Beginner.
         for index in range(6):
             listing = JobListing.objects.create(
                 job_title=f'Data Analyst {index}',
@@ -1643,12 +1618,11 @@ class ProficiencyAwareSkillGapTests(TestCase):
                 source_type=JobListing.SourceType.SCRAPED,
                 source_url=f'https://example.test/prof/{index}')
             JobSkill.objects.create(
-                job=listing, skill=cls.python,
-                required_level='ADVANCED' if index >= 2 else 'INTERMEDIATE')
+                job=listing, skill=cls.python)
             JobSkill.objects.create(
-                job=listing, skill=cls.sql, required_level='INTERMEDIATE')
+                job=listing, skill=cls.sql)
             JobSkill.objects.create(
-                job=listing, skill=cls.docker, required_level='BEGINNER')
+                job=listing, skill=cls.docker)
 
         StudentTargetRole.objects.create(student=cls.student, market_role=cls.role)
 
@@ -1656,146 +1630,57 @@ class ProficiencyAwareSkillGapTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 
-    def hold(self, skill, level):
-        StudentSkill.objects.update_or_create(
-            student=self.student, skill=skill,
-            defaults={'skill_level': level})
+    def hold(self, *skills):
+        for skill in skills:
+            StudentSkill.objects.create(student=self.student, skill=skill)
 
-    def rows(self):
-        data = self.client.get('/api/dashboard/skill-gap/').data
-        by_skill = {row['skill']: row
-                    for row in data['matched_skills'] + data['missing_skills']}
-        return data, by_skill
+    def data(self):
+        return self.client.get('/api/dashboard/skill-gap/').data
 
-    def test_the_three_readiness_states(self):
-        self.hold(self.python, 'INTERMEDIATE')   # required ADVANCED
-        self.hold(self.sql, 'ADVANCED')          # required INTERMEDIATE
-        # Docker not held at all.
+    def test_a_skill_is_held_or_missing(self):
+        self.hold(self.python)
 
-        _data, rows = self.rows()
+        data = self.data()
 
-        self.assertEqual(rows['Python']['readiness_status'], 'DEVELOPING')
-        self.assertEqual(rows['SQL']['readiness_status'], 'MATCHED')
-        self.assertEqual(rows['Docker']['readiness_status'], 'MISSING')
+        self.assertEqual(
+            [(r['skill'], r['readiness_status']) for r in data['matched_skills']],
+            [('Python', 'MATCHED')])
+        self.assertEqual(
+            {(r['skill'], r['readiness_status']) for r in data['missing_skills']},
+            {('SQL', 'MISSING'), ('Docker', 'MISSING')})
 
-    def test_each_row_reports_both_levels(self):
-        self.hold(self.python, 'INTERMEDIATE')
+    def test_no_level_is_reported(self):
+        self.hold(self.python)
 
-        _data, rows = self.rows()
+        for row in self.data()['matched_skills'] + self.data()['missing_skills']:
+            for key in ('required_level', 'student_level', 'skill_level',
+                        'level_distribution'):
+                self.assertNotIn(key, row)
 
-        self.assertEqual(rows['Python']['required_level'], 'ADVANCED')
-        self.assertFalse(rows['Python']['required_level_assumed'])
-        self.assertEqual(rows['Python']['student_level'], 'INTERMEDIATE')
-        self.assertIsNone(rows['Docker']['student_level'])
+    def test_match_percentage_is_the_share_of_skills_held(self):
+        self.hold(self.python, self.sql)
 
-    def test_the_required_level_is_the_most_common_not_the_highest(self):
-        """One Advanced posting among many Intermediate ones does not make
-        Advanced the market requirement."""
-        _data, rows = self.rows()
-
-        self.assertEqual(rows['SQL']['required_level'], 'INTERMEDIATE')
-        self.assertEqual(rows['SQL']['level_distribution'], {'INTERMEDIATE': 6})
-
-    def test_the_distribution_is_returned_so_the_figure_can_be_checked(self):
-        _data, rows = self.rows()
-
-        self.assertEqual(rows['Python']['level_distribution'],
-                         {'INTERMEDIATE': 2, 'ADVANCED': 4})
-
-    def test_unstated_levels_use_skill_presence_only(self):
-        JobSkill.objects.filter(skill=self.docker).update(required_level=None)
-        self.hold(self.docker, 'BEGINNER')
-
-        _data, rows = self.rows()
-
-        self.assertIsNone(rows['Docker']['required_level'])
-        self.assertFalse(rows['Docker']['required_level_assumed'])
-        self.assertEqual(rows['Docker']['level_distribution'],
-                         {'UNSPECIFIED': 6})
-        self.assertEqual(rows['Docker']['readiness_status'], 'MATCHED')
-
-    def test_effective_level_tie_prefers_the_higher_explicit_level(self):
-        links = list(JobSkill.objects.filter(skill=self.python).order_by('id'))
-        for link in links[:3]:
-            link.required_level = None
-            link.save(update_fields=['required_level'])
-        for link in links[3:]:
-            link.required_level = 'ADVANCED'
-            link.save(update_fields=['required_level'])
-
-        _data, rows = self.rows()
-
-        self.assertEqual(rows['Python']['required_level'], 'ADVANCED')
-        self.assertFalse(rows['Python']['required_level_assumed'])
-        self.assertEqual(rows['Python']['level_distribution'],
-                         {'UNSPECIFIED': 3, 'ADVANCED': 3})
-
-    def test_a_developing_skill_is_both_held_and_still_a_gap(self):
-        self.hold(self.python, 'BEGINNER')
-
-        data, _rows = self.rows()
-
-        self.assertIn('Python', [row['skill'] for row in data['matched_skills']])
-        self.assertIn('Python', [row['skill'] for row in data['missing_skills']])
-
-    def test_match_percentage_uses_the_proficiency_formula(self):
-        """min(student, required) / required, summed -- the same formula the
-        job recommendations use, so the two numbers are comparable."""
-        self.hold(self.python, 'INTERMEDIATE')   # 2 of 3
-        self.hold(self.sql, 'ADVANCED')          # 2 of 2 (capped)
-        self.hold(self.docker, 'BEGINNER')       # 1 of 1
-
-        data, _rows = self.rows()
-
-        # achieved 2+2+1 = 5, required 3+2+1 = 6
-        self.assertEqual(data['match_percentage'], round(5 / 6 * 100))
+        self.assertEqual(self.data()['match_percentage'], 67)
 
     def test_a_student_holding_nothing_scores_zero(self):
-        data, _rows = self.rows()
+        self.assertEqual(self.data()['match_percentage'], 0)
 
-        self.assertEqual(data['match_percentage'], 0)
+    def test_holding_every_skill_scores_one_hundred(self):
+        self.hold(self.python, self.sql, self.docker)
 
-    def test_meeting_every_requirement_scores_one_hundred(self):
-        self.hold(self.python, 'ADVANCED')
-        self.hold(self.sql, 'INTERMEDIATE')
-        self.hold(self.docker, 'BEGINNER')
-
-        data, _rows = self.rows()
-
-        self.assertEqual(data['match_percentage'], 100)
-
-    def test_exceeding_a_requirement_does_not_score_above_one_hundred(self):
-        self.hold(self.python, 'ADVANCED')
-        self.hold(self.sql, 'ADVANCED')
-        self.hold(self.docker, 'ADVANCED')
-
-        data, _rows = self.rows()
-
-        self.assertEqual(data['match_percentage'], 100)
+        self.assertEqual(self.data()['match_percentage'], 100)
 
     def test_the_gap_and_the_job_match_agree(self):
-        """Both sides of the platform must weigh a level the same way, or the
-        student sees two incomparable percentages for the same skills."""
-        from job_listings.matching import match_score, student_skill_levels
+        """With only required skills, both pages must show the same figure."""
+        from job_listings.matching import match_score, student_skill_ids
 
-        self.hold(self.python, 'INTERMEDIATE')
-        self.hold(self.sql, 'ADVANCED')
-        self.hold(self.docker, 'BEGINNER')
+        self.hold(self.python, self.sql)
+        listing = JobListing.objects.get(
+            source_url='https://example.test/prof/0')
 
-        # Named explicitly rather than taken from .first(): the default
-        # ordering is newest-first, so "the first advert" is not the one this
-        # test means. This advert asks Intermediate Python, where the role as
-        # a whole asks Advanced -- the formula is shared even though the
-        # requirement differs.
-        listing = (JobListing.objects
-                   .filter(source_url='https://example.test/prof/0')
-                   .prefetch_related('job_skills')
-                   .get())
-        job_percentage = match_score(listing, student_skill_levels(self.student))
-
-        self.assertEqual(job_percentage, 100)
-        data, _rows = self.rows()
-        self.assertLess(data['match_percentage'], 100)
+        self.assertEqual(
+            match_score(listing, student_skill_ids(self.student)),
+            self.data()['match_percentage'])
 
 
 class LiveMarketScopeTests(TestCase):

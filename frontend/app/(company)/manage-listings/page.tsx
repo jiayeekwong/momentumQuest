@@ -33,7 +33,6 @@ interface ListingDetail {
   closing_date: string | null;
   status: string;
   required_skills: string[];
-  required_skill_levels: { skill: string; required_level: SkillLevel | null }[];
 }
 
 interface JobCategory { id: number; category_name: string; }
@@ -44,21 +43,6 @@ const statusVariants: Record<string, 'success' | 'neutral' | 'warning'> = {
 
 const workModes = ['On-site', 'Hybrid', 'Remote'];
 const experienceLevels = ['Entry Level', 'Mid Level', 'Senior Level', 'Internship'];
-
-// Mirrors accounts.StudentSkill.SkillLevel — the scale the match score weighs
-// a candidate's proficiency on.
-type SkillLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
-
-interface RequiredSkill {
-  name: string;
-  level: SkillLevel | null;
-}
-
-const SKILL_LEVELS: { value: SkillLevel; label: string }[] = [
-  { value: 'BEGINNER',     label: 'Beginner' },
-  { value: 'INTERMEDIATE', label: 'Intermediate' },
-  { value: 'ADVANCED',     label: 'Advanced' },
-];
 
 export default function ManageListingsPage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -84,9 +68,8 @@ export default function ManageListingsPage() {
   const [eExperience, setEExperience] = useState('');
   const [eClosing, setEClosing] = useState('');
   const [eDescription, setEDescription] = useState('');
-  const [eSkills, setESkills] = useState<RequiredSkill[]>([]);
+  const [eSkills, setESkills] = useState<string[]>([]);
   const [eSkillInput, setESkillInput] = useState('');
-  const [eSkillLevel, setESkillLevel] = useState<SkillLevel>('INTERMEDIATE');
 
   const skillInputRef = useRef<HTMLInputElement>(null);
 
@@ -126,14 +109,7 @@ export default function ManageListingsPage() {
       setEExperience(detail.experience_level);
       setEClosing(detail.closing_date ?? '');
       setEDescription(detail.description);
-      // Read the levels the listing actually holds, so saving preserves them
-      // instead of resetting every requirement to the default.
-      setESkills(
-        (detail.required_skill_levels ?? []).map(row => ({
-          name: row.skill,
-          level: row.required_level,
-        }))
-      );
+      setESkills(detail.required_skills ?? []);
     } catch {
       setEditError('Failed to load listing details.');
     } finally {
@@ -150,8 +126,8 @@ export default function ManageListingsPage() {
 
   const addSkill = () => {
     const trimmed = eSkillInput.trim();
-    if (!trimmed || eSkills.some(s => s.name.toLowerCase() === trimmed.toLowerCase())) return;
-    setESkills(prev => [...prev, { name: trimmed, level: eSkillLevel }]);
+    if (!trimmed || eSkills.some(s => s.toLowerCase() === trimmed.toLowerCase())) return;
+    setESkills(prev => [...prev, trimmed]);
     setESkillInput('');
     skillInputRef.current?.focus();
   };
@@ -167,7 +143,7 @@ export default function ManageListingsPage() {
       work_mode:        eWorkMode,
       experience_level: eExperience,
       closing_date:     eClosing || null,
-      required_skills:  eSkills.map(s => ({ name: s.name, level: s.level })),
+      required_skills:  eSkills,
     };
     if (eCategoryId) payload.category = Number(eCategoryId);
     if (eSalaryMin)  payload.salary_min = Number(eSalaryMin);
@@ -401,37 +377,15 @@ export default function ManageListingsPage() {
                         placeholder="Type a skill and press Enter"
                         className="flex-1 h-10 px-3 bg-white border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
-                      <select value={eSkillLevel} onChange={e => setESkillLevel(e.target.value as SkillLevel)}
-                        aria-label="Required proficiency for the next skill"
-                        className="h-10 px-3 bg-white border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
-                        {SKILL_LEVELS.map(level => (
-                          <option key={level.value} value={level.value}>{level.label}</option>
-                        ))}
-                      </select>
                       <Button type="button" variant="outline" size="sm" className="h-10" onClick={addSkill}>
                         <Plus size={16} />
                       </Button>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {eSkills.map(skill => (
-                        <span key={skill.name} className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 bg-indigo-50 text-primary rounded-full text-xs font-bold">
-                          {skill.name}
-                          <select
-                            value={skill.level ?? ''}
-                            onChange={e => setESkills(prev => prev.map(s =>
-                              s.name === skill.name
-                                ? { ...s, level: e.target.value
-                                  ? e.target.value as SkillLevel : null }
-                                : s))}
-                            aria-label={`Required proficiency for ${skill.name}`}
-                            className="bg-transparent text-[10px] font-black uppercase tracking-wider focus:outline-none cursor-pointer"
-                          >
-                            <option value="">Not stated</option>
-                            {SKILL_LEVELS.map(level => (
-                              <option key={level.value} value={level.value}>{level.label}</option>
-                            ))}
-                          </select>
-                          <button type="button" onClick={() => setESkills(prev => prev.filter(s => s.name !== skill.name))}
+                        <span key={skill} className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 bg-indigo-50 text-primary rounded-full text-xs font-bold">
+                          {skill}
+                          <button type="button" onClick={() => setESkills(prev => prev.filter(s => s !== skill))}
                             className="hover:text-danger">
                             <X size={11} />
                           </button>

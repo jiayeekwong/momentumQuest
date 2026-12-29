@@ -23,9 +23,9 @@ from scrape_jobs.models import Skill
 
 from .matching import (
     match_score,
-    proficiency_value,
     requirement_status_weight,
-    student_skill_levels,
+    snapshot_skill_ids,
+    student_skill_ids,
 )
 
 from .expiry import (
@@ -245,8 +245,8 @@ class StudentApplicationListTests(TestCase):
 class MatchScoreFormulaTests(TestCase):
     """The documented formula, clause by clause.
 
-    Job Matching % = (total matched skill score / total required skill score) x 100
-    Beginner = 1, Intermediate = 2, Advanced = 3.
+    Job Matching % = (weight of held skills / weight of requested skills) x 100
+    Required = 1, Preferred = 0.5, Role-implied = 0.25.
     """
 
     @classmethod
@@ -257,141 +257,64 @@ class MatchScoreFormulaTests(TestCase):
         cls.student = Student.objects.create(user=cls.user, student_name='Matcher')
         cls.python = Skill.objects.create(skill_name='Python')
         cls.sql = Skill.objects.create(skill_name='SQL')
+        cls.communication = Skill.objects.create(
+            skill_name='Communication', skill_category='Soft Skill')
 
-    def _job(self, requirements):
+    def _job(self, *requirements):
         job = JobListing.objects.create(job_title='Analyst')
-        for requirement in requirements:
-            skill, level, *relationship = requirement
+        for skill, status in requirements:
             JobSkill.objects.create(
-                job=job,
-                skill=skill,
-                required_level=level,
-                requirement_status=(
-                    relationship[0] if relationship
-                    else JobSkill.RequirementStatus.REQUIRED
-                ),
-            )
+                job=job, skill=skill, requirement_status=status)
         return job
 
-    def _hold(self, skill, level):
-        StudentSkill.objects.update_or_create(
-            student=self.student, skill=skill, defaults={'skill_level': level})
+    def _hold(self, *skills):
+        for skill in skills:
+            StudentSkill.objects.create(student=self.student, skill=skill)
 
     def _score(self, job):
-        return match_score(job, student_skill_levels(self.student))
-
-    def test_proficiency_values_match_the_specification(self):
-        self.assertEqual(proficiency_value('BEGINNER'), 1)
-        self.assertEqual(proficiency_value('INTERMEDIATE'), 2)
-        self.assertEqual(proficiency_value('ADVANCED'), 3)
+        return match_score(job, student_skill_ids(self.student))
 
     def test_requirement_relationships_have_decreasing_weight(self):
         self.assertEqual(requirement_status_weight('REQUIRED'), 1.0)
         self.assertEqual(requirement_status_weight('PREFERRED'), 0.5)
         self.assertEqual(requirement_status_weight('ROLE_IMPLIED'), 0.25)
 
-    def test_level_above_requirement_scores_full_not_extra(self):
-        # Advanced student, intermediate requirement: 2/2 = 100, not 3/2.
-        job = self._job([(self.python, 'INTERMEDIATE')])
-        self._hold(self.python, 'ADVANCED')
+    def test_each_required_skill_counts_equally(self):
+        job = self._job((self.python, 'REQUIRED'), (self.sql, 'REQUIRED'))
+        self._hold(self.sql)
+
+        self.assertEqual(self._score(job), 50)
+
+    def test_holding_every_skill_scores_one_hundred(self):
+        job = self._job((self.python, 'REQUIRED'), (self.sql, 'PREFERRED'))
+        self._hold(self.python, self.sql)
 
         self.assertEqual(self._score(job), 100)
 
-    def test_level_equal_to_requirement_scores_full(self):
-        job = self._job([(self.python, 'INTERMEDIATE')])
-        self._hold(self.python, 'INTERMEDIATE')
-
-        self.assertEqual(self._score(job), 100)
-
-    def test_level_below_requirement_scores_the_students_own_level(self):
-        # Beginner (1) against an Advanced (3) requirement: 1/3 = 33%.
-        job = self._job([(self.python, 'ADVANCED')])
-        self._hold(self.python, 'BEGINNER')
-
-        self.assertEqual(self._score(job), 33)
-
-    def test_missing_skill_scores_zero(self):
-        job = self._job([(self.python, 'ADVANCED')])
-
-        self.assertEqual(self._score(job), 0)
-
-    def test_scores_are_weighted_by_required_level_not_skill_count(self):
-        # Required total = 3 (Python ADVANCED) + 1 (SQL BEGINNER) = 4.
-        # Student holds SQL at INTERMEDIATE -> min(2, 1) = 1. Python -> 0.
-        job = self._job([(self.python, 'ADVANCED'), (self.sql, 'BEGINNER')])
-        self._hold(self.sql, 'INTERMEDIATE')
-
-        self.assertEqual(self._score(job), 25)
-
-    def test_full_match_across_several_skills(self):
-        job = self._job([(self.python, 'INTERMEDIATE'), (self.sql, 'BEGINNER')])
-        self._hold(self.python, 'ADVANCED')
-        self._hold(self.sql, 'BEGINNER')
-
-        self.assertEqual(self._score(job), 100)
+    def test_a_missing_skill_scores_zero(self):
+        self.assertEqual(self._score(self._job((self.python, 'REQUIRED'))), 0)
 
     def test_advert_with_no_skills_has_no_score(self):
         # None, not 0: "we cannot tell" must not read as "you match nothing".
-        self.assertIsNone(self._score(self._job([])))
-
-    def test_student_with_no_skills_scores_zero_not_null(self):
-        job = self._job([(self.python, 'INTERMEDIATE')])
-
-        self.assertEqual(match_score(job, {}), 0)
-
-    def test_unstated_level_uses_skill_presence_only(self):
-        job = self._job([(self.python, None)])
-        self._hold(self.python, 'BEGINNER')
-
-        self.assertEqual(self._score(job), 100)
-
-        self._hold(self.python, 'INTERMEDIATE')
-        self.assertEqual(self._score(job), 100)
-
-    def test_missing_unstated_skill_scores_zero(self):
-        job = self._job([(self.python, None)])
-
-        self.assertEqual(self._score(job), 0)
+        self.assertIsNone(self._score(self._job()))
 
     def test_preferred_skill_has_less_influence_than_required_skill(self):
-        # Required Python contributes 3 points; preferred SQL contributes 0.5.
-        job = self._job([
-            (self.python, 'ADVANCED', JobSkill.RequirementStatus.REQUIRED),
-            (self.sql, 'BEGINNER', JobSkill.RequirementStatus.PREFERRED),
-        ])
-        self._hold(self.sql, 'BEGINNER')
+        # Preferred SQL contributes 0.5 of a possible 1.5.
+        job = self._job((self.python, 'REQUIRED'), (self.sql, 'PREFERRED'))
+        self._hold(self.sql)
 
-        self.assertEqual(self._score(job), 14)
+        self.assertEqual(self._score(job), 33)
 
     def test_soft_skills_do_not_change_the_technical_match_score(self):
-        communication = Skill.objects.create(
-            skill_name='Communication', skill_category='Soft Skill')
-        job = self._job([
-            (self.python, 'INTERMEDIATE'),
-            (communication, None),
-        ])
-        self._hold(communication, 'ADVANCED')
+        job = self._job(
+            (self.python, 'REQUIRED'), (self.communication, 'REQUIRED'))
+        self._hold(self.communication)
 
         self.assertEqual(self._score(job), 0)
 
     def test_job_with_only_soft_skills_has_no_technical_score(self):
-        communication = Skill.objects.create(
-            skill_name='Communication', skill_category='Soft Skill')
-        job = self._job([(communication, None)])
-
-        self.assertIsNone(self._score(job))
-
-    def test_scraped_listings_default_to_not_stated(self):
-        job = JobListing.objects.create(
-            job_title='Scraped Role',
-            source_type=JobListing.SourceType.SCRAPED,
-            source_url='https://example.test/level-default')
-        relation = JobSkill.objects.create(job=job, skill=self.python)
-
-        self.assertIsNone(relation.required_level)
-        self.assertEqual(
-            relation.required_level_source,
-            JobSkill.RequiredLevelSource.NOT_STATED)
+        self.assertIsNone(
+            self._score(self._job((self.communication, 'REQUIRED'))))
 
 
 class MatchScoreIsTheSameOnBothSidesTests(TestCase):
@@ -415,10 +338,10 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
         cls.job = JobListing.objects.create(
             job_title='Data Analyst', company=cls.company,
             status=JobListing.Status.ACTIVE)
-        JobSkill.objects.create(job=cls.job, skill=python, required_level='ADVANCED')
-        JobSkill.objects.create(job=cls.job, skill=sql, required_level='BEGINNER')
+        JobSkill.objects.create(job=cls.job, skill=python)
+        JobSkill.objects.create(job=cls.job, skill=sql)
         StudentSkill.objects.create(
-            student=cls.student, skill=python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=python)
         cls.application = JobApplication.objects.create(
             student=cls.student, job=cls.job, cv_url='https://example.test/cv.pdf')
 
@@ -434,7 +357,7 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
         company_view = client.get('/api/job-listings/company/applications/').json()
         company_score = company_view[0]['match_score']
 
-        # Required total = 3 + 1 = 4. Matched = min(2,3) + 0 = 2. 2/4 = 50%.
+        # Python is held, SQL is not.
         self.assertEqual(student_score, 50)
         self.assertEqual(company_score, 50)
 
@@ -451,8 +374,7 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
             source_type=JobListing.SourceType.SCRAPED,
             source_url='https://example.test/scored')
         JobSkill.objects.create(
-            job=scraped, skill=Skill.objects.get(skill_name='Python'),
-            required_level='INTERMEDIATE')
+            job=scraped, skill=Skill.objects.get(skill_name='Python'))
 
         client = APIClient()
         client.force_authenticate(self.student_user)
@@ -462,42 +384,25 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
 
         self.assertEqual(row['match_score'], 100)
 
-    def test_scraped_feed_states_the_level_each_skill_is_wanted_at(self):
-        """The student page renders a per-skill verdict beside the score.
-
-        Without the required level it could only compare skill names, so a
-        student holding every skill at Beginner saw a green tick on each one
-        next to a 33% match. The two must be computed from the same numbers.
-        """
+    def test_scraped_feed_states_each_skills_relationship_and_no_level(self):
         scraped = JobListing.objects.create(
             job_title='Scraped Senior Analyst',
             source_type=JobListing.SourceType.SCRAPED,
             source_url='https://example.test/levels')
         JobSkill.objects.create(
-            job=scraped, skill=Skill.objects.get(skill_name='Python'),
-            required_level='ADVANCED')
+            job=scraped, skill=Skill.objects.get(skill_name='Python'))
 
-        client = APIClient()
-        client.force_authenticate(self.student_user)
         row = next(
-            row for row in client.get('/api/scrape-jobs/scraped/').json()
+            row for row in APIClient().get('/api/scrape-jobs/scraped/').json()
             if row['id'] == scraped.id)
 
         self.assertEqual(
-            row['required_skill_levels'],
-            [{
-                'skill': 'Python',
-                'required_level': 'ADVANCED',
-                'requirement_status': 'REQUIRED',
-            }],
-        )
-        # The student holds Python at INTERMEDIATE: min(2, 3) / 3 = 67%.
-        # A name-only tick would have called this skill fully met.
-        self.assertEqual(row['match_score'], 67)
+            row['skill_requirements'],
+            [{'skill': 'Python', 'requirement_status': 'REQUIRED'}])
 
 
-class RequiredSkillLevelWriteTests(TestCase):
-    """Companies can state the level they need; the old shape still works."""
+class RequiredSkillWriteTests(TestCase):
+    """Companies state how the role uses a skill; a bare name still works."""
 
     @classmethod
     def setUpTestData(cls):
@@ -518,30 +423,23 @@ class RequiredSkillLevelWriteTests(TestCase):
             'required_skills': required_skills,
         }, format='json')
 
-    def test_plain_string_is_accepted_without_inventing_a_level(self):
+    def test_a_plain_string_is_accepted_as_a_required_skill(self):
         response = self._post(['Python'])
 
         self.assertEqual(response.status_code, 201)
         relation = JobSkill.objects.get(job_id=response.json()['id'])
-        self.assertIsNone(relation.required_level)
-        self.assertEqual(
-            relation.required_level_source,
-            JobSkill.RequiredLevelSource.NOT_STATED)
+        self.assertEqual(relation.requirement_status,
+                         JobSkill.RequirementStatus.REQUIRED)
 
-    def test_level_can_be_stated_per_skill(self):
+    def test_a_level_from_an_older_client_is_ignored(self):
         response = self._post([{'name': 'Python', 'level': 'ADVANCED'}])
 
         self.assertEqual(response.status_code, 201)
-        relation = JobSkill.objects.get(job_id=response.json()['id'])
-        self.assertEqual(relation.required_level, 'ADVANCED')
-        self.assertEqual(
-            relation.required_level_source,
-            JobSkill.RequiredLevelSource.MANUAL)
+        self.assertNotIn('level', str(response.json().get('skill_requirements')))
 
     def test_requirement_relationship_can_be_stated_per_skill(self):
         response = self._post([{
             'name': 'Python',
-            'level': 'BEGINNER',
             'requirement_status': 'PREFERRED',
         }])
 
@@ -556,11 +454,6 @@ class RequiredSkillLevelWriteTests(TestCase):
             'name': 'Python',
             'requirement_status': 'MAYBE',
         }])
-
-        self.assertEqual(response.status_code, 400)
-
-    def test_unknown_level_is_rejected(self):
-        response = self._post([{'name': 'Python', 'level': 'GURU'}])
 
         self.assertEqual(response.status_code, 400)
 
@@ -599,19 +492,6 @@ class RequiredSkillLevelWriteTests(TestCase):
         self.assertFalse(JobListing.objects.filter(
             job_title='Backend Engineer').exists())
 
-    def test_editing_with_names_only_preserves_existing_levels(self):
-        created = self._post([{'name': 'Python', 'level': 'ADVANCED'}]).json()
-
-        # An older client (and the edit form until now) sends names only.
-        response = self.client.patch(
-            f"/api/job-listings/jobs/{created['id']}/",
-            {'required_skills': ['Python']}, format='json')
-
-        self.assertEqual(response.status_code, 200)
-        relation = JobSkill.objects.get(job_id=created['id'])
-        self.assertEqual(relation.required_level, 'ADVANCED',
-                         'a stated level must survive an edit that omits it')
-
     def test_editing_with_names_only_preserves_requirement_relationship(self):
         created = self._post([{
             'name': 'Python',
@@ -627,32 +507,6 @@ class RequiredSkillLevelWriteTests(TestCase):
         self.assertEqual(
             relation.requirement_status,
             JobSkill.RequirementStatus.PREFERRED)
-
-    def test_an_explicit_level_still_overrides_the_previous_one(self):
-        created = self._post([{'name': 'Python', 'level': 'ADVANCED'}]).json()
-
-        self.client.patch(
-            f"/api/job-listings/jobs/{created['id']}/",
-            {'required_skills': [{'name': 'Python', 'level': 'BEGINNER'}]},
-            format='json')
-
-        relation = JobSkill.objects.get(job_id=created['id'])
-        self.assertEqual(relation.required_level, 'BEGINNER')
-
-    def test_an_explicit_null_clears_a_previous_level(self):
-        created = self._post([{'name': 'Python', 'level': 'ADVANCED'}]).json()
-
-        self.client.patch(
-            f"/api/job-listings/jobs/{created['id']}/",
-            {'required_skills': [{'name': 'Python', 'level': None}]},
-            format='json')
-
-        relation = JobSkill.objects.get(job_id=created['id'])
-        self.assertIsNone(relation.required_level)
-        self.assertEqual(
-            relation.required_level_source,
-            JobSkill.RequiredLevelSource.NOT_STATED)
-
 
 class CompanyVisibilityTests(TestCase):
     """What an employer learns about an applicant, and what stays private.
@@ -684,9 +538,9 @@ class CompanyVisibilityTests(TestCase):
         cls.claimed_skill = Skill.objects.create(skill_name='Figma')
 
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.verified_skill, skill_level='ADVANCED')
+            student=cls.student, skill=cls.verified_skill)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.claimed_skill, skill_level='BEGINNER')
+            student=cls.student, skill=cls.claimed_skill)
 
         # Only the first skill has an approved certificate behind it. The file
         # path stands in for a document holding the student's IC.
@@ -697,15 +551,13 @@ class CompanyVisibilityTests(TestCase):
             verified_status=Certificate.VerifiedStatus.APPROVED)
         CertificateSkillEvidence.objects.create(
             certificate=approved, skill=cls.verified_skill,
-            claimed_level='INTERMEDIATE', approved_level='INTERMEDIATE',
             review_status=CertificateSkillEvidence.ReviewStatus.APPROVED)
         pending = Certificate.objects.create(
             student=cls.student,
             cert_url='https://example.test/pending',
             verified_status=Certificate.VerifiedStatus.PENDING)
         CertificateSkillEvidence.objects.create(
-            certificate=pending, skill=cls.claimed_skill,
-            claimed_level='INTERMEDIATE')
+            certificate=pending, skill=cls.claimed_skill)
 
         cls.job = JobListing.objects.create(
             company=cls.company, job_title='Backend Engineer',
@@ -729,7 +581,7 @@ class CompanyVisibilityTests(TestCase):
         skills = {s['skill_name']: s for s in self._application_row()['student_skills']}
 
         self.assertTrue(skills['Python']['verified'])
-        self.assertEqual(skills['Python']['skill_level'], 'ADVANCED')
+        self.assertNotIn('skill_level', skills['Python'])
 
     def test_a_skill_without_an_approved_certificate_is_not_verified(self):
         skills = {s['skill_name']: s for s in self._application_row()['student_skills']}
@@ -861,10 +713,9 @@ class ApplicationSnapshotTests(TestCase):
         cls.job = JobListing.objects.create(
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
-        JobSkill.objects.create(job=cls.job, skill=cls.python,
-                                required_level='INTERMEDIATE')
+        JobSkill.objects.create(job=cls.job, skill=cls.python)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=cls.python)
 
     def setUp(self):
         self.client = APIClient()
@@ -901,7 +752,7 @@ class ApplicationSnapshotTests(TestCase):
         self.assertEqual(response.status_code, 201)
         snapshot = JobApplication.objects.get(student=self.student).applicant_snapshot
         self.assertEqual([s['skill_name'] for s in snapshot['skills']], ['Python'])
-        self.assertEqual(snapshot['skills'][0]['skill_level'], 'INTERMEDIATE')
+        self.assertTrue(snapshot['skills'][0]['held'])
         self.assertIn('BSc Computer Science, Universiti Malaya', snapshot['education'])
         self.assertIn('captured_at', snapshot)
 
@@ -911,9 +762,9 @@ class ApplicationSnapshotTests(TestCase):
         before = application.applicant_snapshot
 
         StudentSkill.objects.create(
-            student=self.student, skill=self.sql, skill_level='ADVANCED')
+            student=self.student, skill=self.sql)
         StudentSkill.objects.filter(
-            student=self.student, skill=self.python).update(skill_level='ADVANCED')
+            student=self.student, skill=self.python).delete()
 
         application.refresh_from_db()
         self.assertEqual(application.applicant_snapshot, before)
@@ -937,20 +788,31 @@ class ApplicationSnapshotTests(TestCase):
             '/api/job-listings/company/applications/').json()[0]['match_score']
 
         StudentSkill.objects.filter(
-            student=self.student, skill=self.python).update(skill_level='ADVANCED')
+            student=self.student, skill=self.python).delete()
 
         after = client.get(
             '/api/job-listings/company/applications/').json()[0]['match_score']
         self.assertEqual(before, after,
                          'editing a profile must not re-score a sent application')
 
-    def test_a_claimed_level_from_the_client_is_ignored(self):
-        """The CV says which skills; the profile says how good at them. A
-        client asserting ADVANCED must not be able to score itself up."""
-        self._apply(skills=[{'skill_id': self.python.id, 'skill_level': 'ADVANCED'}])
+    def test_a_client_cannot_claim_to_hold_a_skill(self):
+        """The CV says which skills; the profile says which are held. A client
+        asserting ``held`` must not be able to score itself up."""
+        self._apply(skills=[{'skill_id': self.sql.id, 'held': True}])
 
-        snapshot = JobApplication.objects.get(student=self.student).applicant_snapshot
-        self.assertEqual(snapshot['skills'][0]['skill_level'], 'INTERMEDIATE')
+        application = JobApplication.objects.get(student=self.student)
+        self.assertFalse(application.applicant_snapshot['skills'][0]['held'])
+        self.assertEqual(match_score(self.job, snapshot_skill_ids(application)), 0)
+
+    def test_a_snapshot_from_before_held_existed_still_scores(self):
+        self._apply()
+        application = JobApplication.objects.get(student=self.student)
+        application.applicant_snapshot = {'skills': [
+            {'skill_id': self.python.id, 'skill_level': 'BEGINNER'},
+            {'skill_id': self.sql.id, 'skill_level': None},
+        ]}
+
+        self.assertEqual(snapshot_skill_ids(application), {self.python.id})
 
     def test_an_unknown_skill_id_is_discarded(self):
         self._apply(skills=[{'skill_id': 999999}])
@@ -1123,7 +985,7 @@ class ApplicationDisclosureTests(TestCase):
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=cls.python)
 
     def setUp(self):
         self.client = APIClient()
@@ -1262,7 +1124,7 @@ class ApplicationPayloadValidationTests(TestCase):
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='ADVANCED')
+            student=cls.student, skill=cls.python)
 
     def setUp(self):
         self.client = APIClient()
@@ -1406,7 +1268,7 @@ class SubmittedSnapshotIsFrozenTests(TestCase):
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=cls.python)
 
     def _apply(self, skills):
         client = APIClient()
@@ -1441,7 +1303,6 @@ class SubmittedSnapshotIsFrozenTests(TestCase):
             verified_status=Certificate.VerifiedStatus.APPROVED)
         CertificateSkillEvidence.objects.create(
             certificate=certificate, skill=skill,
-            claimed_level='INTERMEDIATE', approved_level='INTERMEDIATE',
             review_status=CertificateSkillEvidence.ReviewStatus.APPROVED)
         return certificate
 
@@ -1452,7 +1313,7 @@ class SubmittedSnapshotIsFrozenTests(TestCase):
 
         snapshot = JobApplication.objects.get().applicant_snapshot
         self.assertTrue(snapshot['skills'][0]['verified'])
-        self.assertEqual(snapshot['skills'][0]['skill_level'], 'INTERMEDIATE')
+        self.assertTrue(snapshot['skills'][0]['held'])
         self.assertEqual(snapshot['skills'][0]['skill_id'], self.python.id)
 
     def test_a_certificate_approved_later_does_not_alter_a_sent_application(self):
@@ -1469,7 +1330,7 @@ class SubmittedSnapshotIsFrozenTests(TestCase):
         self._apply([self.python.id])
 
         StudentSkill.objects.create(
-            student=self.student, skill=self.sql, skill_level='ADVANCED')
+            student=self.student, skill=self.sql)
 
         skills = self._employer_view()['student_skills']
         self.assertEqual([s['skill_name'] for s in skills], ['Python'])
@@ -1488,8 +1349,7 @@ class SubmittedSnapshotIsFrozenTests(TestCase):
         Scoring an empty submission against the live profile would report a
         match built from information the student chose not to send.
         """
-        JobSkill.objects.create(job=self.job, skill=self.python,
-                                required_level='INTERMEDIATE')
+        JobSkill.objects.create(job=self.job, skill=self.python)
 
         self._apply([])
 
@@ -1542,7 +1402,7 @@ class LongCvConfirmationTests(TestCase):
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=cls.python)
 
     def setUp(self):
         self.client = APIClient()
@@ -1628,7 +1488,7 @@ class TranscriptVerifiedSkillsReachEmployersTests(TestCase):
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=cls.python)
 
     def _verified_transcript(self):
         from resources.models import TranscriptSkillEvidence, TranscriptUpload
@@ -1640,7 +1500,7 @@ class TranscriptVerifiedSkillsReachEmployersTests(TestCase):
             verification_status=TranscriptUpload.VerificationStatus.MANUALLY_VERIFIED,
         )
         TranscriptSkillEvidence.objects.create(
-            transcript=transcript, skill=self.python, skill_level='INTERMEDIATE')
+            transcript=transcript, skill=self.python)
         return transcript
 
     def _apply(self):
@@ -1681,7 +1541,7 @@ class TranscriptVerifiedSkillsReachEmployersTests(TestCase):
             student=self.student,
             verification_status=TranscriptUpload.VerificationStatus.PENDING)
         TranscriptSkillEvidence.objects.create(
-            transcript=transcript, skill=self.python, skill_level='INTERMEDIATE')
+            transcript=transcript, skill=self.python)
 
         self._apply()
 
@@ -1715,7 +1575,7 @@ class WithdrawnConsentBlocksReceiptTests(TestCase):
             job_title='Backend Engineer', company=cls.company,
             status=JobListing.Status.ACTIVE)
         StudentSkill.objects.create(
-            student=cls.student, skill=cls.python, skill_level='INTERMEDIATE')
+            student=cls.student, skill=cls.python)
 
     def test_a_receipt_whose_consent_was_withdrawn_is_refused(self):
         consent = UserConsent.objects.create(
@@ -1942,17 +1802,14 @@ class SkillExtractionEndpointTests(TestCase):
         names = {row['skill_name'] for row in response.data['skills']}
         self.assertEqual(names, {'Python', 'Django', 'React'})
 
-    def test_it_returns_only_an_explicit_skill_level(self):
+    def test_it_reports_no_skill_level(self):
         response = self.client.post(self.URL, {
             'text': 'Looking for a developer proficient in Python and Django '
                     'to build our internal tools.',
         }, format='json')
 
-        rows = {row['skill_name']: row for row in response.data['skills']}
-        self.assertEqual(rows['Python']['required_level'], 'INTERMEDIATE')
-        self.assertTrue(rows['Python']['required_level_evidence'])
-        self.assertIsNone(rows['Django']['required_level'])
-        self.assertEqual(rows['Django']['required_level_evidence'], '')
+        for row in response.data['skills']:
+            self.assertNotIn('required_level', row)
 
     def test_it_uses_the_same_rules_as_the_scraper(self):
         """"go live" is not the Go language here either."""

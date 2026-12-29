@@ -11,12 +11,11 @@ type AppStatus = 'PENDING' | 'REVIEWED' | 'SHORTLISTED' | 'ACCEPTED' | 'REJECTED
 
 interface StudentSkill {
   skill_name: string;
-  skill_level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
   verified: boolean;
 }
 
 interface ApplicantSnapshot {
-  skills: { skill_id: number; skill_name: string; skill_level: string | null }[];
+  skills: { skill_id: number; skill_name: string }[];
   education: string[];
   experience: string[];
   captured_at?: string;

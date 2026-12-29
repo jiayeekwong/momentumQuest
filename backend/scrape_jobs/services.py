@@ -223,7 +223,39 @@ def classify_market_role(job_title, description, index=None):
     return classify_listing(job_title, description, index or build_index())
 
 
-def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
+@transaction.atomic
+def _link_scraped_skills(listing, suggestions, taxonomy_service=None):
+    """Add an advert's missing skill links; never change existing ones.
+
+    A later scrape or provider omission must not remove or rewrite an accepted
+    link. New taxonomy rows and their links are committed together.
+    """
+    from job_listings.models import JobSkill
+    from .skill_persistence import materialize_admissible
+
+    suggestions = materialize_admissible(suggestions, taxonomy_service)
+    skills_by_id = Skill.objects.in_bulk(
+        [row.skill_id for row in suggestions])
+    seen = set(JobSkill.objects.filter(job=listing)
+               .values_list("skill_id", flat=True))
+    for row in suggestions:
+        skill = skills_by_id.get(row.skill_id)
+        if skill is None or row.skill_id in seen:
+            continue
+        seen.add(row.skill_id)
+        JobSkill.objects.create(
+            job=listing,
+            skill=skill,
+            importance_level=importance_for_requirement(row.requirement_type),
+            matched_text=(row.evidence or row.skill_name)[:120],
+            match_method=row.match_method,
+            requirement_status=row.requirement_status,
+            relationship_evidence=row.relationship_evidence[:500],
+        )
+
+
+def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None,
+                     defer_skill_extraction=False):
     """Save one scraped job (into JobListing) and its matched skills.
 
     Scraped jobs are stored in JobListing with source_type='SCRAPED' and no
@@ -235,9 +267,12 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
     active skill and alias, several thousand rows, and rebuilding it per advert
     made a full crawl read tens of millions of rows from a database charged by
     the byte.
+
+    ``defer_skill_extraction`` stores the advert without reading its skills,
+    for a caller that runs reextract_job_skills afterwards.
     """
     # Imported here to avoid a circular import (job_listings imports scrape_jobs).
-    from job_listings.models import JobListing, JobSkill
+    from job_listings.models import JobListing
 
     job_title = job_data.get("job_title", "").strip()
     source_url = canonical_source_url(job_data.get("source_url", ""))
@@ -250,11 +285,13 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
     # half-saved advert with every skill silently removed. Unknown Gemini
     # candidates are resolved/published by the same taxonomy service used by
     # the company form before they reach JobSkill.
-    skill_text = f"{job_title} {job_data.get('description', '')}"
-    from .skill_pipeline import extract_description_skills
-    extraction = extract_description_skills(
-        skill_text, legacy_terms=terms,
-        taxonomy_service=taxonomy_service)
+    extraction = None
+    if not defer_skill_extraction:
+        skill_text = f"{job_title} {job_data.get('description', '')}"
+        from .skill_pipeline import extract_description_skills
+        extraction = extract_description_skills(
+            skill_text, legacy_terms=terms,
+            taxonomy_service=taxonomy_service)
 
     category_name = classify_job_category(job_title)
     job_category = get_or_create_job_category(category_name)
@@ -294,64 +331,14 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None):
         },
     )
 
-    # Additive-only persistence: a later scrape or provider omission must never
-    # remove an existing accepted skill link. This protects stored evidence
-    # when descriptions change, Gemini is unavailable, or extraction rules are
-    # revised. New links are added below; existing links may have their
-    # machine-derived evidence refreshed, while manual levels remain intact.
-    skills_by_id = Skill.objects.in_bulk(
-        [row.skill_id for row in extraction.skills])
-    matched = {
-        suggestion.skill_id: {
-            "skill": skill,
-            "matched_text": suggestion.evidence or suggestion.skill_name,
-            "relationship_evidence": suggestion.relationship_evidence,
-            "match_method": suggestion.match_method,
-            "requirement_status": suggestion.requirement_status,
-            "required_level": suggestion.required_level or None,
-            "required_level_evidence": suggestion.required_level_evidence,
-            "importance_level": importance_for_requirement(
-                getattr(suggestion, "requirement_type", "")),
-        }
-        for suggestion in extraction.skills
-        if (skill := skills_by_id.get(suggestion.skill_id)) is not None
-    }
-    matched_ids = set(matched)
-
-    existing = {
-        relation.skill_id: relation
-        for relation in JobSkill.objects.filter(job=listing)
-    }
-    for skill_id, evidence in matched.items():
-        level = evidence["required_level"]
-        source = (JobSkill.RequiredLevelSource.EXPLICIT_TEXT
-                  if level else JobSkill.RequiredLevelSource.NOT_STATED)
-        relation = existing.get(skill_id)
-        if relation is None:
-            JobSkill.objects.create(
-                job=listing,
-                skill=evidence["skill"],
-                importance_level=evidence["importance_level"],
-                matched_text=evidence["matched_text"][:120],
-                match_method=evidence["match_method"],
-                requirement_status=evidence["requirement_status"],
-                relationship_evidence=evidence["relationship_evidence"][:500],
-                required_level=level,
-                required_level_source=source,
-                required_level_evidence=(
-                    evidence["required_level_evidence"] if level else ""),
-            )
-            continue
-
-        # Existing evidence is immutable. A changed description or model
-        # omission must not rewrite an accepted link; only new links may be
-        # added by the scraper.
-        continue
+    if extraction is not None:
+        _link_scraped_skills(listing, extraction.skills, taxonomy_service)
 
     return listing, created
 
 
-def save_scraped_jobs(jobs, index=None, terms=None):
+def save_scraped_jobs(jobs, index=None, terms=None,
+                      defer_skill_extraction=False):
     """Bulk-save a list of scraped job dicts. Returns (created_count, updated_count).
 
     ``index`` is the Market Role lookup and ``terms`` the skill vocabulary.
@@ -359,6 +346,9 @@ def save_scraped_jobs(jobs, index=None, terms=None):
     so they are built once for the run rather than rebuilt on every page --
     and, without ``terms``, once per *advert*, which is thousands of rows read
     back for every advert stored.
+
+    ``defer_skill_extraction`` stores the adverts without their skills, so a
+    crawl does not wait on Gemini; reextract_job_skills adds them later.
     """
     from .market_role_classifier import build_index
     from .skill_extractor import build_skill_terms
@@ -366,11 +356,13 @@ def save_scraped_jobs(jobs, index=None, terms=None):
     created_count = 0
     updated_count = 0
     index = index or build_index()
-    terms = terms or build_skill_terms()
+    if not defer_skill_extraction:
+        terms = terms or build_skill_terms()
 
     taxonomy_service = None
     from django.conf import settings
-    if (settings.GEMINI_SKILL_EXTRACTION_ENABLED and
+    if (not defer_skill_extraction and
+            settings.GEMINI_SKILL_EXTRACTION_ENABLED and
             settings.GEMINI_API_KEY):
         from .skill_taxonomy import SkillTaxonomyService
         taxonomy_service = SkillTaxonomyService()
@@ -378,7 +370,8 @@ def save_scraped_jobs(jobs, index=None, terms=None):
     for job_data in jobs:
         _, created = save_scraped_job(
             job_data, index=index, terms=terms,
-            taxonomy_service=taxonomy_service)
+            taxonomy_service=taxonomy_service,
+            defer_skill_extraction=defer_skill_extraction)
         if created:
             created_count += 1
         else:

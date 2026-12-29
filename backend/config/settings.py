@@ -320,7 +320,7 @@ GEMINI_SKILL_MODEL = os.getenv(
 GEMINI_SKILL_FALLBACK_MODEL = os.getenv(
     "GEMINI_SKILL_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
 GEMINI_SKILL_PROMPT_VERSION = os.getenv(
-    "GEMINI_SKILL_PROMPT_VERSION", "skills-v4").strip()
+    "GEMINI_SKILL_PROMPT_VERSION", "skills-v5").strip()
 GEMINI_SKILL_TIMEOUT_SECONDS = float(os.getenv(
     "GEMINI_SKILL_TIMEOUT_SECONDS", "20"))
 GEMINI_SKILL_MAX_DESCRIPTION_CHARS = int(os.getenv(

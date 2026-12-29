@@ -3,7 +3,7 @@
 StudentSkill is a materialized result. Every decision that changes evidence
 already recalculates the skills it touched, so this command exists for the
 cases where that did not happen: rows written before the evidence model, a
-bulk data correction, or verifying after a migration that the stored levels
+bulk data correction, or verifying after a migration that the stored skills
 still match what the evidence says.
 
     python manage.py recalculate_skills [--student <id>] [--dry-run]
@@ -19,7 +19,7 @@ from django.db import transaction
 
 from accounts.models import Student, StudentSkill
 from resources.skill_evidence import (
-    evidenced_skill_ids, live_skill_levels, recalculate_student_skills,
+    evidenced_skill_ids, live_skill_ids, recalculate_student_skills,
 )
 
 
@@ -38,7 +38,7 @@ class Command(BaseCommand):
         if options["student"]:
             students = students.filter(pk=options["student"])
 
-        totals = {"created": 0, "updated": 0, "removed": 0}
+        totals = {"created": 0, "removed": 0}
         unprovenanced = 0
 
         with transaction.atomic():
@@ -53,7 +53,7 @@ class Command(BaseCommand):
                 if options["strict"] and orphans:
                     from scrape_jobs.models import Skill
                     scope = list(Skill.objects.filter(
-                        pk__in=held | set(live_skill_levels(student))))
+                        pk__in=held | live_skill_ids(student)))
                     result = recalculate_student_skills(student, skills=scope)
                 else:
                     result = recalculate_student_skills(student)
@@ -65,8 +65,8 @@ class Command(BaseCommand):
                 transaction.set_rollback(True)
 
         self.stdout.write(self.style.SUCCESS(
-            "%d created, %d updated, %d removed%s"
-            % (totals["created"], totals["updated"], totals["removed"],
+            "%d created, %d removed%s"
+            % (totals["created"], totals["removed"],
                "  (dry run, rolled back)" if options["dry_run"] else "")))
         if unprovenanced:
             self.stdout.write(self.style.WARNING(

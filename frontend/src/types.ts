@@ -58,7 +58,6 @@ export interface Skill {
   id: string;
   name: string;
   category: string;
-  proficiency: 'beginner' | 'intermediate' | 'advanced' | 'expert';
   verifiedBy?: string;
   verifiedDate?: string;
 }
@@ -123,7 +122,6 @@ export interface SkillGapAnalysis {
 
 export interface SkillRequirement {
   skill: string;
-  proficiency: 'beginner' | 'intermediate' | 'advanced' | 'expert';
   acquired: boolean;
 }
 

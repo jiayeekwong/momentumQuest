@@ -84,14 +84,26 @@ class AutomaticSkillTaxonomyTests(TestCase):
             SkillVerificationEvent.objects.get().decision,
             SkillVerificationEvent.Decision.REJECTED)
 
-    def test_generic_soft_skill_is_rejected_even_if_old_taxonomy_contains_it(self):
-        Skill.objects.create(skill_name="Communication")
+    def test_a_curated_soft_skill_resolves_without_external_call(self):
+        skill = Skill.objects.create(skill_name="Communication")
+        service, verifier = self.service(self.accepted(tag="communication"))
+
+        resolved = service.resolve_or_verify("Communication")
+
+        self.assertEqual(resolved.skill, skill)
+        verifier.verify.assert_not_called()
+
+    def test_an_unknown_soft_skill_is_never_admitted(self):
+        """A similarly named Stack Overflow tag must not let it in."""
+        Skill.objects.filter(skill_name__iexact="Communication").delete()
         service, verifier = self.service(self.accepted(tag="communication"))
 
         with self.assertRaises(SkillVerificationRejected):
             service.resolve_or_verify("Communication")
 
         verifier.verify.assert_not_called()
+        self.assertFalse(
+            Skill.objects.filter(skill_name="Communication").exists())
 
     def test_source_outage_does_not_create_or_quarantine_a_skill(self):
         unavailable = StackOverflowVerification(
@@ -147,8 +159,7 @@ class GeminiSkillPipelineTests(TestCase):
             '{"skills":[{"canonical_name":"Python",'
             '"surface_form":"Python","evidence":"Python",'
             '"skill_type":"Programming language","category":"Languages",'
-            '"stackoverflow_tag":"python","required_level":"ADVANCED",'
-            '"required_level_evidence":"Strong Python experience"}]}'
+            '"stackoverflow_tag":"python"}]}'
         )
         client = Mock()
         client.interactions.create.return_value = interaction
@@ -157,32 +168,12 @@ class GeminiSkillPipelineTests(TestCase):
             "Strong Python experience is required for this role.")
 
         self.assertEqual([row.canonical_name for row in mentions], ["Python"])
-        self.assertEqual(mentions[0].required_level, "ADVANCED")
-        self.assertEqual(
-            mentions[0].required_level_evidence, "Strong Python experience")
         kwargs = client.interactions.create.call_args.kwargs
         self.assertFalse(kwargs["store"])
         self.assertEqual(kwargs["response_format"]["mime_type"],
                          "application/json")
         self.assertIn("schema", kwargs["response_format"])
-
-    def test_mismatched_level_is_left_unstated(self):
-        interaction = Mock()
-        interaction.output_text = (
-            '{"skills":[{"canonical_name":"Python",'
-            '"surface_form":"Python","evidence":"Python",'
-            '"skill_type":"Programming language","category":"Languages",'
-            '"stackoverflow_tag":"python","required_level":"ADVANCED",'
-            '"required_level_evidence":"proficient in Python"}]}'
-        )
-        client = Mock()
-        client.interactions.create.return_value = interaction
-
-        mentions = GeminiSkillExtractor(client=client).extract(
-            "Candidates must be proficient in Python.")
-
-        self.assertEqual(mentions[0].required_level, "")
-        self.assertEqual(mentions[0].required_level_evidence, "")
+        self.assertNotIn("required_level", str(kwargs["response_format"]))
 
     def test_known_and_verified_new_skills_are_both_returned(self):
         Skill.objects.create(skill_name="Python", skill_category="Languages")
@@ -190,9 +181,7 @@ class GeminiSkillPipelineTests(TestCase):
         extractor.extract.return_value = [
             TechnicalSkillMention(
                 canonical_name="Python", surface_form="Python",
-                evidence="Python", skill_type="Programming language",
-                required_level="ADVANCED",
-                required_level_evidence="Advanced Python"),
+                evidence="Python", skill_type="Programming language"),
             TechnicalSkillMention(
                 canonical_name="LangGraph", surface_form="LangGraph",
                 evidence="LangGraph", skill_type="Framework",
@@ -216,7 +205,11 @@ class GeminiSkillPipelineTests(TestCase):
             {"Python", "LangGraph"})
         new = next(row for row in outcome.skills
                    if row.skill_name == "LangGraph")
-        self.assertTrue(new.taxonomy_added)
+        # Verified, but only admitted when the job is saved.
+        self.assertIsNone(new.skill_id)
+        self.assertIsNotNone(new.prepared_resolution)
+        self.assertFalse(new.taxonomy_added)
+        self.assertFalse(Skill.objects.filter(skill_name="LangGraph").exists())
         self.assertEqual(new.match_method, "GEMINI_STACKOVERFLOW")
         self.assertEqual(outcome.unverified, [])
 
@@ -258,9 +251,7 @@ class ScrapedJobGeminiIntegrationTests(TestCase):
         extract.return_value = [
             TechnicalSkillMention(
                 canonical_name="Python", surface_form="Python",
-                evidence="Python", skill_type="Programming language",
-                required_level="ADVANCED",
-                required_level_evidence="Advanced Python"),
+                evidence="Python", skill_type="Programming language"),
             TechnicalSkillMention(
                 canonical_name="LangGraph", surface_form="LangGraph",
                 evidence="LangGraph", skill_type="Framework",
@@ -285,11 +276,140 @@ class ScrapedJobGeminiIntegrationTests(TestCase):
         link = JobSkill.objects.get(
             job=listing, skill__skill_name="LangGraph")
         self.assertEqual(link.match_method, "GEMINI_STACKOVERFLOW")
-        python_link = JobSkill.objects.get(
-            job=listing, skill__skill_name="Python")
-        self.assertEqual(python_link.required_level, "ADVANCED")
+
+    @patch("scrape_jobs.skill_taxonomy.StackOverflowSkillVerifier.verify")
+    @patch("scrape_jobs.gemini_skill_extractor.GeminiSkillExtractor.extract")
+    def test_a_skill_the_taxonomy_refuses_does_not_cost_the_advert(
+            self, extract, verify):
+        from .services import save_scraped_job
+
+        Skill.objects.create(skill_name="Python")
+        Skill.objects.create(
+            skill_name="LangGraph", is_active=False,
+            catalogue_status=Skill.CatalogueStatus.DEPRECATED)
+        extract.return_value = [
+            TechnicalSkillMention(
+                canonical_name=name, surface_form=name, evidence=name)
+            for name in ("LangGraph", "Python")
+        ]
+        verify.return_value = StackOverflowVerification(
+            True, "Verified.", tag="langgraph", question_count=50,
+            wiki_excerpt="A framework.")
+
+        listing, created = save_scraped_job({
+            "job_title": "AI Engineer",
+            "source_url": "https://example.test/refused-skill",
+            "description": "Python and LangGraph are required.",
+        })
+
+        self.assertTrue(created)
         self.assertEqual(
-            python_link.required_level_evidence, "Advanced Python")
+            list(listing.job_skills.values_list(
+                "skill__skill_name", flat=True)), ["Python"])
+
+    @patch("scrape_jobs.gemini_skill_extractor.GeminiSkillExtractor.extract")
+    def test_deferring_stores_the_advert_without_calling_gemini(self, extract):
+        from job_listings.models import JobListing
+        from .services import save_scraped_jobs
+
+        Skill.objects.create(skill_name="Python")
+        result = save_scraped_jobs([{
+            "job_title": "AI Engineer",
+            "source_url": "https://example.test/deferred",
+            "description": "Python is required.",
+        }], defer_skill_extraction=True)
+
+        self.assertEqual(result, (1, 0))
+        extract.assert_not_called()
+        self.assertFalse(JobListing.objects.get().job_skills.exists())
+
+
+@override_settings(
+    GEMINI_SKILL_EXTRACTION_ENABLED=True,
+    GEMINI_API_KEY="test-key",
+    GEMINI_SKILL_MODEL="gemini-test",
+    GEMINI_SKILL_PROMPT_VERSION="skills-test",
+)
+class ReextractNovelSkillTests(TestCase):
+    """One unusable new skill must not stop a re-extraction run."""
+
+    def setUp(self):
+        from job_listings.models import JobListing
+
+        Skill.objects.create(skill_name="Python")
+        self.jobs = [
+            JobListing.objects.create(
+                job_title="AI Engineer",
+                description="Python, LangGraph and NewTool are required.",
+                source_type=JobListing.SourceType.SCRAPED,
+                source_url=f"https://example.test/reextract/{number}")
+            for number in range(2)
+        ]
+
+    def run_command(self, verify, **options):
+        from io import StringIO
+        from django.core.management import call_command
+
+        mentions = [
+            TechnicalSkillMention(
+                canonical_name=name, surface_form=name, evidence=name)
+            for name in ("Python", "LangGraph", "NewTool")
+        ]
+        with patch("scrape_jobs.gemini_skill_extractor.GeminiSkillExtractor"
+                   ".extract", return_value=mentions), \
+                patch("scrape_jobs.skill_taxonomy.StackOverflowSkillVerifier"
+                      ".verify", side_effect=verify):
+            call_command("reextract_job_skills", stdout=StringIO(), **options)
+
+    @staticmethod
+    def accepted(name, **_):
+        return StackOverflowVerification(
+            True, "Verified.", tag=name.lower(), question_count=50,
+            wiki_excerpt="A framework.")
+
+    def outage_for_newtool(self, name, **kwargs):
+        if name == "NewTool":
+            return StackOverflowVerification(
+                False, "Stack Overflow is unavailable.", source_error=True)
+        return self.accepted(name)
+
+    def names(self, job):
+        return set(job.job_skills.values_list("skill__skill_name", flat=True))
+
+    def test_a_source_outage_keeps_the_verified_skills_and_can_be_resumed(self):
+        from .models import SkillExtractionItem, SkillExtractionRun
+
+        self.run_command(self.outage_for_newtool)
+
+        run = SkillExtractionRun.objects.get()
+        self.assertEqual(run.status, SkillExtractionRun.Status.PARTIAL)
+        for job in self.jobs:
+            self.assertEqual(self.names(job), {"Python", "LangGraph"})
+            self.assertEqual(run.items.get(job=job).status,
+                             SkillExtractionItem.Status.RETRYABLE)
+
+        self.run_command(self.accepted, resume_run=run.pk)
+
+        run.refresh_from_db()
+        self.assertEqual(run.status, SkillExtractionRun.Status.COMPLETED)
+        for job in self.jobs:
+            self.assertEqual(self.names(job),
+                             {"Python", "LangGraph", "NewTool"})
+
+    def test_a_skill_the_taxonomy_refuses_is_left_out(self):
+        Skill.objects.create(
+            skill_name="NewTool", is_active=False,
+            catalogue_status=Skill.CatalogueStatus.DEPRECATED)
+
+        self.run_command(self.accepted)
+
+        for job in self.jobs:
+            self.assertEqual(self.names(job), {"Python", "LangGraph"})
+
+    def test_a_dry_run_admits_no_new_skill(self):
+        self.run_command(self.accepted, dry_run=True)
+
+        self.assertFalse(Skill.objects.filter(skill_name="LangGraph").exists())
 
 
 @override_settings(
@@ -299,7 +419,7 @@ class ScrapedJobGeminiIntegrationTests(TestCase):
     GEMINI_SKILL_PROMPT_VERSION="skills-test",
 )
 class GeminiPromptV3Tests(TestCase):
-    """requirement_type, evidence folding, vocabulary hint and delimiter safety."""
+    """requirement_status, evidence folding, vocabulary hint and delimiter safety."""
 
     def extract(self, description, skills):
         import json
@@ -312,35 +432,34 @@ class GeminiPromptV3Tests(TestCase):
         return mentions, client.interactions.create.call_args.kwargs
 
     @staticmethod
-    def row(name, requirement_type, evidence=None, surface=None):
+    def row(name, requirement_status, evidence=None, surface=None):
         return {
             "canonical_name": name, "surface_form": surface or name,
             "evidence": evidence or name, "skill_type": "Other technical",
             "category": "", "stackoverflow_tag": "",
-            "required_level": "NOT_STATED", "required_level_evidence": "",
-            "requirement_type": requirement_type,
+            "requirement_status": requirement_status,
         }
 
-    def test_requirement_types_are_parsed_and_unknown_values_fall_back(self):
+    def test_requirement_statuses_are_parsed_and_unknown_values_fall_back(self):
         mentions, _ = self.extract(
-            "Python is a must. Docker is a plus. AWS is an example. Git too.",
+            "Python is a must. Docker is a plus. You will use AWS. Git too.",
             [self.row("Python", "REQUIRED"), self.row("Docker", "PREFERRED"),
-             self.row("AWS", "EXAMPLE"), self.row("Git", "BANANA")])
+             self.row("AWS", "ROLE_IMPLIED"), self.row("Git", "BANANA")])
         self.assertEqual(
-            {m.canonical_name: m.requirement_type for m in mentions},
+            {m.canonical_name: m.requirement_status for m in mentions},
             {"Python": "REQUIRED", "Docker": "PREFERRED",
-             "AWS": "EXAMPLE", "Git": "UNSPECIFIED"})
+             "AWS": "ROLE_IMPLIED", "Git": "REQUIRED"})
 
-    def test_missing_requirement_type_is_unspecified(self):
+    def test_missing_requirement_status_is_required(self):
         row = self.row("Python", "REQUIRED")
-        del row["requirement_type"]
+        del row["requirement_status"]
         mentions, _ = self.extract("Python required.", [row])
-        self.assertEqual(mentions[0].requirement_type, "UNSPECIFIED")
+        self.assertEqual(mentions[0].requirement_status, "REQUIRED")
 
     def test_duplicate_skill_keeps_the_stronger_requirement(self):
         mentions, _ = self.extract(
             "Cloud such as Docker. Docker is required.",
-            [self.row("Docker", "EXAMPLE"), self.row("docker", "REQUIRED")])
+            [self.row("Docker", "PREFERRED"), self.row("docker", "REQUIRED")])
         self.assertEqual(len(mentions), 1)
         self.assertEqual(mentions[0].requirement_type, "REQUIRED")
 
@@ -391,7 +510,7 @@ class GeminiPromptV3Tests(TestCase):
         extractor = Mock()
         extractor.extract.return_value = [TechnicalSkillMention(
             canonical_name="Docker", surface_form="Docker", evidence="Docker",
-            requirement_type="PREFERRED")]
+            requirement_status="PREFERRED")]
         docker = Skill.objects.create(skill_name="Docker")
         taxonomy = Mock()
         taxonomy.resolve_or_verify.return_value = Mock(

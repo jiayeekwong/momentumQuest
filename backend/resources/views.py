@@ -352,7 +352,6 @@ class CertificateListCreateView(generics.ListCreateAPIView):
                     CertificateSkillEvidence(
                         certificate=certificate,
                         skill=entry["skill"],
-                        claimed_level=entry["claimed_level"],
                         review_status=(
                             CertificateSkillEvidence.ReviewStatus.SELF_DECLARED
                         ),
@@ -610,7 +609,7 @@ class ResumeListCreateView(APIView):
                 "skills": detected,
                 "detail": (
                     "We deleted the resume after reading it. Review the skills "
-                    "below, explicitly choose each level, and accept the "
+                    "below, remove any that are wrong, and accept the "
                     "accuracy declaration to update your profile."
                 ),
             },
@@ -686,7 +685,6 @@ class ResumeConfirmView(APIView):
                 ResumeSkillEvidence(
                     resume_import=resume_import,
                     skill=entry["skill"],
-                    claimed_level=entry["claimed_level"],
                 )
                 for entry in claims
             ])
@@ -700,7 +698,6 @@ class ResumeConfirmView(APIView):
                     {
                         "skill_id": entry["skill"].id,
                         "skill_name": entry["skill"].skill_name,
-                        "claimed_level": entry["claimed_level"],
                     }
                     for entry in claims
                 ],
@@ -994,22 +991,20 @@ class TranscriptListCreateView(APIView):
             TranscriptUpload.VerificationMethod.CLASSIFICATION)
         transcript.reviewed_at = timezone.now()
 
-        skill_levels = resolve_skills(subjects)
-        added, _upgraded = apply_skills(student, skill_levels)
-        for skill, level in skill_levels.items():
-            TranscriptSkillEvidence.objects.update_or_create(
-                transcript=transcript, skill=skill,
-                defaults={"skill_level": level},
-            )
+        skills = resolve_skills(subjects)
+        added = apply_skills(student, skills)
+        for skill in skills:
+            TranscriptSkillEvidence.objects.get_or_create(
+                transcript=transcript, skill=skill)
         transcript.skills_added = added
         transcript.skills_applied_at = timezone.now()
         transcript.parsed_subjects = subjects
         transcript.save()
 
-        # Authoritative pass: each touched skill settles at the highest level
-        # all the student's live evidence supports.
-        if skill_levels:
-            recalculate_student_skills(student, skills=list(skill_levels))
+        # Authoritative pass: each touched skill is kept only while live
+        # evidence supports it.
+        if skills:
+            recalculate_student_skills(student, skills=skills)
 
         payload = TranscriptUploadSerializer(transcript).data
         payload["subjects_found"] = len(subjects)

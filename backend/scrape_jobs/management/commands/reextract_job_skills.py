@@ -7,8 +7,9 @@ and the demand percentages are all computed from those rows, so a stale one
 is not cosmetic.
 
 Extraction is additive-only: if a later model run omits an existing skill, the
-stored link is preserved. This prevents provider outages, prompt changes, or
-false omissions from deleting previously accepted evidence.
+stored link is preserved, and a link that already exists is left exactly as it
+is -- evidence and all. This prevents provider outages, prompt changes,
+or weaker answers from deleting or rewriting previously accepted evidence.
 
     python manage.py reextract_job_skills [--dry-run] [--show N]
 
@@ -33,7 +34,7 @@ from job_listings.models import JobListing, JobSkill
 from scrape_jobs.gemini_skill_extractor import importance_for_requirement
 from scrape_jobs.skill_extractor import build_skill_terms
 from scrape_jobs.skill_pipeline import SkillExtractionUnavailable, extract_description_skills
-from scrape_jobs.skill_persistence import sync_job_skills
+from scrape_jobs.skill_persistence import materialize_admissible
 from scrape_jobs.models import Skill, SkillExtractionItem, SkillExtractionRun
 from scrape_jobs.skill_taxonomy import SkillTaxonomyService
 
@@ -126,12 +127,11 @@ class Command(BaseCommand):
         else:
             stats = self._reextract(ids, terms, taxonomy_service, run=run)
 
-        touched, preserved, added, level_changes = stats
+        touched, kept, preserved, added = stats
         self.stdout.write(self.style.SUCCESS(
-            "%d advert(s) changed: %d skill link(s) preserved, %d added, "
-            "%d proficiency value(s) changed%s"
-            % (touched, sum(preserved.values()), sum(added.values()),
-               level_changes,
+            "%d advert(s) changed: %d existing skill link(s) preserved, "
+            "%d added (additive-only)%s"
+            % (touched, kept, sum(added.values()),
                "  (dry run, rolled back)" if options["dry_run"] else "")))
 
         show = options["show"]
@@ -158,7 +158,7 @@ class Command(BaseCommand):
                                 "failed_items", "status", "completed_at"])
 
     def _reextract(self, ids, terms, taxonomy_service=None, *, run=None):
-        """Re-extract skills and explicit proficiency cues in chunks.
+        """Add newly extracted skill links in chunks.
 
         One transaction per chunk rather than one for the whole command: a run
         over several thousand adverts takes minutes, and a connection dropped
@@ -167,7 +167,7 @@ class Command(BaseCommand):
         preserved = collections.Counter()
         added = collections.Counter()
         touched = 0
-        level_changes = 0
+        kept = 0
 
         for start in range(0, len(ids), self.CHUNK):
             batch = ids[start:start + self.CHUNK]
@@ -184,7 +184,6 @@ class Command(BaseCommand):
             # must not hold locks on two hundred adverts. The configured
             # legacy fallback reuses the already-built term index.
             prepared = []
-            skill_ids = set()
             for listing in JobListing.objects.filter(id__in=batch):
                 if run is not None:
                     SkillExtractionItem.objects.filter(
@@ -207,13 +206,6 @@ class Command(BaseCommand):
                                 completed_at=timezone.now())
                     continue
                 prepared.append((listing, skill_text, outcome))
-                if any(row.skill_id is None for row in outcome.skills):
-                    # Materialise verified novel skills through the same
-                    # additive persistence path used by the API.
-                    sync_job_skills(listing, outcome)
-                skill_ids.update(
-                    row.skill_id for row in outcome.skills
-                    if row.skill_id is not None)
                 if run is not None:
                     SkillExtractionItem.objects.filter(
                         run=run, job=listing).update(
@@ -221,9 +213,18 @@ class Command(BaseCommand):
                                     if outcome.retryable else
                                     SkillExtractionItem.Status.SUCCEEDED),
                             completed_at=timezone.now())
-            skills_by_id = Skill.objects.in_bulk(skill_ids)
 
             with transaction.atomic():
+                # Verified new skills enter the taxonomy in the transaction
+                # that links them. A candidate Stack Overflow could not check
+                # is simply absent here; its advert is already RETRYABLE.
+                for _listing, _text, outcome in prepared:
+                    outcome.skills = materialize_admissible(
+                        outcome.skills, taxonomy_service)
+                skills_by_id = Skill.objects.in_bulk({
+                    row.skill_id for _listing, _text, outcome in prepared
+                    for row in outcome.skills})
+
                 # The chunk's existing links in one query rather than one per
                 # advert. Another few thousand round trips otherwise, for rows
                 # that could be asked for together.
@@ -242,9 +243,6 @@ class Command(BaseCommand):
                             "match_method": suggestion.match_method,
                             "requirement_status": suggestion.requirement_status,
                             "relationship_evidence": suggestion.relationship_evidence,
-                            "required_level": suggestion.required_level or None,
-                            "required_level_evidence": (
-                                suggestion.required_level_evidence),
                             "importance_level": importance_for_requirement(
                                 getattr(suggestion, "requirement_type", "")),
                         }
@@ -254,6 +252,7 @@ class Command(BaseCommand):
                     }
 
                     existing = existing_by_job.get(listing.id, {})
+                    kept += len(existing)
 
                     stale = set(existing) - set(matched_by_id)
                     fresh = set(matched_by_id) - set(existing)
@@ -272,56 +271,11 @@ class Command(BaseCommand):
                             match_method=evidence["match_method"],
                             requirement_status=evidence["requirement_status"],
                             relationship_evidence=evidence["relationship_evidence"][:500],
-                            required_level=evidence["required_level"],
-                            required_level_source=(
-                                JobSkill.RequiredLevelSource.EXPLICIT_TEXT
-                                if evidence["required_level"] else
-                                JobSkill.RequiredLevelSource.NOT_STATED),
-                            required_level_evidence=(
-                                evidence["required_level_evidence"]
-                                if evidence["required_level"] else ""),
                         ) for skill_id, evidence in matched_by_id.items()
                          if skill_id in fresh],
                         ignore_conflicts=True)
 
-                    for skill_id in set(existing) & set(matched_by_id):
-                        relation = existing[skill_id]
-                        evidence = matched_by_id[skill_id]
-                        update_fields = []
-                        matched_text = evidence["matched_text"][:120]
-                        if relation.matched_text != matched_text:
-                            relation.matched_text = matched_text
-                            update_fields.append("matched_text")
-                        if relation.match_method != evidence["match_method"]:
-                            relation.match_method = evidence["match_method"]
-                            update_fields.append("match_method")
-
-                        if (relation.required_level_source !=
-                                JobSkill.RequiredLevelSource.MANUAL):
-                            level = evidence["required_level"]
-                            source = (
-                                JobSkill.RequiredLevelSource.EXPLICIT_TEXT
-                                if level else
-                                JobSkill.RequiredLevelSource.NOT_STATED)
-                            if relation.required_level != level:
-                                relation.required_level = level
-                                update_fields.append("required_level")
-                                level_changes += 1
-                            if relation.required_level_source != source:
-                                relation.required_level_source = source
-                                update_fields.append("required_level_source")
-                            level_evidence = (
-                                evidence["required_level_evidence"]
-                                if level else "")
-                            if relation.required_level_evidence != level_evidence:
-                                relation.required_level_evidence = level_evidence
-                                update_fields.append("required_level_evidence")
-
-                        if update_fields:
-                            relation.save(update_fields=update_fields)
-                            changed = True
-
                     if changed:
                         touched += 1
 
-        return touched, preserved, added, level_changes
+        return touched, kept, preserved, added

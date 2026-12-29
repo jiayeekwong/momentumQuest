@@ -15,7 +15,7 @@ import { apiFetch } from '@/src/lib/apiFetch';
 type ApplicationStatus = 'PENDING' | 'REVIEWED' | 'SHORTLISTED' | 'ACCEPTED' | 'REJECTED';
 
 interface ApplicantSnapshot {
-  skills: { skill_id: number; skill_name: string; skill_level: string | null }[];
+  skills: { skill_id: number; skill_name: string }[];
   education: string[];
   experience: string[];
   captured_at?: string;
@@ -369,9 +369,6 @@ export default function MyApplicationsPage() {
                                 <span key={skill.skill_id}
                                   className="px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-700 text-xs font-semibold">
                                   {skill.skill_name}
-                                  {skill.skill_level && (
-                                    <span className="text-neutral-400"> · {skill.skill_level.toLowerCase()}</span>
-                                  )}
                                 </span>
                               ))}
                             </div>
