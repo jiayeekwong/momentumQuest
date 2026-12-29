@@ -7,6 +7,7 @@ because every event here is already recorded somewhere with a timestamp:
     certificate decided         -> Certificate.verified_at
     transcript reviewed         -> TranscriptUpload.reviewed_at
     announcement published      -> Announcement.publish_time
+    company submission decided  -> reviewed_at on the submission
 
 Adding a Notification row per event would duplicate all of that and introduce a
 second source of truth that can disagree with the first -- a notification
@@ -194,9 +195,23 @@ def build_feed(student):
     )[:FEED_LIMIT]
 
 
-def build_announcement_feed(*, audiences=None, href):
-    """Published announcements for a non-student role, newest first."""
-    return list(announcement_events(audiences=audiences, href=href))
+def build_company_feed(user):
+    """Decisions on the company's submissions and announcements, newest first."""
+    from .models import Announcement
+    from .review_decisions import company_decision_events
+
+    events = chain(
+        company_decision_events(user),
+        announcement_events(
+            audiences=[
+                Announcement.AudienceChoice.EVERYONE,
+                Announcement.AudienceChoice.COMPANIES,
+            ],
+            href="/company-dashboard",
+        ),
+    )
+    return sorted(
+        events, key=lambda event: event["at"], reverse=True)[:FEED_LIMIT]
 
 
 def build_admin_feed(user):

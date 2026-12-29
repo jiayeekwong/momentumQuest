@@ -195,7 +195,7 @@ function NotificationBell({ accountKey, role }: {
                   ? 'Nothing new yet. Application, document and announcement updates will show up here.'
                   : role === 'admin'
                     ? 'Nothing to review. New company submissions and announcements will show up here.'
-                    : 'No announcements yet. New platform announcements will show up here.'}
+                    : 'Nothing new yet. Review decisions and platform announcements will show up here.'}
               </p>
             ) : (
               items.map((item, index) => {

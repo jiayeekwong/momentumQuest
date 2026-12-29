@@ -129,13 +129,15 @@ class CompanyAnnouncementModerationTests(APITestCase):
         announcement.refresh_from_db()
         self.assertIsNotNone(announcement.publish_time)
         self.assertEqual(announcement.reviewed_by, self.admin_user.admin_profile)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, [self.student_user.email])
+        # One to the student, one telling the company it was approved.
+        recipients = [message.to for message in mail.outbox]
+        self.assertCountEqual(
+            recipients, [[self.student_user.email], [self.company_user.email]])
 
         second = self._review(
             announcement, {"approval_status": "APPROVED"})
         self.assertEqual(second.status_code, 400)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
 
         self.client.force_authenticate(self.student_user)
         listed = self.client.get("/api/dashboard/announcements/").json()

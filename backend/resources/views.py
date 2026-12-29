@@ -24,6 +24,7 @@ from accounts.permissions import (
     IsAdminUserRole, IsCompany, IsStudent, admin_profile_for,
 )
 from dashboard.review_alerts import email_admins_of_pending_training
+from dashboard.review_decisions import email_company_of_training_decision
 from accounts.privacy_notice import (
     CURRENT_VERSION,
     RESUME_ACCURACY_DECLARATION,
@@ -1266,6 +1267,9 @@ class AdminTrainingReviewView(generics.UpdateAPIView):
             admin=admin_profile_for(self.request.user),
             reviewed_at=timezone.now(),
         )
+        transaction.on_commit(
+            lambda programme_id=serializer.instance.pk:
+            email_company_of_training_decision(programme_id))
 
 
 class ApprovedTrainingListView(generics.ListAPIView):

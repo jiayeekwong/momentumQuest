@@ -43,8 +43,9 @@ from resources.file_validation import InvalidUpload, validate_document
 
 from .models import Announcement
 from .announcement_email import send_announcement_email_notifications
-from .notifications import build_admin_feed, build_announcement_feed, build_feed
+from .notifications import build_admin_feed, build_company_feed, build_feed
 from .review_alerts import email_admins_of_pending_announcement
+from .review_decisions import email_company_of_announcement_decision
 from .audiences import published_announcements, visible_announcements_for
 from .serializers import AnnouncementReviewSerializer, AnnouncementSerializer
 
@@ -1371,6 +1372,10 @@ class AdminAnnouncementReviewView(APIView):
                     now if decision == Announcement.ApprovalStatus.APPROVED
                     else None),
             )
+            # The company first: one message, before a mailing to every student.
+            transaction.on_commit(
+                lambda announcement_id=announcement.pk:
+                email_company_of_announcement_decision(announcement_id))
             if decision == Announcement.ApprovalStatus.APPROVED:
                 transaction.on_commit(
                     lambda announcement_id=announcement.pk:
@@ -1386,8 +1391,9 @@ class NotificationsView(APIView):
     GET /api/dashboard/notifications/
 
     The signed-in user's newest notifications. Students receive their own
-    application/document outcomes and student announcements. Companies and
-    administrators receive the published announcements visible to their role.
+    application/document outcomes and student announcements. Companies receive
+    the decisions on their own submissions, administrators the submissions
+    awaiting review, and both the announcements visible to their role.
     Derived from existing records rather than a Notification table -- see
     dashboard/notifications.py.
     """
@@ -1401,13 +1407,7 @@ class NotificationsView(APIView):
             })
 
         if request.user.role == User.Role.COMPANY:
-            return Response({"results": build_announcement_feed(
-                audiences=[
-                    Announcement.AudienceChoice.EVERYONE,
-                    Announcement.AudienceChoice.COMPANIES,
-                ],
-                href="/company-dashboard",
-            )})
+            return Response({"results": build_company_feed(request.user)})
 
         if is_platform_admin(request.user):
             return Response({"results": build_admin_feed(request.user)})
