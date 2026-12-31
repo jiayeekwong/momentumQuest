@@ -98,8 +98,10 @@ const regionOf = (location: string): string => {
 };
 
 const formatSalary = (min: number | null, max: number | null, text?: string): string => {
-  if (min && max) return `RM ${Number(min).toLocaleString()} – RM ${Number(max).toLocaleString()}`;
+  // The advert's own wording first: only it says whether pay is hourly, yearly
+  // or in another currency.
   if (text) return text;
+  if (min && max) return `RM ${Number(min).toLocaleString()} – RM ${Number(max).toLocaleString()} per month`;
   return 'Salary not disclosed';
 };
 
@@ -1090,7 +1092,7 @@ export default function JobListingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-4 border-y border-neutral-100">
                   {[
-                    { icon: DollarSign, label: 'Monthly Salary', value: selectedJob.salary, color: 'bg-emerald-50 text-success' },
+                    { icon: DollarSign, label: 'Salary', value: selectedJob.salary, color: 'bg-emerald-50 text-success' },
                     { icon: MapPin, label: 'Location', value: selectedJob.location, color: 'bg-sky-50 text-secondary' },
                     { icon: Briefcase, label: 'Job Type', value: selectedJob.job_type || 'Full-time', color: 'bg-indigo-50 text-primary' },
                   ].map((item, i) => (

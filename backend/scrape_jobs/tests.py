@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from decimal import Decimal
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import connection
 from django.db.utils import OperationalError
-from django.test import TestCase, TransactionTestCase
+from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
@@ -3171,6 +3172,115 @@ class PaginationSignalTests(TestCase):
         self.assertEqual(
             set(pagination.STOP_REASONS),
             {value for value, _ in ScrapeLog.StopReason.choices})
+
+
+class SalaryParsingTests(SimpleTestCase):
+    """salary_min and salary_max are Ringgit per month, or nothing."""
+
+    def test_monthly_ringgit(self):
+        from scrape_jobs.scraper import parse_salary
+
+        for text, expected in {
+            "RM 8,000 – RM 12,000 per month": (8000, 12000),
+            "RM 4,500.50": (Decimal("4500.50"), None),
+            "RM 3,000.00 - RM 4,000.00": (3000, 4000),
+            "RM8,000.0 - RM10,000": (8000, 10000),
+            "RM 4.000 – RM 4.500 per month": (4000, 4500),
+            "$10000.0 - $13000.0 p.m.": (10000, 13000),
+            "RM5K - RM7K": (5000, 7000),
+            "RM 5 - 7k": (5000, 7000),
+            "RM 3.5k": (3500, None),
+            "RM 800 per month": (800, None),
+            "MYR 15,000": (15000, None),
+            "RM 5,000 + annual bonus": (5000, None),
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(parse_salary(text), expected)
+
+    def test_anything_else_is_left_to_the_text(self):
+        from scrape_jobs.scraper import parse_salary
+
+        for text in ("RM 25 - RM 30 per hour", "RM 80,000 – RM 120,000 per year",
+                     "$144k - $204k p.a.", "$20 per hour (USD)",
+                     "$4,500 – $6,000 per month (SGD)", "World Class Benefits",
+                     "", None):
+            with self.subTest(text):
+                self.assertEqual(parse_salary(text), (None, None))
+
+
+class PostedDateParsingTests(SimpleTestCase):
+    def test_relative_dates(self):
+        from datetime import datetime
+
+        from scrape_jobs.scraper import parse_posted_date
+
+        today = datetime.today().date()
+        for text, days in {
+            "just now": 0, "today": 0, "hari ini": 0, "5h ago": 0,
+            "30m ago": 0, "2 minutes ago": 0, "yesterday": 1, "9d ago": 9,
+            "Posted 9d ago": 9, "3 days ago": 3, "3 hari": 3, "30d+ ago": 31,
+            "30+ days ago": 31, "2 weeks ago": 14, "a week ago": 7,
+            "2w ago": 14, "1 month ago": 30, "2 months ago": 60,
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(
+                    parse_posted_date(text), today - timedelta(days=days))
+
+    def test_absolute_dates(self):
+        from scrape_jobs.scraper import parse_posted_date
+
+        for text, expected in {
+            "2026-12-20": date(2026, 12, 20),
+            "2026-12-20T10:00:00Z": date(2026, 12, 20),
+            # 02:00 the next morning in Kuala Lumpur.
+            "2026-12-20T18:00:00Z": date(2026, 12, 21),
+            "2026-12-20T10:00:00.176Z": date(2026, 12, 20),
+            "27 May 2026": date(2026, 5, 27), "May 27, 2026": date(2026, 5, 27),
+            "Monday": None, "": None,
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(parse_posted_date(text), expected)
+
+
+class DetailPageBlockCheckTests(SimpleTestCase):
+    """An advert naming a bot-wall vendor is an advert, not a bot wall."""
+
+    TITLE = "Resident Security Engineer (Cloudflare / WAF / CDN)"
+
+    def _extract(self, body, page_title):
+        from unittest.mock import MagicMock, patch
+
+        from scrape_jobs import scraper
+
+        driver = MagicMock(
+            page_source=f"<html><body>{body}</body></html>", title=page_title)
+        job = {"job_title": "Card title",
+               "source_url": "https://my.jobstreet.com/job/96590201"}
+        with patch.object(scraper, "WebDriverWait"), \
+             patch.object(scraper, "random_delay"):
+            return scraper.extract_job_detail(driver, job)
+
+    def test_an_advert_naming_cloudflare_is_collected(self):
+        job, blocked = self._extract(
+            f'<h1 data-automation="job-detail-title">{self.TITLE}</h1>'
+            '<div data-automation="jobAdDetails">Manage Cloudflare WAF.</div>',
+            f"{self.TITLE} Job in Kuala Lumpur - Jobstreet")
+        self.assertFalse(blocked)
+        self.assertEqual(job["job_title"], self.TITLE)
+        self.assertEqual(job["description"], "Manage Cloudflare WAF.")
+
+    def test_a_bot_wall_is_still_blocked(self):
+        self.assertEqual(
+            self._extract("<h1>Checking your browser</h1>",
+                          "Just a moment... | Cloudflare"),
+            (None, True))
+
+    def test_a_flagged_page_without_a_description_is_still_blocked(self):
+        self.assertEqual(
+            self._extract(
+                f'<h1 data-automation="job-detail-title">{self.TITLE}</h1>',
+                self.TITLE),
+            (None, True))
 
 
 class PaginationExhaustionTests(TestCase):

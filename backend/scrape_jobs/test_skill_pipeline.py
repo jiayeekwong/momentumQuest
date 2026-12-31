@@ -450,6 +450,15 @@ class GeminiPromptV3Tests(TestCase):
             {"Python": "REQUIRED", "Docker": "PREFERRED",
              "AWS": "ROLE_IMPLIED", "Git": "REQUIRED"})
 
+    def test_an_example_is_preferred_never_required(self):
+        mentions, _ = self.extract(
+            "Cloud platforms such as AWS.", [self.row("AWS", "EXAMPLE")])
+        self.assertEqual(mentions[0].requirement_status, "PREFERRED")
+
+    def test_the_prompt_names_only_statuses_the_schema_allows(self):
+        prompt = GeminiSkillExtractor._INSTRUCTIONS
+        self.assertNotRegex(prompt, r"\bEXAMPLE\b")
+
     def test_missing_requirement_status_is_required(self):
         row = self.row("Python", "REQUIRED")
         del row["requirement_status"]

@@ -241,7 +241,9 @@ requirement_status, decided per skill from the wording around it:
 - REQUIRED: stated as needed, such as must, essential, required, minimum
   requirements, or listed under a requirements heading.
 - PREFERRED: an advantage, such as plus, nice to have, bonus, advantage,
-  preferred, added value, or listed under a good-to-have heading.
+  preferred, added value, or listed under a good-to-have heading. Also use it
+  for a skill named only as an example of a broader requirement ("cloud
+  platforms such as AWS or Azure", "e.g. Jenkins"): any one of them would do.
 - ROLE_IMPLIED: the applicant must directly use the competency for a stated
   technical responsibility, even when it is not listed as a requirement.
 Always return relationship_evidence as an exact quote proving this status.
@@ -253,7 +255,7 @@ EXAMPLES
 Text: "Must know Python 3. Familiar with cloud platforms such as AWS or Azure.
 Docker is an advantage."
 Python: canonical_name Python, REQUIRED.
-AWS and Azure: EXAMPLE. Docker: PREFERRED.
+AWS and Azure: PREFERRED (named only as examples). Docker: PREFERRED.
 
 Text: "Our stack: React, Node.js and PostgreSQL. Strong knowledge of SQL."
 React, Node.js, PostgreSQL: REQUIRED. SQL: REQUIRED.
@@ -434,6 +436,9 @@ KNOWN_SKILLS (spelling guide): {known_skills}
             proposed_status = str(
                 row.get("requirement_status") or row.get("requirement_type")
                 or "REQUIRED").strip().upper()
+            # Not in the schema, but an example is never a firm requirement.
+            if proposed_status == "EXAMPLE":
+                proposed_status = "PREFERRED"
             requirement_status = (
                 proposed_status if proposed_status in REQUIREMENT_TYPES
                 else "REQUIRED")

@@ -4,6 +4,7 @@ import random
 import re
 import time
 from datetime import datetime, timedelta
+from decimal import Decimal
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from bs4 import BeautifulSoup
@@ -14,6 +15,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from webdriver_manager.chrome import ChromeDriverManager
+
+from django.utils import timezone
 
 from scrape_jobs.pagination import (
     BLOCKED, FAILED, FETCH_BLOCKED, FETCH_FAILED, FETCH_OK,
@@ -71,16 +74,53 @@ def build_page_url(base_url, page):
     ))
 
 
+# salary_min and salary_max mean Ringgit per month. Pay quoted any other way is
+# left to salary_text, which says it correctly, rather than stored as a number
+# that reads as a monthly wage.
+_FOREIGN_CURRENCY = re.compile(
+    r"\b(?:usd|sgd|aud|nzd|hkd|cad|eur|gbp|chf|php|idr|inr|thb|cny|jpy|vnd|twd|krw)\b"
+    r"|\b(?:us|s|a|hk|nz)\$|[€£¥₹]", re.IGNORECASE)
+_NOT_MONTHLY = re.compile(
+    r"(?:\bper|/)\s*(?:hour|hr|day|week|fortnight|year|yr|annum)\b"
+    r"|\bp\.\s*[ah]\b|\bhourly\b|\bannually\b"
+    r"|\b(?:annual|yearly|daily|weekly)\s+(?:salary|pay|wage|rate)", re.IGNORECASE)
+# Grouped thousands first ("4,500.50", and "4.000" as some employers write it),
+# then a plain number with an optional decimal part.
+_SALARY_NUMBER = re.compile(
+    r"(\d{1,3}(?:[.,]\d{3})+(?!\d)(?:\.\d{1,2}(?!\d))?|\d+(?:\.\d+)?)\s*(k\b)?",
+    re.IGNORECASE)
+
+
+def _salary_value(number):
+    if re.match(r"\d{1,3}(?:[.,]\d{3})+(?!\d)", number):
+        grouped = re.match(r"\d{1,3}(?:[.,]\d{3})+", number).group(0)
+        return Decimal(re.sub(r"[.,]", "", grouped) + number[len(grouped):])
+    return Decimal(number)
+
+
 def parse_salary(salary_text):
-    if not salary_text:
+    """(min, max) in Ringgit per month, or (None, None) when it is not that."""
+    if (not salary_text or _FOREIGN_CURRENCY.search(salary_text)
+            or _NOT_MONTHLY.search(salary_text)):
         return None, None
-    numbers = re.findall(r"\d[\d,]*", salary_text)
-    if not numbers:
+    found = _SALARY_NUMBER.findall(salary_text)
+    if not found:
         return None, None
-    salary_numbers = [int(n.replace(",", "")) for n in numbers]
-    if len(salary_numbers) == 1:
-        return salary_numbers[0], None
-    return min(salary_numbers), max(salary_numbers)
+    in_thousands = any(k for _number, k in found)
+    values = []
+    for number, k in found:
+        value = _salary_value(number)
+        # "RM 5 - 7K" abbreviates both ends.
+        if k or (in_thousands and value < 1000):
+            value *= 1000
+        values.append(value)
+    if len(values) == 1:
+        return values[0], None
+    return min(values), max(values)
+
+
+def _days_ago(days):
+    return (datetime.today() - timedelta(days=days)).date()
 
 
 def parse_posted_date(posted_text):
@@ -88,34 +128,42 @@ def parse_posted_date(posted_text):
         return None
     t = posted_text.lower().strip()
 
+    # Machine-readable: "2026-12-20" or "2026-12-20T10:00:00Z". A timestamp
+    # with a zone is read as the local date, which is what the page shows.
+    if re.match(r"\d{4}-\d{2}-\d{2}", t):
+        try:
+            stamp = datetime.fromisoformat(posted_text.strip())
+        except ValueError:
+            return None
+        if stamp.tzinfo is not None:
+            return timezone.localtime(stamp).date()
+        return stamp.date()
+
     # "Just posted", "Today", "Baru sahaja"
     if any(w in t for w in ["just", "today", "baru", "tadi"]):
-        return datetime.today().date()
+        return _days_ago(0)
 
-    # Short hour formats: "5h ago", "2h"
-    if re.search(r"\d+\s*h\b", t) or any(w in t for w in ["hour", "hours", "jam"]):
-        return datetime.today().date()
+    # Before the day formats: "yesterday" contains "day".
+    if re.search(r"\b(?:yesterday|semalam)\b", t):
+        return _days_ago(1)
 
-    # Short minute formats: "30m ago", "5 min"
-    if re.search(r"\d+\s*m\b", t) or any(w in t for w in ["minute", "minutes", "minit"]):
-        return datetime.today().date()
+    # Hours and minutes: "5h ago", "2 hours ago", "30m ago", "5 minit"
+    if re.search(r"\d+\s*[hm]\b|\b(?:hours?|jam|min(?:ute)?s?|minit)\b", t):
+        return _days_ago(0)
 
-    # Short day formats: "2d ago", "3d"
-    m = re.search(r"(\d+)\s*d\b", t)
-    if m:
-        days_ago = 31 if "+" in t else int(m.group(1))
-        return (datetime.today() - timedelta(days=days_ago)).date()
-
-    # Long day formats: "2 days ago", "hari ini", "3 hari"
-    if any(w in t for w in ["day", "days", "hari"]):
-        m = re.search(r"(\d+)", t)
+    # Days, weeks and months: "2d ago", "30d+ ago", "2 weeks ago", "a month
+    # ago", "3 hari". A month is counted as 30 days.
+    for unit, days in ((r"d|days?|hari", 1), (r"w|weeks?|minggu", 7),
+                       (r"mo|months?|bulan", 30)):
+        m = re.search(r"\b(?:(\d+)\s*(\+)?|an?\s)\s*(?:%s)\b(\+)?" % unit, t)
         if m:
-            days_ago = 31 if "+" in t else int(m.group(1))
-            return (datetime.today() - timedelta(days=days_ago)).date()
-        return datetime.today().date()
+            count = int(m.group(1) or 1) * days
+            return _days_ago(count + (1 if m.group(2) or m.group(3) else 0))
+    if re.search(r"\bhari ini\b", t):
+        return _days_ago(0)
 
-    # ISO / readable date: "27 May 2026", "May 27, 2026"
-    for fmt in ("%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%Y-%m-%d"):
+    # Readable date: "27 May 2026", "May 27, 2026"
+    for fmt in ("%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y"):
         try:
             return datetime.strptime(posted_text.strip(), fmt).date()
         except ValueError:
@@ -127,6 +175,24 @@ def parse_posted_date(posted_text):
 def is_blocked(page_source, page_title=""):
     combined = (page_source[:5000] + page_title).lower()
     return any(indicator in combined for indicator in BOT_INDICATORS)
+
+
+def is_job_advert(page_source):
+    """True when the page carries a real advert: a title and a description.
+
+    Asked before is_blocked on a detail page, because an advert may name one of
+    the BOT_INDICATORS legitimately. "Resident Security Engineer (Cloudflare /
+    WAF / CDN)" was refused on every attempt for its own job title. A bot wall
+    has neither element, so it still falls through to the indicator check.
+    """
+    soup = BeautifulSoup(page_source, "html.parser")
+    return all(
+        tag is not None and clean_text(tag.get_text())
+        for tag in (
+            soup.select_one('h1[data-automation="job-detail-title"]'),
+            soup.select_one('div[data-automation="jobAdDetails"]'),
+        )
+    )
 
 
 # ============================================================
@@ -281,7 +347,8 @@ def extract_job_detail(driver, job, retries=2):
             )
             random_delay(2, 3)
 
-            if is_blocked(driver.page_source, driver.title):
+            if (is_blocked(driver.page_source, driver.title)
+                    and not is_job_advert(driver.page_source)):
                 logger.warning("Blocked on detail page attempt %d: %s", attempt, job["source_url"])
                 if attempt < retries:
                     random_delay(8, 12)
