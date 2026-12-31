@@ -380,6 +380,42 @@ class SkillGapTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 
+    def _imply_kubernetes_in_every_advert(self):
+        kubernetes = Skill.objects.create(skill_name='Kubernetes')
+        for listing in JobListing.objects.filter(market_role=self.role):
+            JobSkill.objects.create(
+                job=listing, skill=kubernetes,
+                requirement_status=JobSkill.RequirementStatus.ROLE_IMPLIED)
+        return kubernetes
+
+    def test_a_role_implied_skill_is_not_a_gap(self):
+        before = self.client.get('/api/dashboard/skill-gap/').data
+        self._imply_kubernetes_in_every_advert()
+        after = self.client.get('/api/dashboard/skill-gap/').data
+        self.assertNotIn(
+            'Kubernetes', [row['skill'] for row in after['missing_skills']])
+        self.assertEqual(after['match_percentage'], before['match_percentage'])
+
+    def test_a_skill_one_advert_requires_counts_only_that_advert(self):
+        kubernetes = self._imply_kubernetes_in_every_advert()
+        JobSkill.objects.filter(
+            job__source_url='https://example.test/target/0', skill=kubernetes,
+        ).update(requirement_status=JobSkill.RequirementStatus.REQUIRED)
+        from dashboard.views import build_skill_gap
+
+        data = build_skill_gap(self.student, role=self.role)
+        row = next(r for r in data['missing_skills']
+                   if r['skill'] == 'Kubernetes')
+        self.assertEqual(row['demand_count'], 1)
+
+    def test_a_preferred_skill_is_still_a_gap(self):
+        JobSkill.objects.filter(skill=self.sql).update(
+            requirement_status=JobSkill.RequirementStatus.PREFERRED)
+        from dashboard.views import build_skill_gap
+
+        data = build_skill_gap(self.student, role=self.role)
+        self.assertIn('SQL', [row['skill'] for row in data['missing_skills']])
+
     def test_splits_matched_and_missing_skills(self):
         StudentTargetRole.objects.create(
             student=self.student, market_role=self.role)
@@ -788,6 +824,13 @@ class SkillProgressApiTests(APITestCase):
             {event['skill_name'] for event in response.data['events']},
             {'Python'},
         )
+
+    def test_a_role_implied_skill_is_outside_the_selected_role(self):
+        JobSkill.objects.filter(skill=self.python).update(
+            requirement_status=JobSkill.RequirementStatus.ROLE_IMPLIED)
+        response = self.client.get(
+            '/api/dashboard/skill-progress/?role=Software%20Engineer')
+        self.assertEqual(response.data['summary']['skills_in_scope'], 0)
 
     def test_progress_is_private_to_the_logged_in_student(self):
         other_user = User.objects.create_user(

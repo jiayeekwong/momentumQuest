@@ -90,6 +90,13 @@ _SALARY_NUMBER = re.compile(
     r"(\d{1,3}(?:[.,]\d{3})+(?!\d)(?:\.\d{1,2}(?!\d))?|\d+(?:\.\d+)?)\s*(k\b)?",
     re.IGNORECASE)
 
+# Numbers that are not pay: "13th month", "2 months bonus", "13% EPF".
+_NOT_AN_AMOUNT = re.compile(
+    r"\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}[\s-]*months?\b|\b\d+(?:\.\d+)?\s*%",
+    re.IGNORECASE)
+_CEILING_ONLY = re.compile(r"\b(?:up\s*to|max(?:imum)?|sehingga|hingga)\b",
+                           re.IGNORECASE)
+
 
 def _salary_value(number):
     if re.match(r"\d{1,3}(?:[.,]\d{3})+(?!\d)", number):
@@ -103,7 +110,7 @@ def parse_salary(salary_text):
     if (not salary_text or _FOREIGN_CURRENCY.search(salary_text)
             or _NOT_MONTHLY.search(salary_text)):
         return None, None
-    found = _SALARY_NUMBER.findall(salary_text)
+    found = _SALARY_NUMBER.findall(_NOT_AN_AMOUNT.sub(" ", salary_text))
     if not found:
         return None, None
     in_thousands = any(k for _number, k in found)
@@ -115,6 +122,8 @@ def parse_salary(salary_text):
             value *= 1000
         values.append(value)
     if len(values) == 1:
+        if _CEILING_ONLY.search(salary_text):
+            return None, values[0]
         return values[0], None
     return min(values), max(values)
 

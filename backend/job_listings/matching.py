@@ -27,6 +27,13 @@ REQUIREMENT_STATUS_WEIGHT = {
 }
 
 
+# What an employer asks an applicant to bring, which is what a skill gap is
+# measured against. A role-implied skill appears only in the duties: it still
+# counts a little towards a match, but it is not a qualification the student
+# can be said to lack.
+QUALIFICATION_STATUSES = ('REQUIRED', 'PREFERRED')
+
+
 def requirement_status_weight(status):
     """Relative influence of a required, preferred, or implied competency."""
     return REQUIREMENT_STATUS_WEIGHT.get(status, 1.0)

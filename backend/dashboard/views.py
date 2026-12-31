@@ -24,6 +24,7 @@ from accounts.permissions import (
     admin_profile_for, is_platform_admin, IsStudent, IsCompany,
     IsAdminUserRole,
 )
+from job_listings.matching import QUALIFICATION_STATUSES
 from scrape_jobs.models import JobCategory, MarketRole, Skill
 from job_listings.models import JobListing, ScrapeLog
 from scrape_jobs.serializers import ScrapeLogSerializer
@@ -569,6 +570,9 @@ def build_skill_gap(student, broad_area=None, role=None, use_saved_target=True):
     market, rather than reporting a confident gap built on a handful of rows.
     Broad Area is used here to widen a *measurement*, never to decide which
     role an advert belongs to.
+
+    Only skills adverts require or prefer count as demand. One that appears
+    only in the duties is not a qualification, so it is never a gap.
     """
     # "Nothing was asked for" and "the whole market was asked for" are two
     # different questions and used to arrive as the same empty query. Reading
@@ -623,7 +627,9 @@ def build_skill_gap(student, broad_area=None, role=None, use_saved_target=True):
         Skill.objects
         .annotate(demand_count=Count(
             'job_skills',
-            filter=Q(job_skills__job__in=scoped_jobs),
+            filter=Q(
+                job_skills__job__in=scoped_jobs,
+                job_skills__requirement_status__in=QUALIFICATION_STATUSES),
             distinct=True,
         ))
         .filter(demand_count__gt=0)
@@ -912,7 +918,8 @@ class StudentSkillProgressView(APIView):
 
             demanded_skill_ids = set(
                 JobSkill.objects
-                .filter(job__in=scoped_jobs)
+                .filter(job__in=scoped_jobs,
+                        requirement_status__in=QUALIFICATION_STATUSES)
                 .values_list('skill_id', flat=True)
                 .distinct()
             )
