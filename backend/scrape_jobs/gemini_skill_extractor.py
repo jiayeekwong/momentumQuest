@@ -211,9 +211,22 @@ skill: named languages, frameworks, libraries, databases, cloud services,
 developer tools, operating systems, protocols, standards, technical methods and
 enterprise technologies. Include a skill only when the text itself supports it.
 
-Do not return soft skills, personality traits, job titles, qualifications,
-industries, business functions, generic responsibilities, or technologies you
-merely infer would probably be used. Do not turn ordinary words into technology
+Be complete. Go through the requirements and preferred sections first, one line
+at a time, then the duties and the rest of the advert, and return every skill
+each line names. A long advert
+can hold more than fifty. Do not stop at the best-known names or summarise a
+list: in "Vue ecosystem (Vuex, Pinia, Vue Router)" return all of them.
+
+A technical method or practice is a skill too when the text names it: CI/CD,
+GitOps, containerization, load balancing, root cause analysis, code review, unit
+testing, data modeling, network monitoring, incident management. Return it even
+when it appears only in a duty.
+
+Do not return soft skills, personality traits, job titles, degrees,
+certifications (PMP, CCNA, "ITIL certified"), industries, business functions,
+generic responsibilities ("attend meetings", "user training"), vague words
+("AI tools", "software"), everyday apps used only to contact customers, or
+technologies you merely infer would probably be used. Do not turn ordinary words into technology
 names: Go, R, C, Swift, Spark, Rust, Flask, Express, Rails and similar words
 count only when the surrounding context clearly means the technology.
 
@@ -237,13 +250,22 @@ equivalents behind "or equivalent" or "similar tools". Remove duplicates.
 Do not return a skill the text says is not needed ("no Python experience
 required").
 
-requirement_status, decided per skill from the wording around it:
+requirement_status: first find the heading or sentence the skill sits under,
+then the wording around it. A heading applies to every line below it until the
+next heading, so under "preferred skills and qualifications" every skill is
+PREFERRED, even one described as "strong experience". A skill named only in a
+duties or responsibilities section is ROLE_IMPLIED, not REQUIRED. Many skills
+appear both in a duty and in the requirements: before answering ROLE_IMPLIED,
+check the requirements for the same skill, and if it is there use that status
+and quote that line. The strongest wins: REQUIRED, PREFERRED, ROLE_IMPLIED.
 - REQUIRED: stated as needed, such as must, essential, required, minimum
   requirements, or listed under a requirements heading.
 - PREFERRED: an advantage, such as plus, nice to have, bonus, advantage,
   preferred, added value, or listed under a good-to-have heading. Also use it
   for a skill named only as an example of a broader requirement ("cloud
   platforms such as AWS or Azure", "e.g. Jenkins"): any one of them would do.
+  This holds inside a requirements section too; the broader skill itself, such
+  as containerization in "containerization (e.g. Docker)", is REQUIRED there.
 - ROLE_IMPLIED: the applicant must directly use the competency for a stated
   technical responsibility, even when it is not listed as a requirement.
 Always return relationship_evidence as an exact quote proving this status.
@@ -259,6 +281,10 @@ AWS and Azure: PREFERRED (named only as examples). Docker: PREFERRED.
 
 Text: "Our stack: React, Node.js and PostgreSQL. Strong knowledge of SQL."
 React, Node.js, PostgreSQL: REQUIRED. SQL: REQUIRED.
+
+Text: "Responsibilities: maintain Jenkins pipelines and perform code reviews.
+Requirements: monitoring tools such as Grafana."
+Jenkins and Code Review: ROLE_IMPLIED. Monitoring: REQUIRED. Grafana: PREFERRED.
 
 Text: "Pengalaman dengan JavaScript dan Git adalah satu kelebihan."
 JavaScript and Git: PREFERRED; canonical names in English; surface_form and

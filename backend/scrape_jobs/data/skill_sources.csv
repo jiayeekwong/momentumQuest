@@ -4,16 +4,21 @@ skill_name,source,external_id,external_label,source_version,source_url,source_ty
 AB Tasty,MTO,ab tasty,AB Tasty,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 ABAP,INTERNAL,,ABAP,pre-mto-baseline,,Enterprise Systems
 ABAP,MTO,abap,ABAP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+ABAP,STACKOVERFLOW,abap,abap,questions=3468,https://stackoverflow.com/questions/tagged/abap,tag-wiki
 ACME,MTO,acme,ACME,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,T | o | o | l
 AI Coding Assistants,MALAYSIA_JD,ai coding assistants,AI Coding Assistants,16 Malaysian adverts across 16 employers,,market-evidence
 AIF360,MTO,aif360,AIF360,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+AIOps,INTERNAL,,AIOps,reviewed 2026-12-31,,DevOps and Tools
+AIX,STACKOVERFLOW,aix,aix,questions=1821,https://stackoverflow.com/questions/tagged/aix,tag-wiki
 API,MALAYSIA_JD,api,API,89 Malaysian adverts,,market-evidence
 API,QARERA_2026,api,API,"1.15% of 360,336 postings",,market-evidence
 API,TECH_JOBS,api,API,264 jobs / 196 companies,,market-evidence
 API Integration,INTERNAL,,API Integration,pre-mto-baseline,,Software Engineering
+API Testing,INTERNAL,,API Testing,reviewed 2026-12-31,,Testing and QA
 APScheduler,MTO,apscheduler,APScheduler,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 AQL (ArangoDB Query Language),MTO,aql arangodb query language,AQL (ArangoDB Query Language),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 ARM Templates,MTO,arm templates,ARM Templates,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,T | o | o | l
+AS/400,MALAYSIA_JD,,AS/400,16 Malaysian adverts,,market-evidence
 ASGI,MTO,asgi,ASGI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 ASN.1,MTO,asn.1,ASN.1,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 ASP.NET,MTO,asp.net,ASP.NET,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -22,19 +27,25 @@ ASP.NET MVC,MTO,asp.net mvc,ASP.NET MVC,2367527d1a2f5665f595d6e0518294cc69dfb0fe
 AWK,MTO,awk,AWK,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 AWS,INTERNAL,,AWS,pre-mto-baseline,,Cloud Computing
 AWS,MTO,aws,AWS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
+AWS,STACKOVERFLOW,amazon-web-services,amazon-web-services,questions=158595,https://stackoverflow.com/questions/tagged/amazon-web-services,tag-wiki
 AWS AppSync,MTO,aws appsync,AWS AppSync,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 AWS CDK,MTO,aws cdk,AWS CDK,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
+AWS CloudTrail,MALAYSIA_JD,,AWS CloudTrail,11 Malaysian adverts,,market-evidence
 AWS Control Tower,MTO,aws control tower,AWS Control Tower,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 AWS Device Farm,MTO,aws device farm,AWS Device Farm,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 AWS DynamoDB,MTO,aws dynamodb,AWS DynamoDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
 AWS Elastic Beanstalk,MTO,aws elastic beanstalk,AWS Elastic Beanstalk,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
+AWS Fargate,STACKOVERFLOW,aws-fargate,aws-fargate,questions=1859,https://stackoverflow.com/questions/tagged/aws-fargate,tag-wiki
 AWS Glue,MTO,aws glue,AWS Glue,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 AWS Lake Formation,MTO,aws lake formation,AWS Lake Formation,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
+AWS Lambda,STACKOVERFLOW,aws-lambda,aws-lambda,questions=31951,https://stackoverflow.com/questions/tagged/aws-lambda,tag-wiki
 AWS Landing Zone,MTO,aws landing zone,AWS Landing Zone,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 AWS Organizations,MTO,aws organizations,AWS Organizations,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 AWS PrivateLink,MTO,aws privatelink,AWS PrivateLink,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 AWS RDS,MTO,aws rds,AWS RDS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
+AWS RDS,STACKOVERFLOW,amazon-rds,amazon-rds,questions=7012,https://stackoverflow.com/questions/tagged/amazon-rds,tag-wiki
 AWS Secrets Manager,MTO,aws secrets manager,AWS Secrets Manager,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+AWS Security Hub,STACKOVERFLOW,aws-security-hub,aws-security-hub,questions=32,https://stackoverflow.com/questions/tagged/aws-security-hub,tag-wiki
 AWS Step Functions,MTO,aws step functions,AWS Step Functions,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 AWS Transit Gateway,MTO,aws transit gateway,AWS Transit Gateway,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 AWS Trusted Advisor,MTO,aws trusted advisor,AWS Trusted Advisor,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
@@ -46,12 +57,16 @@ Accompanist,MTO,accompanist,Accompanist,2367527d1a2f5665f595d6e0518294cc69dfb0fe
 Accord.NET,MTO,accord.net,Accord.NET,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Actian Avalanche,MTO,actian avalanche,Actian Avalanche,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 ActionHero,MTO,actionhero,ActionHero,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework | Library
+Active Directory,STACKOVERFLOW,active-directory,active-directory,questions=16247,https://stackoverflow.com/questions/tagged/active-directory,tag-wiki
+ActiveMQ,MALAYSIA_JD,,ActiveMQ,5 Malaysian adverts,,market-evidence
 ActiveMQ Artemis Core,MTO,activemq artemis core,ActiveMQ Artemis Core,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ActiveSupport,MTO,activesupport,ActiveSupport,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Actix Web,MTO,actix web,Actix Web,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Ada,MTO,ada,Ada,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 AdapterHub,MTO,adapterhub,AdapterHub,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Adobe After Effects,STACKOVERFLOW,after-effects,after-effects,questions=500,https://stackoverflow.com/questions/tagged/after-effects,tag-wiki
 Adobe Illustrator,MTO,adobe illustrator,Adobe Illustrator,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Adobe InDesign,STACKOVERFLOW,adobe-indesign,adobe-indesign,questions=1217,https://stackoverflow.com/questions/tagged/adobe-indesign,tag-wiki
 Adobe Photoshop,MTO,adobe photoshop,Adobe Photoshop,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Adobe XD,MTO,adobe xd,Adobe XD,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 AdonisJS,MTO,adonisjs,AdonisJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -65,6 +80,7 @@ AgentOrchestrator,MTO,agentorchestrator,AgentOrchestrator,2367527d1a2f5665f595d6
 AgentPrompt,MTO,agentprompt,AgentPrompt,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 AgentScript,MTO,agentscript,AgentScript,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 AgentState,MTO,agentstate,AgentState,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Agentic AI,MALAYSIA_JD,,Agentic AI,7 Malaysian adverts,,market-evidence
 Agile,INTERNAL,,Agile,pre-mto-baseline,,Software Engineering
 Agouti,MTO,agouti,Agouti,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Airborne,MTO,airborne,Airborne,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -84,11 +100,18 @@ Amazon Athena,MTO,amazon athena,Amazon Athena,2367527d1a2f5665f595d6e0518294cc69
 Amazon Aurora,MTO,amazon aurora,Amazon Aurora,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon Aurora MySQL,MTO,amazon aurora mysql,Amazon Aurora MySQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon Aurora PostgreSQL,MTO,amazon aurora postgresql,Amazon Aurora PostgreSQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Amazon Bedrock,STACKOVERFLOW,amazon-bedrock,amazon-bedrock,questions=162,https://stackoverflow.com/questions/tagged/amazon-bedrock,tag-wiki
+Amazon CloudWatch,STACKOVERFLOW,amazon-cloudwatch,amazon-cloudwatch,questions=4168,https://stackoverflow.com/questions/tagged/amazon-cloudwatch,tag-wiki
 Amazon DocumentDB,MTO,amazon documentdb,Amazon DocumentDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Amazon EBS,STACKOVERFLOW,amazon-ebs,amazon-ebs,questions=638,https://stackoverflow.com/questions/tagged/amazon-ebs,tag-wiki
+Amazon ECR,STACKOVERFLOW,amazon-ecr,amazon-ecr,questions=999,https://stackoverflow.com/questions/tagged/amazon-ecr,tag-wiki
+Amazon EKS,STACKOVERFLOW,amazon-eks,amazon-eks,questions=3723,https://stackoverflow.com/questions/tagged/amazon-eks,tag-wiki
 Amazon EMR,MTO,amazon emr,Amazon EMR,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon EMR (with Apache Druid),MTO,amazon emr with apache druid,Amazon EMR (with Apache Druid),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Amazon ElastiCache,STACKOVERFLOW,amazon-elasticache,amazon-elasticache,questions=916,https://stackoverflow.com/questions/tagged/amazon-elasticache,tag-wiki
 Amazon ElastiCache for Memcached,MTO,amazon elasticache for memcached,Amazon ElastiCache for Memcached,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon ElastiCache for Redis,MTO,amazon elasticache for redis,Amazon ElastiCache for Redis,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Amazon GuardDuty,STACKOVERFLOW,amazon-guardduty,amazon-guardduty,questions=23,https://stackoverflow.com/questions/tagged/amazon-guardduty,tag-wiki
 Amazon Kendra,MTO,amazon kendra,Amazon Kendra,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon Keyspaces,MTO,amazon keyspaces,Amazon Keyspaces,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon Kinesis,MTO,amazon kinesis,Amazon Kinesis,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
@@ -103,7 +126,9 @@ Amazon RDS for Oracle,MTO,amazon rds for oracle,Amazon RDS for Oracle,2367527d1a
 Amazon RDS for PostgreSQL,MTO,amazon rds for postgresql,Amazon RDS for PostgreSQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon RDS for SQL Server,MTO,amazon rds for sql server,Amazon RDS for SQL Server,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon Redshift,MTO,amazon redshift,Amazon Redshift,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
+Amazon S3,STACKOVERFLOW,amazon-s3,amazon-s3,questions=50766,https://stackoverflow.com/questions/tagged/amazon-s3,tag-wiki
 Amazon S3 Select,MTO,amazon s3 select,Amazon S3 Select,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Amazon SQS,STACKOVERFLOW,amazon-sqs,amazon-sqs,questions=4293,https://stackoverflow.com/questions/tagged/amazon-sqs,tag-wiki
 Amazon SageMaker,MTO,amazon sagemaker,Amazon SageMaker,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Amazon SimpleDB,MTO,amazon simpledb,Amazon SimpleDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Amazon Timestream,MTO,amazon timestream,Amazon Timestream,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -111,6 +136,7 @@ Amber,MTO,amber,Amber,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 Amplitude,MTO,amplitude,Amplitude,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 Anaconda Navigator,MTO,anaconda navigator,Anaconda Navigator,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Android (Native),MTO,android native,Android (Native),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Android Debug Bridge,STACKOVERFLOW,adb,adb,questions=7734,https://stackoverflow.com/questions/tagged/adb,tag-wiki
 Android Development,INTERNAL,,Android Development,pre-mto-baseline,,Mobile Development
 Android Studio,MTO,android studio,Android Studio,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 AndroidX AppCompat,MTO,androidx appcompat,AndroidX AppCompat,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -139,7 +165,9 @@ Apache Crunch,MTO,apache crunch,Apache Crunch,2367527d1a2f5665f595d6e0518294cc69
 Apache Derby,MTO,apache derby,Apache Derby,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Apache Drill,MTO,apache drill,Apache Drill,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Apache Druid,MTO,apache druid,Apache Druid,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
+Apache Flink,STACKOVERFLOW,apache-flink,apache-flink,questions=7856,https://stackoverflow.com/questions/tagged/apache-flink,tag-wiki
 Apache Hive,MTO,apache hive,Apache Hive,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Apache Hive,STACKOVERFLOW,hive,hive,questions=21736,https://stackoverflow.com/questions/tagged/hive,tag-wiki
 Apache Ivy,MTO,apache ivy,Apache Ivy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Apache Jena Fuseki,MTO,apache jena fuseki,Apache Jena Fuseki,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Apache Kafka,MTO,apache kafka,Apache Kafka,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
@@ -147,12 +175,14 @@ Apache Lucene,MTO,apache lucene,Apache Lucene,2367527d1a2f5665f595d6e0518294cc69
 Apache Mahout,MTO,apache mahout,Apache Mahout,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Apache Maven,MTO,apache maven,Apache Maven,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Apache NiFi,MTO,apache nifi,Apache NiFi,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Apache NiFi,STACKOVERFLOW,apache-nifi,apache-nifi,questions=5268,https://stackoverflow.com/questions/tagged/apache-nifi,tag-wiki
 Apache OpenNLP,MTO,apache opennlp,Apache OpenNLP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Apache Phoenix (over Apache HBase),MTO,apache phoenix over apache hbase,Apache Phoenix (over Apache HBase),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Apache Pig,MTO,apache pig,Apache Pig,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Apache Pivot,MTO,apache pivot,Apache Pivot,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Apache Qpid JMS Client,MTO,apache qpid jms client,Apache Qpid JMS Client,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Apache Spark,MTO,apache spark,Apache Spark,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Apache Spark,STACKOVERFLOW,apache-spark,apache-spark,questions=82503,https://stackoverflow.com/questions/tagged/apache-spark,tag-wiki
 Apache TinkerGraph,MTO,apache tinkergraph,Apache TinkerGraph,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Apache Tomcat,MTO,apache tomcat,Apache Tomcat,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver | Tool
 Apache Trafodion,MTO,apache trafodion,Apache Trafodion,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -174,6 +204,7 @@ ArcGIS,MTO,arcgis,ArcGIS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 ArchGDAL.jl,MTO,archgdal.jl,ArchGDAL.jl,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ArgoCD,MTO,argocd,ArgoCD,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 Arquillian,MTO,arquillian,Arquillian,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Artificial Intelligence,STACKOVERFLOW,artificial-intelligence,artificial-intelligence,questions=8790,https://stackoverflow.com/questions/tagged/artificial-intelligence,tag-wiki
 Assembly Language,MTO,assembly language,Assembly Language,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 AssertJ,MTO,assertj,AssertJ,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 AssertJ-Swing,MTO,assertj swing,AssertJ-Swing,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -187,12 +218,14 @@ Auto-sklearn,MTO,auto sklearn,Auto-sklearn,2367527d1a2f5665f595d6e0518294cc69dfb
 AutoGPT,MTO,autogpt,AutoGPT,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 AutoLISP,MTO,autolisp,AutoLISP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Autocount,INTERNAL,,Autocount,pre-mto-baseline,,Enterprise Systems
+Automation Anywhere,MALAYSIA_JD,,Automation Anywhere,7 Malaysian adverts,,market-evidence
 Axe.Windows,MTO,axe.windows,Axe.Windows,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Axios,MTO,axios,Axios,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Axon (Elixir),MTO,axon elixir,Axon (Elixir),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Axum,MTO,axum,Axum,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Azure,INTERNAL,,Azure,pre-mto-baseline,,Cloud Computing
 Azure,MTO,microsoft azure,Microsoft Azure,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
+Azure,STACKOVERFLOW,azure,azure,questions=144931,https://stackoverflow.com/questions/tagged/azure,tag-wiki
 Azure Arc,MTO,azure arc,Azure Arc,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 Azure Cache,MTO,azure cache,Azure Cache,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Azure Cognitive Search,MTO,azure cognitive search,Azure Cognitive Search,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -204,7 +237,11 @@ Azure Data Factory,MTO,azure data factory,Azure Data Factory,2367527d1a2f5665f59
 Azure Event Hubs,MTO,azure event hubs,Azure Event Hubs,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | e | r | v | i | c | e
 Azure HDInsight,MTO,azure hdinsight,Azure HDInsight,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Azure Key Vault,MTO,azure key vault,Azure Key Vault,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+Azure Kubernetes Service,STACKOVERFLOW,azure-aks,azure-aks,questions=3682,https://stackoverflow.com/questions/tagged/azure-aks,tag-wiki
+Azure Log Analytics,STACKOVERFLOW,azure-log-analytics,azure-log-analytics,questions=1192,https://stackoverflow.com/questions/tagged/azure-log-analytics,tag-wiki
+Azure Logic Apps,STACKOVERFLOW,azure-logic-apps,azure-logic-apps,questions=4418,https://stackoverflow.com/questions/tagged/azure-logic-apps,tag-wiki
 Azure Monitor,MTO,azure monitor,Azure Monitor,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
+Azure OpenAI,MALAYSIA_JD,,Azure OpenAI,10 Malaysian adverts,,market-evidence
 Azure OpenAI Embeddings,MTO,azure openai embeddings,Azure OpenAI Embeddings,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Azure SQL Database,MTO,azure sql database,Azure SQL Database,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
 Azure SQL Managed Instance,MTO,azure sql managed instance,Azure SQL Managed Instance,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -214,9 +251,12 @@ Azure Table Storage,MTO,azure table storage,Azure Table Storage,2367527d1a2f5665
 BERT,INTERNAL,,BERT,pre-mto-baseline,,AI and Machine Learning
 BGP,MALAYSIA_JD,bgp,BGP,5 Malaysian adverts,,market-evidence
 BGP,TECH_JOBS,bgp,BGP,618 jobs / 241 companies,,market-evidence
+BMC Helix,MALAYSIA_JD,,BMC Helix,5 Malaysian adverts,,market-evidence
 BSON,MTO,bson,BSON,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
+Back-End Development,INTERNAL,,Back-End Development,reviewed 2026-12-31,,Backend Development
 Backbone.js,MTO,backbone.js,Backbone.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 BackstopJS,MTO,backstopjs,BackstopJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Backup and Recovery,MALAYSIA_JD,,Backup and Recovery,2 Malaysian adverts,,market-evidence
 Bamboo,MTO,bamboo,Bamboo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Barista,MTO,barista,Barista,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 BaseX,MTO,basex,BaseX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -227,7 +267,9 @@ Beego,MTO,beego,Beego,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 Behat,MTO,behat,Behat,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Benchmark.js,MTO,benchmark.js,Benchmark.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 BentoML for Agents,MTO,bentoml for agents,BentoML for Agents,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
+BeyondTrust,MALAYSIA_JD,,BeyondTrust,4 Malaysian adverts,,market-evidence
 BibTeX,MTO,bibtex,BibTeX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
+Bicep,STACKOVERFLOW,azure-bicep,azure-bicep,questions=1083,https://stackoverflow.com/questions/tagged/azure-bicep,tag-wiki
 Bit,MTO,bit,Bit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 BitTorrent Protocol,MTO,bittorrent protocol,BitTorrent Protocol,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 Bitbucket,MTO,bitbucket,Bitbucket,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
@@ -275,6 +317,7 @@ CDN,MALAYSIA_JD,cdn,CDN,4 Malaysian adverts,,market-evidence
 CDN,TECH_JOBS,cdn,CDN,21 jobs / 21 companies,,market-evidence
 CI/CD,INTERNAL,,CI/CD,pre-mto-baseline,,DevOps and Tools
 CIM Query Language (CQL),MTO,cim query language cql,CIM Query Language (CQL),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
+CIS Controls,MALAYSIA_JD,,CIS Controls,7 Malaysian adverts,,market-evidence
 CISM,MALAYSIA_JD,cism,CISM,7 Malaysian adverts,,market-evidence
 CISM,TECH_JOBS,cism,CISM,252 jobs / 126 companies,,market-evidence
 CISSP,MALAYSIA_JD,cissp,CISSP,8 Malaysian adverts,,market-evidence
@@ -286,6 +329,7 @@ CMMS,MALAYSIA_JD,cmms,CMMS,4 Malaysian adverts,,market-evidence
 CMMS,TECH_JOBS,cmms,CMMS,5 jobs / 4 companies,,market-evidence
 CMS,MALAYSIA_JD,cms,CMS,8 Malaysian adverts,,market-evidence
 CMS,TECH_JOBS,cms,CMS,30 jobs / 29 companies,,market-evidence
+COBIT,MALAYSIA_JD,,COBIT,8 Malaysian adverts,,market-evidence
 COBOL,MTO,cobol,COBOL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 COLLADA,MTO,collada,COLLADA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 CQL (Cassandra Query Language),MTO,cql cassandra query language,CQL (Cassandra Query Language),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
@@ -301,12 +345,15 @@ CSS Multi-Column Layout,MTO,css multi column layout,CSS Multi-Column Layout,2367
 CSV,MTO,csv,CSV,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 CUDA,MTO,cuda,CUDA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 CUE,MTO,cue,CUE,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
+Cabling,MALAYSIA_JD,,Cabling,17 Malaysian adverts,,market-evidence
 CacheManager,MTO,cachemanager,CacheManager,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Caching,INTERNAL,,Caching,reviewed 2026-12-31,,Backend Development
 Caddy,MTO,caddy,Caddy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 Caffeine,MTO,caffeine,Caffeine,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Cake,MTO,cake,Cake,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 CakePHP,MTO,cakephp,CakePHP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 CanJS,MTO,canjs,CanJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Canva,MALAYSIA_JD,,Canva,11 Malaysian adverts,,market-evidence
 Capybara,MTO,capybara,Capybara,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Carbon Design System,MTO,carbon design system,Carbon Design System,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Cargo,MTO,cargo,Cargo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -320,6 +367,7 @@ Charles Proxy,MTO,charles proxy,Charles Proxy,2367527d1a2f5665f595d6e0518294cc69
 Chart,MTO,chart,Chart,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Chart.js,MTO,chart.js,Chart.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ChatGPT.js,MTO,chatgpt.js,ChatGPT.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Check Point,STACKOVERFLOW,checkpoint,checkpoint,questions=308,https://stackoverflow.com/questions/tagged/checkpoint,tag-wiki
 Chef,MTO,chef,Chef,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Cherokee,MTO,cherokee,Cherokee,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 CherryPy,MTO,cherrypy,CherryPy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -329,10 +377,14 @@ ChromaDB,MTO,chromadb,ChromaDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 Chromatic,MTO,chromatic,Chromatic,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Chrome DevTools,MTO,chrome devtools,Chrome DevTools,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 CircleCI,MTO,circleci,CircleCI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+Cisco Firepower,MALAYSIA_JD,,Cisco Firepower,2 Malaysian adverts,,market-evidence
+Cisco HyperFlex,INTERNAL,,Cisco HyperFlex,reviewed 2026-12-31,,Cloud Computing
+Cisco Meraki,MALAYSIA_JD,,Cisco Meraki,3 Malaysian adverts,,market-evidence
 Citus (extension for PostgreSQL),MTO,citus extension for postgresql,Citus (extension for PostgreSQL),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 CityGML,MTO,citygml,CityGML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 Clarity,MTO,clarity,Clarity,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 ClearML,MTO,clearml,ClearML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+ClickUp,MALAYSIA_JD,,ClickUp,6 Malaysian adverts,,market-evidence
 Clinic.js,MTO,clinic.js,Clinic.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Clojure,MTO,clojure,Clojure,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Cloud Bigtable,MTO,cloud bigtable,Cloud Bigtable,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -342,20 +394,27 @@ Cloud Memorystore,MTO,cloud memorystore,Cloud Memorystore,2367527d1a2f5665f595d6
 Cloud Spanner,MTO,cloud spanner,Cloud Spanner,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 CloudCheckr,MTO,cloudcheckr,CloudCheckr,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 CloudFormation,MTO,cloudformation,CloudFormation,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+CloudFront,STACKOVERFLOW,amazon-cloudfront,amazon-cloudfront,questions=5016,https://stackoverflow.com/questions/tagged/amazon-cloudfront,tag-wiki
 CloudHealth,MTO,cloudhealth,CloudHealth,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 CoAP,MTO,coap,CoAP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 CockroachDB Cloud,MTO,cockroachdb cloud,CockroachDB Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Code Climate,MTO,code climate,Code Climate,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+Code Review,INTERNAL,,Code Review,reviewed 2026-12-31,,Software Engineering
 CodeIgniter,MTO,codeigniter,CodeIgniter,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 CodeSandbox,MTO,codesandbox,CodeSandbox,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Codeception,MTO,codeception,Codeception,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 CoffeeScript,MTO,coffeescript,CoffeeScript,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Cohesity,MALAYSIA_JD,,Cohesity,5 Malaysian adverts,,market-evidence
 Communication,INTERNAL,,Communication,pre-mto-baseline,,Soft Skill
+Commvault,MALAYSIA_JD,,Commvault,9 Malaysian adverts,,market-evidence
 Compojure,MTO,compojure,Compojure,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Composer,MTO,composer,Composer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library | Service
 Computer Architecture,INTERNAL,,Computer Architecture,pre-mto-baseline,,
 Computer Vision,INTERNAL,,Computer Vision,pre-mto-baseline,,AI and Machine Learning
+Conditional Access,MALAYSIA_JD,,Conditional Access,4 Malaysian adverts,,market-evidence
 ConstraintLayout,MTO,constraintlayout,ConstraintLayout,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Container Orchestration,INTERNAL,,Container Orchestration,reviewed 2026-12-31,,DevOps and Tools
+Containerization,MALAYSIA_JD,,Containerization,3 Malaysian adverts,,market-evidence
 Context Toolkit,MTO,context toolkit,Context Toolkit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ControlsFX,MTO,controlsfx,ControlsFX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ConvNetJS,MTO,convnetjs,ConvNetJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -374,7 +433,9 @@ Critical Thinking,INTERNAL,,Critical Thinking,pre-mto-baseline,,Soft Skill
 Crontab UI,MTO,crontab ui,Crontab UI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 CrossBrowserTesting,MTO,crossbrowsertesting,CrossBrowserTesting,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Crow,MTO,crow,Crow,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+CrowdStrike,MALAYSIA_JD,,CrowdStrike,24 Malaysian adverts,,market-evidence
 Crystal,MTO,crystal,Crystal,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Crystal Reports,STACKOVERFLOW,crystal-reports,crystal-reports,questions=12441,https://stackoverflow.com/questions/tagged/crystal-reports,tag-wiki
 Cuckoo,MTO,cuckoo,Cuckoo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Cucumber,MTO,cucumber,Cucumber,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 CyberArk,MTO,cyberark,CyberArk,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
@@ -390,6 +451,7 @@ DB Browser for SQLite,MTO,db browser for sqlite,DB Browser for SQLite,2367527d1a
 DBFlow,MTO,dbflow,DBFlow,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 DBUnit,MTO,dbunit,DBUnit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 DBeaver,MTO,dbeaver,DBeaver,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+DCIM,MALAYSIA_JD,,DCIM,12 Malaysian adverts,,market-evidence
 DHCP,MALAYSIA_JD,dhcp,DHCP,18 Malaysian adverts,,market-evidence
 DHCP,TECH_JOBS,dhcp,DHCP,506 jobs / 225 companies,,market-evidence
 DITA,MTO,dita,DITA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
@@ -412,6 +474,8 @@ Dask,MTO,dask,Dask,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/M
 Dask-ML,MTO,dask ml,Dask-ML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Data Analysis,INTERNAL,,Data Analysis,pre-mto-baseline,,Data Analytics
 Data Cleaning,INTERNAL,,Data Cleaning,pre-mto-baseline,,Data Analytics
+Data Governance,MALAYSIA_JD,,Data Governance,3 Malaysian adverts,,market-evidence
+Data Loss Prevention,MALAYSIA_JD,,Data Loss Prevention,6 Malaysian adverts,,market-evidence
 Data Structures,INTERNAL,,Data Structures,pre-mto-baseline,,Software Engineering
 Data Visualization,INTERNAL,,Data Visualization,pre-mto-baseline,,Data Analytics
 Data-Forge,MTO,data forge,Data-Forge,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -425,6 +489,8 @@ DataVec,MTO,datavec,DataVec,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://git
 Database Cleaner,MTO,database cleaner,Database Cleaner,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Database Design,INTERNAL,,Database Design,pre-mto-baseline,,Database
 Database Normalization,INTERNAL,,Database Normalization,pre-mto-baseline,,Database
+Database Tuning,INTERNAL,,Database Tuning,reviewed 2026-12-31,,Database
+Databases,STACKOVERFLOW,database,database,questions=193408,https://stackoverflow.com/questions/tagged/database,tag-wiki
 Databricks for Retail,MTO,databricks for retail,Databricks for Retail,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Datadog,MTO,datadog,Datadog,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Datalog,MTO,datalog,Datalog,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
@@ -440,11 +506,13 @@ DeepSpeed,MTO,deepspeed,DeepSpeed,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Deeplearning4j,MTO,deeplearning4j,Deeplearning4j,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Deequ,MTO,deequ,Deequ,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Delphi,MTO,delphi,Delphi,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Design Patterns,INTERNAL,,Design Patterns,reviewed 2026-12-31,,Software Engineering
 Detox,MTO,detox,Detox,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 DevExtreme,MTO,devextreme,DevExtreme,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 DevOps,MALAYSIA_JD,devops,DevOps,62 Malaysian adverts,,market-evidence
 DevOps,QARERA_2026,devops,DevOps,"4.94% of 360,336 postings",,market-evidence
 DevOps,TECH_JOBS,devops,DevOps,2953 jobs / 1159 companies,,market-evidence
+DevSecOps,MALAYSIA_JD,,DevSecOps,13 Malaysian adverts,,market-evidence
 DeviceKit,MTO,devicekit,DeviceKit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Dgraph,MTO,dgraph,Dgraph,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Dgraph Cloud,MTO,dgraph cloud,Dgraph Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -475,20 +543,26 @@ EBNF,MTO,ebnf,EBNF,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/M
 EC2,MALAYSIA_JD,ec2,EC2,5 Malaysian adverts,,market-evidence
 EC2,TECH_JOBS,ec2,EC2,240 jobs / 154 companies,,market-evidence
 ECS,MALAYSIA_JD,,ECS,4 Malaysian adverts,,market-evidence
+ECS,STACKOVERFLOW,amazon-ecs,amazon-ecs,questions=5424,https://stackoverflow.com/questions/tagged/amazon-ecs,tag-wiki
 ECS,TECH_JOBS,,ECS,225 jobs / 82 companies,,market-evidence
 ECharts,MTO,echarts,ECharts,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 EDR,MALAYSIA_JD,edr,EDR,6 Malaysian adverts,,market-evidence
 EDR,QARERA_2026,edr,EDR,"0.0% of 360,336 postings",,market-evidence
 EDR,TECH_JOBS,edr,EDR,42 jobs / 35 companies,,market-evidence
+EIGRP,MALAYSIA_JD,,EIGRP,2 Malaysian adverts,,market-evidence
 EJML,MTO,ejml,EJML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ELK Stack,MTO,elk stack,ELK Stack,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+ELK Stack,STACKOVERFLOW,elk,elk,questions=1073,https://stackoverflow.com/questions/tagged/elk,tag-wiki
 ELT,MALAYSIA_JD,,ELT,8 Malaysian adverts,,market-evidence
 ELT,TECH_JOBS,,ELT,57 jobs / 50 companies,,market-evidence
 EMC Documentum xDB,MTO,emc documentum xdb,EMC Documentum xDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 EQL (Event Query Language),MTO,eql event query language,EQL (Event Query Language),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 ERP,INTERNAL,,ERP,pre-mto-baseline,,Enterprise Systems
 ESLint,MTO,eslint,ESLint,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
+ESXi,STACKOVERFLOW,esxi,esxi,questions=424,https://stackoverflow.com/questions/tagged/esxi,tag-wiki
+ESXi,STACKOVERFLOW,vmware,vmware,questions=3154,https://stackoverflow.com/questions/tagged/vmware,tag-wiki
 ETL,INTERNAL,,ETL,pre-mto-baseline,,Data Analytics
+EVPN,MALAYSIA_JD,,EVPN,4 Malaysian adverts,,market-evidence
 EasyCaching,MTO,easycaching,EasyCaching,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 EasyNetQ,MTO,easynetq,EasyNetQ,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Echo,MTO,echo,Echo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -514,10 +588,12 @@ Elixir,MTO,elixir,Elixir,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 Elixir Explorer,MTO,elixir explorer,Elixir Explorer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Elm,MTO,elm,Elm,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage | Framework
 Embark,MTO,embark,Embark,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Embeddings,INTERNAL,,Embeddings,reviewed 2026-12-31,,AI and Machine Learning
 Ember.js,MTO,ember.js,Ember.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Emotion,MTO,emotion,Emotion,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Encog,MTO,encog,Encog,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Encryption,INTERNAL,,Encryption,pre-mto-baseline,,Cybersecurity
+Endpoint Security,MALAYSIA_JD,,Endpoint Security,2 Malaysian adverts,,market-evidence
 EnterpriseDB Postgres Advanced Server,MTO,enterprisedb postgres advanced server,EnterpriseDB Postgres Advanced Server,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Entity Framework Core,MTO,entity framework core,Entity Framework Core,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Enzyme,MTO,enzyme,Enzyme,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -535,12 +611,16 @@ Evidently,MTO,evidently,Evidently,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Exasol Cloud,MTO,exasol cloud,Exasol Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Excel,INTERNAL,,Excel,pre-mto-baseline,,Data Analytics
 Excel,INTERNAL,,Microsoft Excel,pre-mto-baseline,,
+Excel,STACKOVERFLOW,excel,excel,questions=288611,https://stackoverflow.com/questions/tagged/excel,tag-wiki
 Excel Power Pivot,MTO,excel power pivot,Excel Power Pivot,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 ExoPlayer,MTO,exoplayer,ExoPlayer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Exploratory Testing,INTERNAL,,Exploratory Testing,reviewed 2026-12-31,,Testing and QA
 Express.js,INTERNAL,,Express.js,pre-mto-baseline,,Backend Development
 Express.js,MTO,express.js,Express.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Express.js,STACKOVERFLOW,express,express,questions=94705,https://stackoverflow.com/questions/tagged/express,tag-wiki
 Ext JS,MTO,ext js,Ext JS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 F#,MTO,f#,F#,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+F5 BIG-IP,INTERNAL,,F5 BIG-IP,reviewed 2026-12-31,,Networking
 FAISS,MTO,faiss,FAISS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database | Library
 FBX,MTO,fbx,FBX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 FFImageLoading,MTO,ffimageloading,FFImageLoading,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -580,6 +660,7 @@ Firebolt,MTO,firebolt,Firebolt,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 Firefox Developer Tools,MTO,firefox developer tools,Firefox Developer Tools,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Firestore Query Language,MTO,firestore query language,Firestore Query Language,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 Firewall,INTERNAL,,Firewall,pre-mto-baseline,,Cybersecurity
+Firewall,STACKOVERFLOW,firewall,firewall,questions=2944,https://stackoverflow.com/questions/tagged/firewall,tag-wiki
 FitNesse,MTO,fitnesse,FitNesse,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Flask,INTERNAL,,Flask,pre-mto-baseline,,Backend Development
 Flask,MTO,flask,Flask,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -608,7 +689,9 @@ Fractal,MTO,fractal,Fractal,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://git
 Framer Motion,MTO,framer motion,Framer Motion,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Framework7,MTO,framework7,Framework7,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 FreeMarker,MTO,freemarker,FreeMarker,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Freshservice,MALAYSIA_JD,,Freshservice,3 Malaysian adverts,,market-evidence
 Frisby.js,MTO,frisby.js,Frisby.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Front-End Development,INTERNAL,,Front-End Development,reviewed 2026-12-31,,Frontend Development
 FuelPHP,MTO,fuelphp,FuelPHP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Fused Location Provider,MTO,fused location provider,Fused Location Provider,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Fyne,MTO,fyne,Fyne,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -675,6 +758,7 @@ Google Analytics for Mobile,MTO,google analytics for mobile,Google Analytics for
 Google BigQuery,MTO,google bigquery,Google BigQuery,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
 Google Cloud Platform,INTERNAL,,Google Cloud Platform,pre-mto-baseline,,Cloud Computing
 Google Cloud Platform,MTO,google cloud platform,Google Cloud Platform,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
+Google Cloud Platform,STACKOVERFLOW,google-cloud-platform,google-cloud-platform,questions=50286,https://stackoverflow.com/questions/tagged/google-cloud-platform,tag-wiki
 Google Cloud SQL,MTO,google cloud sql,Google Cloud SQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
 Google Colab,MTO,google colab,Google Colab,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Google Pay API,MTO,google pay api,Google Pay API,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -710,6 +794,7 @@ H2O-3,MTO,h2o 3,H2O-3,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 HAML,MTO,haml,HAML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 HCL,MTO,hcl,HCL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 HIPAA Compliance,MTO,hipaa compliance,HIPAA Compliance,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,S | k | i | l | l
+HRIS,MALAYSIA_JD,,HRIS,7 Malaysian adverts,,market-evidence
 HSQLDB,MTO,hsqldb,HSQLDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 HTML,INTERNAL,,HTML,pre-mto-baseline,,Frontend Development
 HTML,MTO,html,HTML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
@@ -724,6 +809,7 @@ Hanami,MTO,hanami,Hanami,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 Hangfire,MTO,hangfire,Hangfire,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Hapi.js,MTO,hapi.js,Hapi.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Hardhat,MTO,hardhat,Hardhat,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Hardware Troubleshooting,MALAYSIA_JD,,Hardware Troubleshooting,3 Malaysian adverts,,market-evidence
 Harness,MTO,harness,Harness,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 HarperDB Cloud,MTO,harperdb cloud,HarperDB Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Haskell,MTO,haskell,Haskell,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
@@ -739,27 +825,37 @@ HikariCP,MTO,hikaricp,HikariCP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 HiveQL (Hive Query Language),MTO,hiveql hive query language,HiveQL (Hive Query Language),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 Hoppscotch,MTO,hoppscotch,Hoppscotch,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Hotjar,MTO,hotjar,Hotjar,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
+Huawei Cloud,MALAYSIA_JD,,Huawei Cloud,10 Malaysian adverts,,market-evidence
 Huawei Cloud GaussDB,MTO,huawei cloud gaussdb,Huawei Cloud GaussDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Huey,MTO,huey,Huey,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Hugging Face Transformers,MTO,hugging face transformers,Hugging Face Transformers,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 Hunt Framework,MTO,hunt framework,Hunt Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Hyper-Converged Infrastructure,INTERNAL,,Hyper-Converged Infrastructure,reviewed 2026-12-31,,Cloud Computing
+Hyper-V,STACKOVERFLOW,hyper-v,hyper-v,questions=1490,https://stackoverflow.com/questions/tagged/hyper-v,tag-wiki
 Hyperapp,MTO,hyperapp,Hyperapp,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Hyperopt,MTO,hyperopt,Hyperopt,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Hystrix,MTO,hystrix,Hystrix,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 IAM,MALAYSIA_JD,iam,IAM,9 Malaysian adverts,,market-evidence
 IAM,QARERA_2026,iam,IAM,"1.18% of 360,336 postings",,market-evidence
+IAM,STACKOVERFLOW,identity-management,identity-management,questions=339,https://stackoverflow.com/questions/tagged/identity-management,tag-wiki
 IAM,TECH_JOBS,iam,IAM,261 jobs / 139 companies,,market-evidence
 IBM Cloud Databases,MTO,ibm cloud databases,IBM Cloud Databases,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 IBM Cognos TM1,MTO,ibm cognos tm1,IBM Cognos TM1,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+IBM DataStage,STACKOVERFLOW,datastage,datastage,questions=636,https://stackoverflow.com/questions/tagged/datastage,tag-wiki
 IBM Db2,MTO,ibm db2,IBM Db2,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+IBM Db2,STACKOVERFLOW,db2,db2,questions=12913,https://stackoverflow.com/questions/tagged/db2,tag-wiki
 IBM Db2 on Cloud,MTO,ibm db2 on cloud,IBM Db2 on Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 IBM HTTP Server,MTO,ibm http server,IBM HTTP Server,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 IBM Mainframe Systems,MTO,ibm mainframe systems,IBM Mainframe Systems,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+IBM WebSphere,STACKOVERFLOW,websphere,websphere,questions=7057,https://stackoverflow.com/questions/tagged/websphere,tag-wiki
 IBM iSeries Backend Development,MTO,ibm iseries backend development,IBM iSeries Backend Development,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 ICMP,MTO,icmp,ICMP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
+IDoc,STACKOVERFLOW,idoc,idoc,questions=93,https://stackoverflow.com/questions/tagged/idoc,tag-wiki
+IEC 62443,MALAYSIA_JD,,IEC 62443,7 Malaysian adverts,,market-evidence
 IGES,MTO,iges,IGES,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 IMAP,MTO,imap,IMAP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 INI,MTO,ini,INI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
+ISO 27001,MALAYSIA_JD,,ISO 27001,60 Malaysian adverts,,market-evidence
 ITIL,MALAYSIA_JD,itil,ITIL,38 Malaysian adverts,,market-evidence
 ITIL,TECH_JOBS,itil,ITIL,243 jobs / 169 companies,,market-evidence
 ITSM,MALAYSIA_JD,itsm,ITSM,12 Malaysian adverts,,market-evidence
@@ -771,6 +867,8 @@ Images.jl,MTO,images.jl,Images.jl,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Immer,MTO,immer,Immer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Immutable.js,MTO,immutable.js,Immutable.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 InVision,MTO,invision,InVision,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+Incident Management,MALAYSIA_JD,,Incident Management,3 Malaysian adverts,,market-evidence
+Incident Response,INTERNAL,,Incident Response,reviewed 2026-12-31,,Cybersecurity
 Inferno,MTO,inferno,Inferno,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Infinispan,MTO,infinispan,Infinispan,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 InfluxDB,MTO,influxdb,InfluxDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
@@ -778,6 +876,7 @@ InfluxDB Cloud,MTO,influxdb cloud,InfluxDB Cloud,2367527d1a2f5665f595d6e0518294c
 InfluxQL (InfluxDB),MTO,influxql influxdb,InfluxQL (InfluxDB),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 Infor,INTERNAL,,Infor,pre-mto-baseline,,Enterprise Systems
 Infor,MTO,infor nexus,Infor Nexus,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
+Infor LN,MALAYSIA_JD,,Infor LN,7 Malaysian adverts,,market-evidence
 Informatica,MTO,informatica,Informatica,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Information Retrieval,INTERNAL,,Information Retrieval,pre-mto-baseline,,
 Information Systems,INTERNAL,,Information Systems,pre-mto-baseline,,
@@ -790,6 +889,7 @@ Integration Testing,INTERNAL,,Integration Testing,pre-mto-baseline,,Testing and 
 InterBase,MTO,interbase,InterBase,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 InterSystems IRIS Cloud,MTO,intersystems iris cloud,InterSystems IRIS Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Intern,MTO,intern,Intern,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Intrusion Detection System,MALAYSIA_JD,,Intrusion Detection System,11 Malaysian adverts,,market-evidence
 Ionic,MTO,ionic,Ionic,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Ionic Studio,MTO,ionic studio,Ionic Studio,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Iris,MTO,iris,Iris,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -819,6 +919,7 @@ JUnit,MTO,junit,JUnit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 JWT Authentication,INTERNAL,,JWT Authentication,pre-mto-baseline,,Backend Development
 Jadex,MTO,jadex,Jadex,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Jakarta EE,MTO,jakarta ee,Jakarta EE,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Jamf,MALAYSIA_JD,,Jamf,4 Malaysian adverts,,market-evidence
 JanusGraph,MTO,janusgraph,JanusGraph,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Jasmine,MTO,jasmine,Jasmine,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Jason,MTO,jason,Jason,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -826,6 +927,7 @@ Java,INTERNAL,,Java,pre-mto-baseline,,Programming Language
 Java,MTO,java,Java,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Java JWT,MTO,java jwt,Java JWT,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Java Persistence API (JPA),MTO,java persistence api jpa,Java Persistence API (JPA),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Java Persistence API (JPA),STACKOVERFLOW,jpa,jpa,questions=52037,https://stackoverflow.com/questions/tagged/jpa,tag-wiki
 Java-ML,MTO,java ml,Java-ML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 JavaCV,MTO,javacv,JavaCV,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 JavaFX,MTO,javafx,JavaFX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -875,6 +977,7 @@ Kestrel,MTO,kestrel,Kestrel,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://git
 Keycloak,MTO,keycloak,Keycloak,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 KeystoneJS,MTO,keystonejs,KeystoneJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Kingfisher,MTO,kingfisher,Kingfisher,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Kintone,INTERNAL,,Kintone,reviewed 2026-12-31,,Enterprise Systems
 Kivy,MTO,kivy,Kivy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Knowledge Management,INTERNAL,,Knowledge Management,pre-mto-baseline,,
 Koa.js,MTO,koa.js,Koa.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -924,12 +1027,15 @@ Lighthouse,MTO,lighthouse,Lighthouse,2367527d1a2f5665f595d6e0518294cc69dfb0fe,ht
 Lighttpd,MTO,lighttpd,Lighttpd,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 Linaria,MTO,linaria,Linaria,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Linux,INTERNAL,,Linux,pre-mto-baseline,,Operating System
+Linux,STACKOVERFLOW,linux,linux,questions=226873,https://stackoverflow.com/questions/tagged/linux,tag-wiki
 Lisp,MTO,lisp,Lisp,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Lit,MTO,lit,Lit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 LiveCharts,MTO,livecharts,LiveCharts,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 LiveScript,MTO,livescript,LiveScript,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 LlamaIndex,MTO,llamaindex,LlamaIndex,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 LoRA,MTO,lora,LoRA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,T | o | o | l
+Load Balancing,INTERNAL,,Load Balancing,reviewed 2026-12-31,,Networking
+Load Balancing,STACKOVERFLOW,load-balancing,load-balancing,questions=5201,https://stackoverflow.com/questions/tagged/load-balancing,tag-wiki
 LoadRunner,MTO,loadrunner,LoadRunner,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Loadable Components,MTO,loadable components,Loadable Components,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 LocalForage,MTO,localforage,LocalForage,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -950,6 +1056,7 @@ MDX (Multidimensional Expressions),MTO,mdx multidimensional expressions,MDX (Mul
 MEAN.js,MTO,mean.js,MEAN.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 MFA,MALAYSIA_JD,mfa,MFA,5 Malaysian adverts,,market-evidence
 MFA,TECH_JOBS,mfa,MFA,44 jobs / 31 companies,,market-evidence
+MITRE ATT&CK,MALAYSIA_JD,,MITRE ATT&CK,14 Malaysian adverts,,market-evidence
 ML.NET,MTO,ml.net,ML.NET,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 MLJ.jl,MTO,mlj.jl,MLJ.jl,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 MLRun,MTO,mlrun,MLRun,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
@@ -968,6 +1075,7 @@ MahApps.Metro,MTO,mahapps.metro,MahApps.Metro,2367527d1a2f5665f595d6e0518294cc69
 MailCore,MTO,mailcore,MailCore,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 MailHog,MTO,mailhog,MailHog,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 MailKit,MTO,mailkit,MailKit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+ManageEngine,MALAYSIA_JD,,ManageEngine,3 Malaysian adverts,,market-evidence
 Manufacturing Execution System,INTERNAL,,Manufacturing Execution System,pre-mto-baseline,,Enterprise Systems
 MapInfo,MTO,mapinfo,MapInfo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 MapStruct,MTO,mapstruct,MapStruct,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -998,16 +1106,38 @@ Metaflow,MTO,metaflow,Metaflow,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 Meteor.js,MTO,meteor.js,Meteor.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Meyda,MTO,meyda,Meyda,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Micro,MTO,micro,Micro,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Microcontrollers,STACKOVERFLOW,microcontroller,microcontroller,questions=3772,https://stackoverflow.com/questions/tagged/microcontroller,tag-wiki
 Microdata,MTO,microdata,Microdata,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 Micrometer,MTO,micrometer,Micrometer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Micronaut,MTO,micronaut,Micronaut,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Microservices,INTERNAL,,Microservices,pre-mto-baseline,,Backend Development
+Microsoft 365,STACKOVERFLOW,office365,office365,questions=9004,https://stackoverflow.com/questions/tagged/office365,tag-wiki
+Microsoft Access,STACKOVERFLOW,ms-access,ms-access,questions=57819,https://stackoverflow.com/questions/tagged/ms-access,tag-wiki
 Microsoft Bot Framework,MTO,microsoft bot framework,Microsoft Bot Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Microsoft Copilot,MALAYSIA_JD,,Microsoft Copilot,14 Malaysian adverts,,market-evidence
+Microsoft Copilot Studio,MALAYSIA_JD,,Microsoft Copilot Studio,15 Malaysian adverts,,market-evidence
+Microsoft Defender,MALAYSIA_JD,,Microsoft Defender,32 Malaysian adverts,,market-evidence
 Microsoft Dynamics,INTERNAL,,Microsoft Dynamics,pre-mto-baseline,,Enterprise Systems
+Microsoft Dynamics AX,MALAYSIA_JD,,Microsoft Dynamics AX,5 Malaysian adverts,,market-evidence
+Microsoft Entra ID,STACKOVERFLOW,azure-active-directory,azure-active-directory,questions=18443,https://stackoverflow.com/questions/tagged/azure-active-directory,tag-wiki
+Microsoft Entra ID,STACKOVERFLOW,microsoft-entra-id,microsoft-entra-id,questions=724,https://stackoverflow.com/questions/tagged/microsoft-entra-id,tag-wiki
+Microsoft Exchange,STACKOVERFLOW,exchange-server,exchange-server,questions=4756,https://stackoverflow.com/questions/tagged/exchange-server,tag-wiki
+Microsoft Exchange,STACKOVERFLOW,microsoft-exchange,microsoft-exchange,questions=83,https://stackoverflow.com/questions/tagged/microsoft-exchange,tag-wiki
 Microsoft IIS,MTO,microsoft iis,Microsoft IIS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
+Microsoft Intune,STACKOVERFLOW,intune,intune,questions=448,https://stackoverflow.com/questions/tagged/intune,tag-wiki
+Microsoft Office,STACKOVERFLOW,ms-office,ms-office,questions=5937,https://stackoverflow.com/questions/tagged/ms-office,tag-wiki
+Microsoft Outlook,STACKOVERFLOW,outlook,outlook,questions=22522,https://stackoverflow.com/questions/tagged/outlook,tag-wiki
+Microsoft Project,STACKOVERFLOW,ms-project,ms-project,questions=1039,https://stackoverflow.com/questions/tagged/ms-project,tag-wiki
+Microsoft Project,STACKOVERFLOW,project,project,questions=4779,https://stackoverflow.com/questions/tagged/project,tag-wiki
+Microsoft Purview,MALAYSIA_JD,,Microsoft Purview,10 Malaysian adverts,,market-evidence
 Microsoft SQL Server,MTO,microsoft sql server,Microsoft SQL Server,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Microsoft SQL Server,STACKOVERFLOW,sql-server,sql-server,questions=336206,https://stackoverflow.com/questions/tagged/sql-server,tag-wiki
 Microsoft SQL Server Analysis Services (SSAS),MTO,microsoft sql server analysis services ssas,Microsoft SQL Server Analysis Services (SSAS),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Microsoft SQL Server Analysis Services (Tabular Mode),MTO,microsoft sql server analysis services tabular mode,Microsoft SQL Server Analysis Services (Tabular Mode),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Microsoft Sentinel,STACKOVERFLOW,azure-sentinel,azure-sentinel,questions=241,https://stackoverflow.com/questions/tagged/azure-sentinel,tag-wiki
+Microsoft Sentinel,STACKOVERFLOW,sentinel,sentinel,questions=413,https://stackoverflow.com/questions/tagged/sentinel,tag-wiki
+Microsoft Visio,STACKOVERFLOW,visio,visio,questions=1524,https://stackoverflow.com/questions/tagged/visio,tag-wiki
+Microsoft Word,STACKOVERFLOW,ms-word,ms-word,questions=21447,https://stackoverflow.com/questions/tagged/ms-word,tag-wiki
 Microsoft.AppCenter.Analytics,MTO,microsoft.appcenter.analytics,Microsoft.AppCenter.Analytics,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Microsoft.Data.SqlClient,MTO,microsoft.data.sqlclient,Microsoft.Data.SqlClient,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Microsoft.Spark,MTO,microsoft.spark,Microsoft.Spark,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1027,6 +1157,7 @@ Mobile App Development,INTERNAL,,Mobile App Development,pre-mto-baseline,,Mobile
 Mobile Development,INTERNAL,,Mobile Development,pre-mto-baseline,,
 Mobile Device Management,MALAYSIA_JD,,MDM,6 Malaysian adverts,,market-evidence
 Mobile Device Management,TECH_JOBS,,MDM,33 jobs / 26 companies,,market-evidence
+Mobile Testing,INTERNAL,,Mobile Testing,reviewed 2026-12-31,,Testing and QA
 MockWebServer,MTO,mockwebserver,MockWebServer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Mockery,MTO,mockery,Mockery,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Mockito,MTO,mockito,Mockito,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1049,6 +1180,7 @@ Moshi,MTO,moshi,Moshi,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 MotionKit,MTO,motionkit,MotionKit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Moya,MTO,moya,Moya,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 MudBlazor,MTO,mudblazor,MudBlazor,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Murex,MALAYSIA_JD,,Murex,12 Malaysian adverts,,market-evidence
 MusicXML,MTO,musicxml,MusicXML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 MyBatis,MTO,mybatis,MyBatis,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 MySQL,INTERNAL,,MySQL,pre-mto-baseline,,Database
@@ -1077,6 +1209,7 @@ NativeBase,MTO,nativebase,NativeBase,2367527d1a2f5665f595d6e0518294cc69dfb0fe,ht
 NativeScript,MTO,nativescript,NativeScript,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Natural,MTO,natural,Natural,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Natural Language Processing,INTERNAL,,Natural Language Processing,pre-mto-baseline,,AI and Machine Learning
+Natural Language Processing,STACKOVERFLOW,nlp,nlp,questions=20256,https://stackoverflow.com/questions/tagged/nlp,tag-wiki
 NaviServer,MTO,naviserver,NaviServer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Navicat,MTO,navicat,Navicat,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Navigo,MTO,navigo,Navigo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1093,14 +1226,18 @@ NetSuite,MTO,netsuite,NetSuite,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 NetTopologySuite,MTO,nettopologysuite,NetTopologySuite,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Netflix Eureka,MTO,netflix eureka,Netflix Eureka,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Netflix Fenzo,MTO,netflix fenzo,Netflix Fenzo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Netskope,MALAYSIA_JD,,Netskope,6 Malaysian adverts,,market-evidence
 Network Link Conditioner,MTO,network link conditioner,Network Link Conditioner,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Network Monitoring,INTERNAL,,Network Monitoring,reviewed 2026-12-31,,Networking
 Network Profiler,MTO,network profiler,Network Profiler,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Network Security,INTERNAL,,Network Security,pre-mto-baseline,,Cybersecurity
+Network Troubleshooting,MALAYSIA_JD,,Network Troubleshooting,3 Malaysian adverts,,market-evidence
 Networking,INTERNAL,,Networking,pre-mto-baseline,,
 New Relic,MTO,new relic,New Relic,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Newman,MTO,newman,Newman,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Next.js,INTERNAL,,Next.js,pre-mto-baseline,,Frontend Development
 Next.js,MTO,next.js,Next.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Next.js,STACKOVERFLOW,next.js,next.js,questions=41494,https://stackoverflow.com/questions/tagged/next.js,tag-wiki
 Nexus Repository Manager,MTO,nexus repository manager,Nexus Repository Manager,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 Nginx,INTERNAL,,Nginx,pre-mto-baseline,,DevOps and Tools
 Nginx,MTO,nginx,Nginx,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Webserver
@@ -1125,14 +1262,17 @@ NumPy,INTERNAL,,NumPy,pre-mto-baseline,,Data Analytics
 NumPy,MTO,numpy,NumPy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 NuoDB,MTO,nuodb,NuoDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 NuoDB Cloud,MTO,nuodb cloud,NuoDB Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Nutanix,MALAYSIA_JD,,Nutanix,5 Malaysian adverts,,market-evidence
 Nuxt.js,MTO,nuxt.js,Nuxt.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Nx,MTO,nx,Nx,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 OAuth,INTERNAL,,OAuth,pre-mto-baseline,,Backend Development
+OAuth,STACKOVERFLOW,oauth-2.0,oauth-2.0,questions=24524,https://stackoverflow.com/questions/tagged/oauth-2.0,tag-wiki
 OCaml,MTO,ocaml,OCaml,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 OHHTTPStubs,MTO,ohhttpstubs,OHHTTPStubs,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ONNX,MTO,onnx,ONNX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 ONNX Runtime Java,MTO,onnx runtime java,ONNX Runtime Java,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ONNX.js,MTO,onnx.js,ONNX.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+OPC UA,STACKOVERFLOW,opc-ua,opc-ua,questions=1041,https://stackoverflow.com/questions/tagged/opc-ua,tag-wiki
 OPML,MTO,opml,OPML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 OQL (Object Query Language),MTO,oql object query language,OQL (Object Query Language),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 OSPF,MALAYSIA_JD,ospf,OSPF,6 Malaysian adverts,,market-evidence
@@ -1147,6 +1287,7 @@ ObjectBox,MTO,objectbox,ObjectBox,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 ObjectDB,MTO,objectdb,ObjectDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Objection.js,MTO,objection.js,Objection.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Objective-C,MTO,objective c,Objective-C,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Observability,INTERNAL,,Observability,reviewed 2026-12-31,,DevOps and Tools
 OceanBase Cloud,MTO,oceanbase cloud,OceanBase Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Octave,MTO,octave,Octave,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Octokit.net,MTO,octokit.net,Octokit.net,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1161,6 +1302,7 @@ OneSignal React Native,MTO,onesignal react native,OneSignal React Native,2367527
 Onsen UI,MTO,onsen ui,Onsen UI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework | Library
 Ontotext GraphDB,MTO,ontotext graphdb,Ontotext GraphDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Opal,MTO,opal,Opal,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Open Policy Agent,STACKOVERFLOW,open-policy-agent,open-policy-agent,questions=270,https://stackoverflow.com/questions/tagged/open-policy-agent,tag-wiki
 OpenAI API,MTO,openai api,OpenAI API,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 OpenAI Evals,MTO,openai evals,OpenAI Evals,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 OpenAI Java SDK,MTO,openai java sdk,OpenAI Java SDK,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1169,12 +1311,14 @@ OpenCL,MTO,opencl,OpenCL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 OpenCV,INTERNAL,,OpenCV,pre-mto-baseline,,AI and Machine Learning
 OpenCV,MTO,opencv,OpenCV,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 OpenCypher,MTO,opencypher,OpenCypher,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
+OpenID Connect,STACKOVERFLOW,openid-connect,openid-connect,questions=5680,https://stackoverflow.com/questions/tagged/openid-connect,tag-wiki
 OpenLink Virtuoso,MTO,openlink virtuoso,OpenLink Virtuoso,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 OpenLiteSpeed,MTO,openlitespeed,OpenLiteSpeed,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 OpenPrompt,MTO,openprompt,OpenPrompt,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 OpenShift,MTO,openshift,OpenShift,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 OpenTelemetry,MTO,opentelemetry,OpenTelemetry,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Operating Systems,INTERNAL,,Operating Systems,pre-mto-baseline,,
+Operating Systems,STACKOVERFLOW,operating-system,operating-system,questions=13787,https://stackoverflow.com/questions/tagged/operating-system,tag-wiki
 OpsGenie,MTO,opsgenie,OpsGenie,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 OpsGenie Java SDK,MTO,opsgenie java sdk,OpsGenie Java SDK,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Opt4J,MTO,opt4j,Opt4J,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1210,6 +1354,7 @@ PHPMailer,MTO,phpmailer,PHPMailer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 PHPUnit,MTO,phpunit,PHPUnit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PHPlot,MTO,phplot,PHPlot,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PL/SQL,MTO,pl sql,PL/SQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
+PL/SQL,STACKOVERFLOW,plsql,plsql,questions=29148,https://stackoverflow.com/questions/tagged/plsql,tag-wiki
 PLC,MALAYSIA_JD,plc,PLC,7 Malaysian adverts,,market-evidence
 PLC,TECH_JOBS,plc,PLC,160 jobs / 118 companies,,market-evidence
 PLIST,MTO,plist,PLIST,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
@@ -1223,12 +1368,14 @@ Page.js,MTO,page.js,Page.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://git
 PagerDuty,MTO,pagerduty,PagerDuty,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 PagerDuty Java Client,MTO,pagerduty java client,PagerDuty Java Client,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PagerDutySharp,MTO,pagerdutysharp,PagerDutySharp,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Palo Alto Networks,MALAYSIA_JD,,Palo Alto Networks,23 Malaysian adverts,,market-evidence
 Pandas,INTERNAL,,Pandas,pre-mto-baseline,,Data Analytics
 Pandas,MTO,pandas,pandas,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Parcel,MTO,parcel,Parcel,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 PartiQL,MTO,partiql,PartiQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 Pascal,MTO,pascal,Pascal,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Paste,MTO,paste,Paste,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Patch Management,INTERNAL,,Patch Management,reviewed 2026-12-31,,DevOps and Tools
 Paw,MTO,paw,Paw,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 PayPal Mobile SDK,MTO,paypal mobile sdk,PayPal Mobile SDK,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Pedestal,MTO,pedestal,Pedestal,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -1277,18 +1424,25 @@ PostgreSQL SQL,MTO,postgresql sql,PostgreSQL SQL,2367527d1a2f5665f595d6e0518294c
 Postman,INTERNAL,,Postman,pre-mto-baseline,,Testing and QA
 Postman,MTO,postman,Postman,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 PouchDB,MTO,pouchdb,PouchDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Power Apps,STACKOVERFLOW,powerapps,powerapps,questions=2540,https://stackoverflow.com/questions/tagged/powerapps,tag-wiki
+Power Automate,STACKOVERFLOW,power-automate,power-automate,questions=2807,https://stackoverflow.com/questions/tagged/power-automate,tag-wiki
 Power BI,INTERNAL,,Power BI,pre-mto-baseline,,Data Analytics
 Power BI,MTO,power bi,Power BI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+Power BI,STACKOVERFLOW,powerbi,powerbi,questions=20514,https://stackoverflow.com/questions/tagged/powerbi,tag-wiki
 Power BI Desktop (on-premises version),MTO,power bi desktop on premises version,Power BI Desktop (on-premises version),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Power Platform,STACKOVERFLOW,power-platform,power-platform,questions=318,https://stackoverflow.com/questions/tagged/power-platform,tag-wiki
 PowerMock,MTO,powermock,PowerMock,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+PowerPoint,STACKOVERFLOW,powerpoint,powerpoint,questions=7145,https://stackoverflow.com/questions/tagged/powerpoint,tag-wiki
 PowerShell,INTERNAL,,PowerShell,pre-mto-baseline,,Programming Language
 PowerShell,MTO,powershell,PowerShell,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+PowerShell,STACKOVERFLOW,powershell,powershell,questions=119072,https://stackoverflow.com/questions/tagged/powershell,tag-wiki
 Preact,MTO,preact,Preact,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Prefect,MTO,prefect,Prefect,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 PrimeNG,MTO,primeng,PrimeNG,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PrimeReact,MTO,primereact,PrimeReact,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PrimeVue,MTO,primevue,PrimeVue,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Primer CSS,MTO,primer css,Primer CSS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Privileged Access Management,STACKOVERFLOW,pam,pam,questions=476,https://stackoverflow.com/questions/tagged/pam,tag-wiki
 Problem Solving,INTERNAL,,Problem Solving,pre-mto-baseline,,Soft Skill
 Programming,INTERNAL,,Programming,pre-mto-baseline,,
 Project Management,INTERNAL,,Project Management,pre-mto-baseline,,Soft Skill
@@ -1303,6 +1457,7 @@ PromptLayer,MTO,promptlayer,PromptLayer,2367527d1a2f5665f595d6e0518294cc69dfb0fe
 Prophet,MTO,prophet,Prophet,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Protobuf,MTO,protobuf,Protobuf,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library | MarkupLanguage
 Prototyping,INTERNAL,,Prototyping,pre-mto-baseline,,UI and UX
+Public Key Infrastructure,STACKOVERFLOW,pki,pki,questions=828,https://stackoverflow.com/questions/tagged/pki,tag-wiki
 Pulumi,MTO,pulumi,Pulumi,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 Pulumi.net,MTO,pulumi.net,Pulumi.net,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Puma,MTO,puma,Puma,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
@@ -1310,6 +1465,7 @@ Puppet,MTO,puppet,Puppet,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 Puppeteer,MTO,puppeteer,Puppeteer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Puppeteer.js,MTO,puppeteer.js,Puppeteer.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PuppeteerSharp,MTO,puppeteersharp,PuppeteerSharp,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Pure Storage,MALAYSIA_JD,,Pure Storage,3 Malaysian adverts,,market-evidence
 Pure.css,MTO,pure.css,Pure.css,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 PureScript,MTO,purescript,PureScript,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Pushy,MTO,pushy,Pushy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1335,7 +1491,10 @@ QLoRA,MTO,qlora,QLoRA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 QUIC,MTO,quic,QUIC,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 QUnit,MTO,qunit,QUnit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Qdrant,MTO,qdrant,Qdrant,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database
+Qlik Sense,STACKOVERFLOW,qliksense,qliksense,questions=805,https://stackoverflow.com/questions/tagged/qliksense,tag-wiki
+Qlik Sense,STACKOVERFLOW,qlikview,qlikview,questions=1075,https://stackoverflow.com/questions/tagged/qlikview,tag-wiki
 Qt for Mobile,MTO,qt for mobile,Qt for Mobile,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Qualys,MALAYSIA_JD,,Qualys,11 Malaysian adverts,,market-evidence
 Quarkus,MTO,quarkus,Quarkus,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Quartz Scheduler,MTO,quartz scheduler,Quartz Scheduler,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Quartz.NET,MTO,quartz.net,Quartz.NET,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1350,6 +1509,7 @@ R,INTERNAL,,R,pre-mto-baseline,,Programming Language
 R,MTO,r,R,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 RAG,MALAYSIA_JD,,RAG,13 Malaysian adverts,,market-evidence
 RAG,QARERA_2026,,RAG,"1.56% of 360,336 postings",,market-evidence
+RAG,STACKOVERFLOW,retrieval-augmented-generation,retrieval-augmented-generation,questions=92,https://stackoverflow.com/questions/tagged/retrieval-augmented-generation,tag-wiki
 RBAC,MALAYSIA_JD,rbac,RBAC,5 Malaysian adverts,,market-evidence
 RBAC,TECH_JOBS,rbac,RBAC,17 jobs / 16 companies,,market-evidence
 RCA,MALAYSIA_JD,rca,RCA,11 Malaysian adverts,,market-evidence
@@ -1365,12 +1525,17 @@ REST API,INTERNAL,,REST APIs,pre-mto-baseline,,
 REST API,MALAYSIA_JD,rest,REST,45 Malaysian adverts,,market-evidence
 REST API,MTO,rest,REST,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 REST API,QARERA_2026,rest,REST,"2.45% of 360,336 postings",,market-evidence
+REST API,STACKOVERFLOW,rest,rest,questions=91799,https://stackoverflow.com/questions/tagged/rest,tag-wiki
 REST API,TECH_JOBS,rest,REST,655 jobs / 345 companies,,market-evidence
-REST-assured,MTO,rest assured,REST-assured,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+REST Assured,MTO,rest assured,REST-assured,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+REST Assured,STACKOVERFLOW,rest-assured,rest-assured,questions=2227,https://stackoverflow.com/questions/tagged/rest-assured,tag-wiki
 RGeo,MTO,rgeo,RGeo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 RHEL,MALAYSIA_JD,rhel,RHEL,6 Malaysian adverts,,market-evidence
 RHEL,TECH_JOBS,rhel,RHEL,70 jobs / 50 companies,,market-evidence
 RLlib,MTO,rllib,RLlib,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+ROS,STACKOVERFLOW,ros,ros,questions=3358,https://stackoverflow.com/questions/tagged/ros,tag-wiki
+ROS 2,STACKOVERFLOW,ros,ros,questions=3358,https://stackoverflow.com/questions/tagged/ros,tag-wiki
+ROS 2,STACKOVERFLOW,ros2,ros2,questions=504,https://stackoverflow.com/questions/tagged/ros2,tag-wiki
 RPA,MALAYSIA_JD,rpa,RPA,4 Malaysian adverts,,market-evidence
 RPA,TECH_JOBS,rpa,RPA,23 jobs / 19 companies,,market-evidence
 RPG,MTO,rpg,RPG,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
@@ -1380,6 +1545,7 @@ RSpec,MTO,rspec,RSpec,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 RStudio,MTO,rstudio,RStudio,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 RSyntaxTextArea,MTO,rsyntaxtextarea,RSyntaxTextArea,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 RTMP,MTO,rtmp,RTMP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
+RTOS,STACKOVERFLOW,rtos,rtos,questions=690,https://stackoverflow.com/questions/tagged/rtos,tag-wiki
 RTSP,MTO,rtsp,RTSP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 RabbitMQ,MTO,rabbitmq,RabbitMQ,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 Rack,MTO,rack,Rack,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1442,6 +1608,7 @@ RealmSwift,MTO,realmswift,RealmSwift,2367527d1a2f5665f595d6e0518294cc69dfb0fe,ht
 ReasonML,MTO,reasonml,ReasonML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Recharts,MTO,recharts,Recharts,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 Recoil,MTO,recoil,Recoil,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Red Hat Virtualization,INTERNAL,,Red Hat Virtualization,reviewed 2026-12-31,,Cloud Computing
 Redis,INTERNAL,,Redis,pre-mto-baseline,,Database
 Redis,MTO,redis,Redis,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Redis (with RediSearch module),MTO,redis with redisearch module,Redis (with RediSearch module),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -1473,12 +1640,14 @@ Revel,MTO,revel,Revel,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 Ring,MTO,ring,Ring,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Ring Framework,MTO,ring framework,Ring Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Riot.js,MTO,riot.js,Riot.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Risk Assessment,MALAYSIA_JD,,Risk Assessment,2 Malaysian adverts,,market-evidence
 Robot Framework,MTO,robot framework,Robot Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Robotium,MTO,robotium,Robotium,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Rocket,MTO,rocket,Rocket,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Rockset,MTO,rockset,Rockset,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Roff,MTO,roff,Roff,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 Room Persistence Library,MTO,room persistence library,Room Persistence Library,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Routing,MALAYSIA_JD,,Routing,12 Malaysian adverts,,market-evidence
 Rubix ML,MTO,rubix ml,Rubix ML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Ruby,INTERNAL,,Ruby,pre-mto-baseline,,Programming Language
 Ruby,MTO,ruby,Ruby,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
@@ -1494,10 +1663,13 @@ RxJS,MTO,rxjs,RxJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/M
 SAN,MALAYSIA_JD,san,SAN,4 Malaysian adverts,,market-evidence
 SAN,TECH_JOBS,san,SAN,84 jobs / 35 companies,,market-evidence
 SAP,INTERNAL,,SAP,pre-mto-baseline,,Enterprise Systems
+SAP Ariba,STACKOVERFLOW,sap-ariba,sap-ariba,questions=35,https://stackoverflow.com/questions/tagged/sap-ariba,tag-wiki
 SAP Basis,INTERNAL,,SAP Basis,pre-mto-baseline,,Enterprise Systems
 SAP Business Warehouse (SAP BW),MTO,sap business warehouse sap bw,SAP Business Warehouse (SAP BW),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+SAP Concur,MALAYSIA_JD,,SAP Concur,3 Malaysian adverts,,market-evidence
 SAP Data Warehouse Cloud,MTO,sap data warehouse cloud,SAP Data Warehouse Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 SAP FICO,INTERNAL,,SAP FICO,pre-mto-baseline,,Enterprise Systems
+SAP Fiori,STACKOVERFLOW,sap-fiori,sap-fiori,questions=829,https://stackoverflow.com/questions/tagged/sap-fiori,tag-wiki
 SAP HANA,MTO,sap hana,SAP HANA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 SAP HANA Cloud,MTO,sap hana cloud,SAP HANA Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 SAP HANA Graph,MTO,sap hana graph,SAP HANA Graph,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
@@ -1507,6 +1679,7 @@ SAP PP,INTERNAL,,SAP PP,pre-mto-baseline,,Enterprise Systems
 SAP S/4HANA,INTERNAL,,SAP S/4HANA,pre-mto-baseline,,Enterprise Systems
 SAP S/4HANA,MTO,sap s 4hana,SAP S/4HANA,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
 SAP SD,INTERNAL,,SAP SD,pre-mto-baseline,,Enterprise Systems
+SAP Solution Manager,MALAYSIA_JD,,SAP Solution Manager,5 Malaysian adverts,,market-evidence
 SAP SuccessFactors,INTERNAL,,SAP SuccessFactors,pre-mto-baseline,,Enterprise Systems
 SAP SuccessFactors,MTO,sap successfactors,SAP SuccessFactors,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
 SAS,MTO,sas,SAS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage | Tool
@@ -1515,10 +1688,12 @@ SCADA,TECH_JOBS,scada,SCADA,198 jobs / 109 companies,,market-evidence
 SCCM,MALAYSIA_JD,sccm,SCCM,4 Malaysian adverts,,market-evidence
 SCCM,TECH_JOBS,sccm,SCCM,57 jobs / 50 companies,,market-evidence
 SCTP,MTO,sctp,SCTP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
+SD-WAN,MALAYSIA_JD,,SD-WAN,18 Malaysian adverts,,market-evidence
 SDK,MALAYSIA_JD,sdk,SDK,4 Malaysian adverts,,market-evidence
 SDK,TECH_JOBS,sdk,SDK,10 jobs / 9 companies,,market-evidence
 SDN,MALAYSIA_JD,sdn,SDN,WITHDRAWN: evidence was the 'Sdn Bhd' suffix,,market-evidence
 SDN,TECH_JOBS,sdn,SDN,42 jobs / 34 companies,,market-evidence
+SECS/GEM,MALAYSIA_JD,,SECS/GEM,9 Malaysian adverts,,market-evidence
 SEO,MALAYSIA_JD,seo,SEO,15 Malaysian adverts,,market-evidence
 SEO,QARERA_2026,seo,SEO,"1.64% of 360,336 postings",,market-evidence
 SEO,TECH_JOBS,seo,SEO,39 jobs / 32 companies,,market-evidence
@@ -1531,6 +1706,8 @@ SMIL,MTO,smil,SMIL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/M
 SMTP,MTO,smtp,SMTP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 SNMP,MTO,snmp,SNMP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 SOAP,MTO,soap,SOAP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
+SOAR,MALAYSIA_JD,,SOAR,20 Malaysian adverts,,market-evidence
+SOC 2,MALAYSIA_JD,,SOC 2,8 Malaysian adverts,,market-evidence
 SOLID,MALAYSIA_JD,solid,SOLID,6 Malaysian adverts,,market-evidence
 SOLID,TECH_JOBS,solid,SOLID,39 jobs / 30 companies,,market-evidence
 SPARQL,MTO,sparql,SPARQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
@@ -1553,15 +1730,18 @@ SSL,MALAYSIA_JD,ssl,SSL,5 Malaysian adverts,,market-evidence
 SSL,TECH_JOBS,ssl,SSL,96 jobs / 62 companies,,market-evidence
 SSO,MALAYSIA_JD,sso,SSO,4 Malaysian adverts,,market-evidence
 SSO,TECH_JOBS,sso,SSO,88 jobs / 53 companies,,market-evidence
+SSRS,MALAYSIA_JD,,SSRS,11 Malaysian adverts,,market-evidence
 STEP,MTO,step,STEP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 SVG,MTO,svg,SVG,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 SWR,MTO,swr,SWR,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 SWT,MTO,swt,SWT,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+SaaS,STACKOVERFLOW,saas,saas,questions=1050,https://stackoverflow.com/questions/tagged/saas,tag-wiki
 Sage,INTERNAL,,Sage,pre-mto-baseline,,Enterprise Systems
 Sails.js,MTO,sails.js,Sails.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Salesforce Apex,MTO,salesforce apex,Salesforce Apex,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage | Framework
 SaltStack,MTO,saltstack,SaltStack,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 SampledSignals.jl,MTO,sampledsignals.jl,SampledSignals.jl,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Sangfor,MALAYSIA_JD,,Sangfor,2 Malaysian adverts,,market-evidence
 Sanic,MTO,sanic,Sanic,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Sass,MTO,sass,Sass,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library | MarkupLanguage
 Sauce Labs,MTO,sauce labs,Sauce Labs,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
@@ -1598,17 +1778,21 @@ Sencha Touch,MTO,sencha touch,Sencha Touch,2367527d1a2f5665f595d6e0518294cc69dfb
 SendGrid,MTO,sendgrid,SendGrid,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 Sensor Kinetics Pro,MTO,sensor kinetics pro,Sensor Kinetics Pro,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Sentence Transformers,MTO,sentence transformers,Sentence Transformers,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+SentinelOne,MALAYSIA_JD,,SentinelOne,6 Malaysian adverts,,market-evidence
 Sentry,MTO,sentry,Sentry,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Sequel,MTO,sequel,Sequel,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Sequel Pro,MTO,sequel pro,Sequel Pro,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Sequelize,MTO,sequelize,Sequelize,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Serenity BDD,MTO,serenity bdd,Serenity BDD,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Serverless Framework,MTO,serverless framework,Serverless Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Service-Oriented Architecture,STACKOVERFLOW,soa,soa,questions=1944,https://stackoverflow.com/questions/tagged/soa,tag-wiki
 ServiceNow,INTERNAL,,ServiceNow,pre-mto-baseline,,Enterprise Systems
 ServiceNow,MTO,servicenow,ServiceNow,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
 ServiceStack,MTO,servicestack,ServiceStack,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 ServiceStack.OrmLite,MTO,servicestack.ormlite,ServiceStack.OrmLite,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+SharePoint,STACKOVERFLOW,sharepoint,sharepoint,questions=29324,https://stackoverflow.com/questions/tagged/sharepoint,tag-wiki
 Shelf,MTO,shelf,Shelf,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Shell Scripting,STACKOVERFLOW,shell,shell,questions=92793,https://stackoverflow.com/questions/tagged/shell,tag-wiki
 Shiny,MTO,shiny,Shiny,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Shipit,MTO,shipit,Shipit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Sidekiq,MTO,sidekiq,Sidekiq,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1620,6 +1804,7 @@ SingleStore Managed Service,MTO,singlestore managed service,SingleStore Managed 
 Sketch,MTO,sketch,Sketch,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Slim,MTO,slim,Slim,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Smalltalk,MTO,smalltalk,Smalltalk,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Smartsheet,MALAYSIA_JD,,Smartsheet,6 Malaysian adverts,,market-evidence
 Smile,MTO,smile,Smile,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 SmokeTest,MTO,smoketest,SmokeTest,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Snap,MTO,snap,Snap,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -1629,14 +1814,19 @@ Snowflake,MTO,snowflake,Snowflake,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Snyk,MTO,snyk,Snyk,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
 SoQL (Socrata Query Language),MTO,soql socrata query language,SoQL (Socrata Query Language),2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 SoapUI,MTO,soapui,SoapUI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Software Architecture,MALAYSIA_JD,,Software Architecture,4 Malaysian adverts,,market-evidence
 Software Development Life Cycle,INTERNAL,,Software Development Life Cycle,pre-mto-baseline,,Software Engineering
 Software Development Life Cycle,MALAYSIA_JD,sdlc,SDLC,55 Malaysian adverts,,market-evidence
 Software Development Life Cycle,QARERA_2026,sdlc,SDLC,"1.37% of 360,336 postings",,market-evidence
 Software Development Life Cycle,TECH_JOBS,sdlc,SDLC,338 jobs / 239 companies,,market-evidence
 Software Testing,INTERNAL,,Software Testing,pre-mto-baseline,,Testing and QA
+SolarWinds,MALAYSIA_JD,,SolarWinds,19 Malaysian adverts,,market-evidence
 SolidJS,MTO,solidjs,SolidJS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Solidity,MTO,solidity,Solidity,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 SonarQube,MTO,sonarqube,SonarQube,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
+Sophos,MALAYSIA_JD,,Sophos,5 Malaysian adverts,,market-evidence
+Spanning Tree Protocol,STACKOVERFLOW,spanning-tree,spanning-tree,questions=106,https://stackoverflow.com/questions/tagged/spanning-tree,tag-wiki
+Spanning Tree Protocol,STACKOVERFLOW,stp,stp,questions=25,https://stackoverflow.com/questions/tagged/stp,tag-wiki
 SparkOptimizer,MTO,sparkoptimizer,SparkOptimizer,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,T | o | o | l
 SpecFlow,MTO,specflow,SpecFlow,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Spectre.css,MTO,spectre.css,Spectre.css,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1644,13 +1834,17 @@ Spinnaker,MTO,spinnaker,Spinnaker,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Splunk Observability,MTO,splunk observability,Splunk Observability,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Spock,MTO,spock,Spock,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Spot.io,MTO,spot.io,Spot.io,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Spreadsheets,STACKOVERFLOW,excel,excel,questions=288612,https://stackoverflow.com/questions/tagged/excel,tag-wiki
+Spreadsheets,STACKOVERFLOW,spreadsheet,spreadsheet,questions=4575,https://stackoverflow.com/questions/tagged/spreadsheet,tag-wiki
 Spring Boot,INTERNAL,,Spring Boot,pre-mto-baseline,,Backend Development
 Spring Boot,MTO,spring boot,Spring Boot,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Spring Boot,STACKOVERFLOW,spring-boot,spring-boot,questions=150224,https://stackoverflow.com/questions/tagged/spring-boot,tag-wiki
 Spring Boot Actuator,MTO,spring boot actuator,Spring Boot Actuator,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Spring Cloud,MTO,spring cloud,Spring Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Spring Cloud Config,MTO,spring cloud config,Spring Cloud Config,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Spring Cloud Vault,MTO,spring cloud vault,Spring Cloud Vault,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Spring Framework,MTO,spring framework,Spring Framework,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Spring Framework,STACKOVERFLOW,spring,spring,questions=211580,https://stackoverflow.com/questions/tagged/spring,tag-wiki
 Spring Roo,MTO,spring roo,Spring Roo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Spyder,MTO,spyder,Spyder,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Squirrel SQL,MTO,squirrel sql,Squirrel SQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
@@ -1681,6 +1875,7 @@ Styled Components,MTO,styled components,Styled Components,2367527d1a2f5665f595d6
 Suave,MTO,suave,Suave,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Substance,MTO,substance,Substance,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Subversion,MTO,subversion,Subversion,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Subversion,STACKOVERFLOW,svn,svn,questions=26650,https://stackoverflow.com/questions/tagged/svn,tag-wiki
 Sun Java System Web Server,MTO,sun java system web server,Sun Java System Web Server,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Webserver
 Supply Chain Management,INTERNAL,,Supply Chain Management,pre-mto-baseline,,Enterprise Systems
 Surge,MTO,surge,Surge,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1711,12 +1906,15 @@ Swing,MTO,swing,Swing,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.co
 SwingX,MTO,swingx,SwingX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Sybase ASE,MTO,sybase ase,Sybase ASE,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Sycamore,MTO,sycamore,Sycamore,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Symantec,INTERNAL,,Symantec,reviewed 2026-12-31,,Cybersecurity
 Symfony,MTO,symfony,Symfony,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Symfony Console,MTO,symfony console,Symfony Console,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Synaptic,MTO,synaptic,Synaptic,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Syncfusion Essential JS 2,MTO,syncfusion essential js 2,Syncfusion Essential JS 2,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Syncfusion Essential Studio for Xamarin,MTO,syncfusion essential studio for xamarin,Syncfusion Essential Studio for Xamarin,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+System Architecture,INTERNAL,,System Architecture,reviewed 2026-12-31,,Software Engineering
 System Design,INTERNAL,,System Design,pre-mto-baseline,,Software Engineering
+System Integration,MALAYSIA_JD,,System Integration,4 Malaysian adverts,,market-evidence
 Systems Analysis,INTERNAL,,Systems Analysis,pre-mto-baseline,,
 T-SQL,MTO,t sql,T-SQL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,QueryLanguage
 TCP,MTO,tcp,TCP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
@@ -1729,6 +1927,7 @@ Tableau,MTO,tableau,Tableau,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://git
 Tablesaw,MTO,tablesaw,Tablesaw,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Tailwind CSS,INTERNAL,,Tailwind CSS,pre-mto-baseline,,Frontend Development
 Tailwind CSS,MTO,tailwind css,Tailwind CSS,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Tailwind CSS,STACKOVERFLOW,tailwind-css,tailwind-css,questions=10551,https://stackoverflow.com/questions/tagged/tailwind-css,tag-wiki
 Talend,MTO,talend,Talend,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool
 Tantivy,MTO,tantivy,Tantivy,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 TarsosDSP,MTO,tarsosdsp,TarsosDSP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1741,6 +1940,7 @@ Tekton,MTO,tekton,Tekton,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 Telerik UI for Xamarin,MTO,telerik ui for xamarin,Telerik UI for Xamarin,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Telnet,MTO,telnet,Telnet,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
 Tenacity,MTO,tenacity,Tenacity,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Tencent Cloud,MALAYSIA_JD,,Tencent Cloud,9 Malaysian adverts,,market-evidence
 Tencent Cloud Database Services,MTO,tencent cloud database services,Tencent Cloud Database Services,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 TensorBoard,MTO,tensorboard,TensorBoard,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 TensorFlow,INTERNAL,,TensorFlow,pre-mto-baseline,,AI and Machine Learning
@@ -1754,6 +1954,10 @@ Teradata,MTO,teradata,Teradata,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 TerminusDB Cloud,MTO,terminusdb cloud,TerminusDB Cloud,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Terraform,MTO,terraform,Terraform,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 Test Automation,INTERNAL,,Test Automation,pre-mto-baseline,,Testing and QA
+Test Automation,STACKOVERFLOW,automated-tests,automated-tests,questions=13207,https://stackoverflow.com/questions/tagged/automated-tests,tag-wiki
+Test Case Design,INTERNAL,,Test Case Design,reviewed 2026-12-31,,Testing and QA
+Test Planning,INTERNAL,,Test Planning,reviewed 2026-12-31,,Testing and QA
+Test-Driven Development,STACKOVERFLOW,tdd,tdd,questions=6133,https://stackoverflow.com/questions/tagged/tdd,tag-wiki
 TestCafe,MTO,testcafe,TestCafe,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 TestComplete,MTO,testcomplete,TestComplete,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 TestFX,MTO,testfx,TestFX,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1784,6 +1988,7 @@ Total.js,MTO,total.js,Total.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://
 Tower,MTO,tower,Tower,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,T | o | o | l
 Transitionals,MTO,transitionals,Transitionals,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Travis CI,MTO,travis ci,Travis CI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+Trend Micro,MALAYSIA_JD,,Trend Micro,2 Malaysian adverts,,market-evidence
 Tribuo,MTO,tribuo,Tribuo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Trident,MTO,trident,Trident,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Truffle,MTO,truffle,Truffle,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -1800,6 +2005,7 @@ UDP,MTO,udp,UDP,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND
 UI Automator,MTO,ui automator,UI Automator,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 UI Design,INTERNAL,,UI Design,pre-mto-baseline,,UI and UX
 UI Kitten,MTO,ui kitten,UI Kitten,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+UI Testing,MALAYSIA_JD,,UI Testing,3 Malaysian adverts,,market-evidence
 UIkit,MTO,uikit,UIkit,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 URLNavigator,MTO,urlnavigator,URLNavigator,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 UX Design,INTERNAL,,UX Design,pre-mto-baseline,,UI and UX
@@ -1810,6 +2016,7 @@ Unicorn,MTO,unicorn,Unicorn,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://git
 Unirest Java,MTO,unirest java,Unirest Java,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Unit Testing,INTERNAL,,Unit Testing,pre-mto-baseline,,Testing and QA
 Unity,MTO,unity,Unity,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+User-Centered Design,INTERNAL,,User-Centered Design,reviewed 2026-12-31,,UI and UX
 UserTesting,MTO,usertesting,UserTesting,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 VB.NET,MALAYSIA_JD,vb.net,VB.NET,7 Malaysian adverts across 4 employers,,market-evidence
 VB.NET,MTO,vb.net,VB.NET,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
@@ -1821,11 +2028,17 @@ VHDL,MTO,vhdl,VHDL,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/M
 VLAN,MALAYSIA_JD,vlan,VLAN,6 Malaysian adverts,,market-evidence
 VLAN,TECH_JOBS,vlan,VLAN,92 jobs / 59 companies,,market-evidence
 VLLM,MTO,vllm,VLLM,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+VMware NSX,MALAYSIA_JD,,VMware NSX,8 Malaysian adverts,,market-evidence
+VMware vSAN,MALAYSIA_JD,,VMware vSAN,7 Malaysian adverts,,market-evidence
+VMware vSphere,STACKOVERFLOW,vmware,vmware,questions=3154,https://stackoverflow.com/questions/tagged/vmware,tag-wiki
+VMware vSphere,STACKOVERFLOW,vsphere,vsphere,questions=643,https://stackoverflow.com/questions/tagged/vsphere,tag-wiki
+VMware vSphere / ESXi,STACKOVERFLOW,vmware,vmware,questions=3154,https://stackoverflow.com/questions/tagged/vmware,tag-wiki
 VPC,MALAYSIA_JD,vpc,VPC,4 Malaysian adverts,,market-evidence
 VPC,TECH_JOBS,vpc,VPC,129 jobs / 80 companies,,market-evidence
 VPN,INTERNAL,,VPN,pre-mto-baseline,,Networking
 VRML,MTO,vrml,VRML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
 VWO,MTO,vwo,VWO,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Library
+VXLAN,MALAYSIA_JD,,VXLAN,3 Malaysian adverts,,market-evidence
 Vaadin,MTO,vaadin,Vaadin,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Vaex,MTO,vaex,Vaex,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Vala,MTO,vala,Vala,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
@@ -1837,9 +2050,11 @@ Vant,MTO,vant,Vant,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/M
 Vapor,MTO,vapor,Vapor,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 Vault,MTO,vault,Vault,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Tool | Library
 Vectara,MTO,vectara,Vectara,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
+Veeam,MALAYSIA_JD,,Veeam,27 Malaysian adverts,,market-evidence
 Velocity.js,MTO,velocity.js,Velocity.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Vercel AI SDK,MTO,vercel ai sdk,Vercel AI SDK,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Verilog,MTO,verilog,Verilog,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Veritas NetBackup,MALAYSIA_JD,,Veritas NetBackup,4 Malaysian adverts,,market-evidence
 Versant Object Database,MTO,versant object database,Versant Object Database,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Database
 Version Control,INTERNAL,,Version Control,pre-mto-baseline,,Software Engineering
 Vert.x,MTO,vert.x,Vert.x,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -1851,7 +2066,11 @@ VictorOps,MTO,victorops,VictorOps,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Victory,MTO,victory,Victory,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 VideoIO.jl,MTO,videoio.jl,VideoIO.jl,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 ViewComponent,MTO,viewcomponent,ViewComponent,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
+Virtual Machines,STACKOVERFLOW,azure-virtual-machine,azure-virtual-machine,questions=2476,https://stackoverflow.com/questions/tagged/azure-virtual-machine,tag-wiki
+Virtual Machines,STACKOVERFLOW,virtual-machine,virtual-machine,questions=8097,https://stackoverflow.com/questions/tagged/virtual-machine,tag-wiki
+Virtual Machines,STACKOVERFLOW,virtualization,virtualization,questions=2331,https://stackoverflow.com/questions/tagged/virtualization,tag-wiki
 Visual Basic,MTO,visual basic,Visual Basic,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
+Visual FoxPro,STACKOVERFLOW,visual-foxpro,visual-foxpro,questions=1249,https://stackoverflow.com/questions/tagged/visual-foxpro,tag-wiki
 Visual Studio Code,MTO,visual studio code,Visual Studio Code,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 Visx,MTO,visx,Visx,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Vite,INTERNAL,,Vite,pre-mto-baseline,,Frontend Development
@@ -1862,6 +2081,7 @@ Vue Router,MTO,vue router,Vue Router,2367527d1a2f5665f595d6e0518294cc69dfb0fe,ht
 Vue Test Utils,MTO,vue test utils,Vue Test Utils,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Vue.js,INTERNAL,,Vue.js,pre-mto-baseline,,Frontend Development
 Vue.js,MTO,vue.js,Vue.js,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
+Vue.js,STACKOVERFLOW,vue.js,vue.js,questions=107902,https://stackoverflow.com/questions/tagged/vue.js,tag-wiki
 Vuelidate,MTO,vuelidate,Vuelidate,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Vuetify,MTO,vuetify,Vuetify,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Vuex,MTO,vuex,Vuex,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
@@ -1886,8 +2106,10 @@ Warp webserver,MTO,warp webserver,Warp webserver,2367527d1a2f5665f595d6e0518294c
 WatermelonDB,MTO,watermelondb,WatermelonDB,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Watermill,MTO,watermill,Watermill,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Weaviate,MTO,weaviate,Weaviate,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service | Database | Tool | Library
+Web API,STACKOVERFLOW,asp.net-web-api,asp.net-web-api,questions=37871,https://stackoverflow.com/questions/tagged/asp.net-web-api,tag-wiki
 Web Accessibility,INTERNAL,,Web Accessibility,pre-mto-baseline,,Frontend Development
 WebDAV,MTO,webdav,WebDAV,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Protocol
+WebLogic,STACKOVERFLOW,weblogic,weblogic,questions=5933,https://stackoverflow.com/questions/tagged/weblogic,tag-wiki
 WebMock,MTO,webmock,WebMock,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 WebPageTest,MTO,webpagetest,WebPageTest,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
 WebSharper,MTO,websharper,WebSharper,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
@@ -1901,6 +2123,10 @@ WhiteNoise,MTO,whitenoise,WhiteNoise,2367527d1a2f5665f595d6e0518294cc69dfb0fe,ht
 Whoosh,MTO,whoosh,Whoosh,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Wijmo,MTO,wijmo,Wijmo,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Wikitext,MTO,wikitext,Wikitext,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
+Windows,STACKOVERFLOW,windows,windows,questions=167645,https://stackoverflow.com/questions/tagged/windows,tag-wiki
+Windows Autopilot,MALAYSIA_JD,,Windows Autopilot,5 Malaysian adverts,,market-evidence
+Windows Server,STACKOVERFLOW,windows-server,windows-server,questions=1252,https://stackoverflow.com/questions/tagged/windows-server,tag-wiki
+Windows Server Administration,STACKOVERFLOW,windows-server,windows-server,questions=1250,https://stackoverflow.com/questions/tagged/windows-server,tag-wiki
 WireMock,MTO,wiremock,WireMock,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool | Library
 Wireframing,INTERNAL,,Wireframing,pre-mto-baseline,,UI and UX
 Wireless Networking,MALAYSIA_JD,wifi,WiFi,4 Malaysian adverts,,market-evidence
@@ -1911,6 +2137,7 @@ Wireshark,MTO,wireshark,Wireshark,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https
 Wolfram Language,MTO,wolfram language,Wolfram Language,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 Workday,INTERNAL,,Workday,pre-mto-baseline,,Enterprise Systems
 Workday,MTO,workday,Workday,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Service
+Workflow Automation,INTERNAL,,Workflow Automation,reviewed 2026-12-31,,Software Engineering
 Wraith,MTO,wraith,Wraith,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 Wt,MTO,wt,Wt,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Framework
 XAML,MTO,xaml,XAML,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,MarkupLanguage
@@ -2272,6 +2499,7 @@ uniGUI,MTO,unigui,uniGUI,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github
 valac,MTO,valac,valac,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,ProgrammingLanguage
 vegeta,MTO,vegeta,vegeta,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 visual studio,MTO,visual studio,visual studio,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Tool
+visual studio,STACKOVERFLOW,visual-studio,visual-studio,questions=115860,https://stackoverflow.com/questions/tagged/visual-studio,tag-wiki
 wasm-bindgen,MTO,wasm bindgen,wasm-bindgen,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 wasm-bindgen-test,MTO,wasm bindgen test,wasm-bindgen-test,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library
 web-push,MTO,web push,web-push,2367527d1a2f5665f595d6e0518294cc69dfb0fe,https://github.com/MIND-TechAI/MIND-tech-ontology,Library

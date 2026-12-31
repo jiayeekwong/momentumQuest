@@ -6,11 +6,15 @@ ABAP,Enterprise Systems,,,ACTIVE_INTERNAL,true
 ACME,,Tool,DevOps,MTO_EXTENSION,true
 AI Coding Assistants,Software Engineering,,,MARKET_EXTENSION,true
 AIF360,,Library,MLOps | ML/AI,MTO_EXTENSION,true
+AIOps,DevOps and Tools,,,ACTIVE_INTERNAL,true
+AIX,Operating System,Operating system,,MARKET_EXTENSION,true
 API,,,,MARKET_EXTENSION,true
 API Integration,Software Engineering,,,ACTIVE_INTERNAL,true
+API Testing,Testing and QA,,,ACTIVE_INTERNAL,true
 APScheduler,,Library,Backend,MTO_EXTENSION,true
 AQL (ArangoDB Query Language),,QueryLanguage,,MTO_EXTENSION,true
 ARM Templates,,Tool,DevOps,MTO_EXTENSION,true
+AS/400,Enterprise Systems,,,MARKET_EXTENSION,true
 ASGI,,Tool,Backend,MTO_EXTENSION,true
 ASN.1,,MarkupLanguage,,MTO_EXTENSION,true
 ASP.NET,,Framework,Backend,MTO_EXTENSION,true
@@ -20,17 +24,21 @@ AWK,,ProgrammingLanguage,DevOps,MTO_EXTENSION,true
 AWS,Cloud Computing,,,ACTIVE_INTERNAL,true
 AWS AppSync,,Database,Fullstack | Backend | Mobile,MTO_EXTENSION,true
 AWS CDK,,Service | Library,DevOps,MTO_EXTENSION,true
+AWS CloudTrail,Cloud Computing,,,MARKET_EXTENSION,true
 AWS Control Tower,,Service,DevOps,MTO_EXTENSION,true
 AWS Device Farm,,Library,Mobile,MTO_EXTENSION,true
 AWS DynamoDB,,Service | Database,Mobile | IoT | Backend,MTO_EXTENSION,true
 AWS Elastic Beanstalk,,Service,DevOps,MTO_EXTENSION,true
+AWS Fargate,Cloud Platform,Cloud platform,,MARKET_EXTENSION,true
 AWS Glue,,Database,Data Engineering,MTO_EXTENSION,true
 AWS Lake Formation,,Service | Database,Data Engineering,MTO_EXTENSION,true
+AWS Lambda,Microservices & DevOps,Cloud platform,,MARKET_EXTENSION,true
 AWS Landing Zone,,Service,DevOps,MTO_EXTENSION,true
 AWS Organizations,,Service,DevOps,MTO_EXTENSION,true
 AWS PrivateLink,,Service,Networking | DevOps,MTO_EXTENSION,true
 AWS RDS,,Service | Database,Backend | Data Engineering,MTO_EXTENSION,true
 AWS Secrets Manager,,Service | Tool,DevOps,MTO_EXTENSION,true
+AWS Security Hub,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
 AWS Step Functions,,Service,Backend | DevOps,MTO_EXTENSION,true
 AWS Transit Gateway,,Service,Networking | DevOps,MTO_EXTENSION,true
 AWS Trusted Advisor,,Tool,DevOps,MTO_EXTENSION,true
@@ -42,12 +50,16 @@ Accompanist,,Library,Mobile,MTO_EXTENSION,true
 Accord.NET,,Library,Data Science,MTO_EXTENSION,true
 Actian Avalanche,,Database,Data Engineering | Data Science,MTO_EXTENSION,true
 ActionHero,,Framework | Library,Backend | Frontend | Fullstack,MTO_EXTENSION,true
+Active Directory,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
+ActiveMQ,Backend Development,,,MARKET_EXTENSION,true
 ActiveMQ Artemis Core,,Library,Backend,MTO_EXTENSION,true
 ActiveSupport,,Library,Backend,MTO_EXTENSION,true
 Actix Web,,Framework,Backend,MTO_EXTENSION,true
 Ada,,ProgrammingLanguage,Systems Programming | Embedded Systems,MTO_EXTENSION,true
 AdapterHub,,Library,ML/AI,MTO_EXTENSION,true
+Adobe After Effects,Developer Tool,Developer tool,,MARKET_EXTENSION,true
 Adobe Illustrator,,Tool,Frontend,MTO_EXTENSION,true
+Adobe InDesign,Developer tool,Developer tool,,MARKET_EXTENSION,true
 Adobe Photoshop,,Tool,Frontend,MTO_EXTENSION,true
 Adobe XD,,Service | Tool,Frontend,MTO_EXTENSION,true
 AdonisJS,,Framework,Backend,MTO_EXTENSION,true
@@ -61,6 +73,7 @@ AgentOrchestrator,,Library,ML/AI,MTO_EXTENSION,true
 AgentPrompt,,Library,ML/AI,MTO_EXTENSION,true
 AgentScript,,Library,ML/AI,MTO_EXTENSION,true
 AgentState,,Library,ML/AI,MTO_EXTENSION,true
+Agentic AI,AI and Machine Learning,,,MARKET_EXTENSION,true
 Agile,Software Engineering,,,ACTIVE_INTERNAL,true
 Agouti,,Library,Frontend,MTO_EXTENSION,true
 Airborne,,Library,Backend,MTO_EXTENSION,true
@@ -80,11 +93,18 @@ Amazon Athena,,Database,Data Engineering | Data Science,MTO_EXTENSION,true
 Amazon Aurora,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Amazon Aurora MySQL,,Database,Fullstack | Data Engineering | Backend,MTO_EXTENSION,true
 Amazon Aurora PostgreSQL,,Database,Fullstack | Data Engineering | Backend,MTO_EXTENSION,true
+Amazon Bedrock,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
+Amazon CloudWatch,Monitoring,Cloud platform,,MARKET_EXTENSION,true
 Amazon DocumentDB,,Database,Backend,MTO_EXTENSION,true
+Amazon EBS,Cloud Platform,Cloud platform,,MARKET_EXTENSION,true
+Amazon ECR,Cloud Platform,Cloud platform,,MARKET_EXTENSION,true
+Amazon EKS,Microservices & DevOps,Cloud platform,,MARKET_EXTENSION,true
 Amazon EMR,,Database,MLOps | Data Engineering,MTO_EXTENSION,true
 Amazon EMR (with Apache Druid),,Database,Data Engineering,MTO_EXTENSION,true
+Amazon ElastiCache,Database,Cloud platform,,MARKET_EXTENSION,true
 Amazon ElastiCache for Memcached,,Database,,MTO_EXTENSION,true
 Amazon ElastiCache for Redis,,Database,DevOps | Backend,MTO_EXTENSION,true
+Amazon GuardDuty,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
 Amazon Kendra,,Database,ML/AI | Data Science,MTO_EXTENSION,true
 Amazon Keyspaces,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Amazon Kinesis,,Service,Data Engineering | Backend,MTO_EXTENSION,true
@@ -99,7 +119,9 @@ Amazon RDS for Oracle,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Amazon RDS for PostgreSQL,,Database,Fullstack | Data Engineering | Backend,MTO_EXTENSION,true
 Amazon RDS for SQL Server,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Amazon Redshift,,Service | Database,Data Science | Data Engineering,MTO_EXTENSION,true
+Amazon S3,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
 Amazon S3 Select,,Database,Data Engineering | Data Science,MTO_EXTENSION,true
+Amazon SQS,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
 Amazon SageMaker,,Service | Tool,MLOps,MTO_EXTENSION,true
 Amazon SimpleDB,,Database,Backend,MTO_EXTENSION,true
 Amazon Timestream,,Database,IoT | Data Engineering | Backend,MTO_EXTENSION,true
@@ -107,6 +129,7 @@ Amber,,Framework,Backend,MTO_EXTENSION,true
 Amplitude,,Service | Library,Mobile,MTO_EXTENSION,true
 Anaconda Navigator,,Tool,ML/AI,MTO_EXTENSION,true
 Android (Native),,Framework,Mobile,MTO_EXTENSION,true
+Android Debug Bridge,Developer Tool,Developer tool,,MARKET_EXTENSION,true
 Android Development,Mobile Development,,,ACTIVE_INTERNAL,true
 Android Studio,,Tool,Mobile,MTO_EXTENSION,true
 AndroidX AppCompat,,Library,Mobile,MTO_EXTENSION,true
@@ -133,6 +156,7 @@ Apache Crunch,,Library,Data Science,MTO_EXTENSION,true
 Apache Derby,,Database,Desktop | Backend,MTO_EXTENSION,true
 Apache Drill,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Apache Druid,,Service | Database,Backend | Data Engineering,MTO_EXTENSION,true
+Apache Flink,Data Engineering,Other technical,,MARKET_EXTENSION,true
 Apache Hive,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Apache Ivy,,Library,DevOps,MTO_EXTENSION,true
 Apache Jena Fuseki,,Database,Data Science,MTO_EXTENSION,true
@@ -168,6 +192,7 @@ ArcGIS,,Tool,Data Science,MTO_EXTENSION,true
 ArchGDAL.jl,,Library,Data Science,MTO_EXTENSION,true
 ArgoCD,,Service | Tool | Library,DevOps,MTO_EXTENSION,true
 Arquillian,,Library,QA/Testing,MTO_EXTENSION,true
+Artificial Intelligence,Artificial Intelligence,Other technical,,MARKET_EXTENSION,true
 Assembly Language,,ProgrammingLanguage,Systems Programming | Embedded Systems,MTO_EXTENSION,true
 AssertJ,,Library,QA/Testing,MTO_EXTENSION,true
 AssertJ-Swing,,Library,Frontend,MTO_EXTENSION,true
@@ -181,6 +206,7 @@ Auto-sklearn,,Library,ML/AI,MTO_EXTENSION,true
 AutoGPT,,Service | Tool,ML/AI,MTO_EXTENSION,true
 AutoLISP,,ProgrammingLanguage,Desktop,MTO_EXTENSION,true
 Autocount,Enterprise Systems,,,ACTIVE_INTERNAL,true
+Automation Anywhere,Enterprise Systems,,,MARKET_EXTENSION,true
 Axe.Windows,,Library,Frontend,MTO_EXTENSION,true
 Axios,,Library,Backend,MTO_EXTENSION,true
 Axon (Elixir),,Library,ML/AI,MTO_EXTENSION,true
@@ -197,7 +223,11 @@ Azure Data Factory,,Service,Data Engineering,MTO_EXTENSION,true
 Azure Event Hubs,,Service,Data Engineering | Backend,MTO_EXTENSION,true
 Azure HDInsight,,Database,MLOps | Data Engineering,MTO_EXTENSION,true
 Azure Key Vault,,Service | Tool,DevOps,MTO_EXTENSION,true
+Azure Kubernetes Service,Cloud platform,Cloud platform,,MARKET_EXTENSION,true
+Azure Log Analytics,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
+Azure Logic Apps,Cloud Computing,Cloud platform,,MARKET_EXTENSION,true
 Azure Monitor,,Service | Database,DevOps,MTO_EXTENSION,true
+Azure OpenAI,Cloud Computing,,,MARKET_EXTENSION,true
 Azure OpenAI Embeddings,,Database,ML/AI | Data Science,MTO_EXTENSION,true
 Azure SQL Database,,Service | Database,Backend | Data Engineering,MTO_EXTENSION,true
 Azure SQL Managed Instance,,Database,Data Engineering | Backend,MTO_EXTENSION,true
@@ -206,9 +236,12 @@ Azure Synapse,,Service | Database,Data Science | Data Engineering,MTO_EXTENSION,
 Azure Table Storage,,Database,Backend,MTO_EXTENSION,true
 BERT,AI and Machine Learning,,,ACTIVE_INTERNAL,true
 BGP,,,,MARKET_EXTENSION,true
+BMC Helix,Enterprise Systems,,,MARKET_EXTENSION,true
 BSON,,MarkupLanguage,,MTO_EXTENSION,true
+Back-End Development,Backend Development,,,ACTIVE_INTERNAL,true
 Backbone.js,,Framework,Frontend,MTO_EXTENSION,true
 BackstopJS,,Library,Frontend,MTO_EXTENSION,true
+Backup and Recovery,DevOps and Tools,,,MARKET_EXTENSION,true
 Bamboo,,Tool,DevOps,MTO_EXTENSION,true
 Barista,,Library,Mobile,MTO_EXTENSION,true
 BaseX,,Database,Data Engineering | Backend,MTO_EXTENSION,true
@@ -218,7 +251,9 @@ Beego,,Framework,Backend,MTO_EXTENSION,true
 Behat,,Library,Backend,MTO_EXTENSION,true
 Benchmark.js,,Library,QA/Testing,MTO_EXTENSION,true
 BentoML for Agents,,Service | Tool | Library,ML/AI | MLOps,MTO_EXTENSION,true
+BeyondTrust,Cybersecurity,,,MARKET_EXTENSION,true
 BibTeX,,MarkupLanguage,,MTO_EXTENSION,true
+Bicep,DevOps,Developer tool,,MARKET_EXTENSION,true
 Bit,,Library,Frontend,MTO_EXTENSION,true
 BitTorrent Protocol,,Protocol,,MTO_EXTENSION,true
 Bitbucket,,Service | Tool,DevOps,MTO_EXTENSION,true
@@ -259,11 +294,13 @@ CCNP,,Certification,,MARKET_EXTENSION,true
 CDN,,,,MARKET_EXTENSION,true
 CI/CD,DevOps and Tools,,,ACTIVE_INTERNAL,true
 CIM Query Language (CQL),,QueryLanguage,,MTO_EXTENSION,true
+CIS Controls,Cybersecurity,,,MARKET_EXTENSION,true
 CISM,,Certification,,MARKET_EXTENSION,true
 CISSP,,Certification,,MARKET_EXTENSION,true
 CLI,,,,MARKET_EXTENSION,true
 CMMS,,,,MARKET_EXTENSION,true
 CMS,,,,MARKET_EXTENSION,true
+COBIT,Enterprise Systems,,,MARKET_EXTENSION,true
 COBOL,,ProgrammingLanguage,Backend,MTO_EXTENSION,true
 COLLADA,,MarkupLanguage,,MTO_EXTENSION,true
 CQL (Cassandra Query Language),,QueryLanguage,,MTO_EXTENSION,true
@@ -277,12 +314,15 @@ CSS Multi-Column Layout,,Skill,Frontend,MTO_EXTENSION,true
 CSV,,MarkupLanguage,,MTO_EXTENSION,true
 CUDA,,Tool,ML/AI,MTO_EXTENSION,true
 CUE,,MarkupLanguage,,MTO_EXTENSION,true
+Cabling,Networking,,,MARKET_EXTENSION,true
 CacheManager,,Library,Backend,MTO_EXTENSION,true
+Caching,Backend Development,,,ACTIVE_INTERNAL,true
 Caddy,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 Caffeine,,Library,Backend,MTO_EXTENSION,true
 Cake,,Library,DevOps,MTO_EXTENSION,true
 CakePHP,,Framework,Backend,MTO_EXTENSION,true
 CanJS,,Framework,Frontend,MTO_EXTENSION,true
+Canva,UI and UX,,,MARKET_EXTENSION,true
 Capybara,,Library,Backend | QA/Testing | Frontend,MTO_EXTENSION,true
 Carbon Design System,,Library,Frontend,MTO_EXTENSION,true
 Cargo,,Library,DevOps,MTO_EXTENSION,true
@@ -296,6 +336,7 @@ Charles Proxy,,Tool | Library,Mobile,MTO_EXTENSION,true
 Chart,,Library,Data Science,REVIEW_REQUIRED,false
 Chart.js,,Library,Frontend,MTO_EXTENSION,true
 ChatGPT.js,,Library,ML/AI,MTO_EXTENSION,true
+Check Point,Security,Enterprise technology,,MARKET_EXTENSION,true
 Chef,,Service | Tool,DevOps,MTO_EXTENSION,true
 Cherokee,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 CherryPy,,Framework,Backend,MTO_EXTENSION,true
@@ -305,10 +346,14 @@ ChromaDB,,Service | Database,Data Science | Backend | ML/AI,MTO_EXTENSION,true
 Chromatic,,Tool,Frontend,MTO_EXTENSION,true
 Chrome DevTools,,Tool,Frontend,MTO_EXTENSION,true
 CircleCI,,Service | Tool,DevOps,MTO_EXTENSION,true
+Cisco Firepower,Cybersecurity,,,MARKET_EXTENSION,true
+Cisco HyperFlex,Cloud Computing,,,ACTIVE_INTERNAL,true
+Cisco Meraki,Networking,,,MARKET_EXTENSION,true
 Citus (extension for PostgreSQL),,Database,Data Engineering | Backend,MTO_EXTENSION,true
 CityGML,,MarkupLanguage,,MTO_EXTENSION,true
 Clarity,,ProgrammingLanguage,Blockchain,REVIEW_REQUIRED,false
 ClearML,,Service | Tool,MLOps,MTO_EXTENSION,true
+ClickUp,DevOps and Tools,,,MARKET_EXTENSION,true
 Clinic.js,,Library,DevOps,MTO_EXTENSION,true
 Clojure,,ProgrammingLanguage,Backend | Data Engineering | ML/AI,MTO_EXTENSION,true
 Cloud Bigtable,,Database,Data Engineering | Backend,MTO_EXTENSION,true
@@ -318,20 +363,27 @@ Cloud Memorystore,,Database,DevOps | Backend,MTO_EXTENSION,true
 Cloud Spanner,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 CloudCheckr,,Tool,DevOps,MTO_EXTENSION,true
 CloudFormation,,Service | Tool,DevOps,MTO_EXTENSION,true
+CloudFront,Cloud Platform,Cloud platform,,MARKET_EXTENSION,true
 CloudHealth,,Service | Tool,DevOps,MTO_EXTENSION,true
 CoAP,,Protocol,,MTO_EXTENSION,true
 CockroachDB Cloud,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Code Climate,,Service | Tool,DevOps,MTO_EXTENSION,true
+Code Review,Software Engineering,,,ACTIVE_INTERNAL,true
 CodeIgniter,,Framework,Backend,MTO_EXTENSION,true
 CodeSandbox,,Tool,Fullstack,MTO_EXTENSION,true
 Codeception,,Library,Backend | QA/Testing,MTO_EXTENSION,true
 CoffeeScript,,ProgrammingLanguage,Frontend,MTO_EXTENSION,true
+Cohesity,DevOps and Tools,,,MARKET_EXTENSION,true
 Communication,Soft Skill,,,ACTIVE_INTERNAL,true
+Commvault,DevOps and Tools,,,MARKET_EXTENSION,true
 Compojure,,Framework,Backend,MTO_EXTENSION,true
 Composer,,Library | Service,DevOps | Data Engineering,MTO_EXTENSION,true
 Computer Architecture,,,,ACTIVE_INTERNAL,true
 Computer Vision,AI and Machine Learning,,,ACTIVE_INTERNAL,true
+Conditional Access,Cybersecurity,,,MARKET_EXTENSION,true
 ConstraintLayout,,Library,Mobile,MTO_EXTENSION,true
+Container Orchestration,DevOps and Tools,,,ACTIVE_INTERNAL,true
+Containerization,DevOps and Tools,,,MARKET_EXTENSION,true
 Context Toolkit,,Library,ML/AI,MTO_EXTENSION,true
 ControlsFX,,Library,Frontend,MTO_EXTENSION,true
 ConvNetJS,,Library,ML/AI,MTO_EXTENSION,true
@@ -350,7 +402,9 @@ Critical Thinking,Soft Skill,,,ACTIVE_INTERNAL,true
 Crontab UI,,Tool,Backend,MTO_EXTENSION,true
 CrossBrowserTesting,,Tool,Frontend,MTO_EXTENSION,true
 Crow,,Framework,Backend,MTO_EXTENSION,true
+CrowdStrike,Cybersecurity,,,MARKET_EXTENSION,true
 Crystal,,ProgrammingLanguage,Backend,REVIEW_REQUIRED,false
+Crystal Reports,Developer tool,Developer tool,,MARKET_EXTENSION,true
 Cuckoo,,Library,Backend,MTO_EXTENSION,true
 Cucumber,,Tool | Library,QA/Testing,MTO_EXTENSION,true
 CyberArk,,Service | Tool,DevOps,MTO_EXTENSION,true
@@ -365,6 +419,7 @@ DB Browser for SQLite,,Tool,Mobile,MTO_EXTENSION,true
 DBFlow,,Library,Mobile,MTO_EXTENSION,true
 DBUnit,,Library,Backend,MTO_EXTENSION,true
 DBeaver,,Service | Tool,Backend,MTO_EXTENSION,true
+DCIM,Cloud Computing,,,MARKET_EXTENSION,true
 DHCP,,,,MARKET_EXTENSION,true
 DITA,,MarkupLanguage,,MTO_EXTENSION,true
 DMX (Data Mining Extensions),,QueryLanguage,,MTO_EXTENSION,true
@@ -384,6 +439,8 @@ Dask,,Library,Data Science | ML/AI,MTO_EXTENSION,true
 Dask-ML,,Library,ML/AI,MTO_EXTENSION,true
 Data Analysis,Data Analytics,,,ACTIVE_INTERNAL,true
 Data Cleaning,Data Analytics,,,ACTIVE_INTERNAL,true
+Data Governance,Data Analytics,,,MARKET_EXTENSION,true
+Data Loss Prevention,Cybersecurity,,,MARKET_EXTENSION,true
 Data Structures,Software Engineering,,,ACTIVE_INTERNAL,true
 Data Visualization,Data Analytics,,,ACTIVE_INTERNAL,true
 Data-Forge,,Library,ML/AI,MTO_EXTENSION,true
@@ -397,6 +454,8 @@ DataVec,,Library,Data Science | MLOps | ML/AI,MTO_EXTENSION,true
 Database Cleaner,,Library,Backend,MTO_EXTENSION,true
 Database Design,Database,,,ACTIVE_INTERNAL,true
 Database Normalization,Database,,,ACTIVE_INTERNAL,true
+Database Tuning,Database,,,ACTIVE_INTERNAL,true
+Databases,Database,Database,,MARKET_EXTENSION,true
 Databricks for Retail,,Service | Tool,Data Science,MTO_EXTENSION,true
 Datadog,,Service | Tool,DevOps,MTO_EXTENSION,true
 Datalog,,QueryLanguage,,MTO_EXTENSION,true
@@ -412,9 +471,11 @@ DeepSpeed,,Service | Tool | Library,ML/AI,MTO_EXTENSION,true
 Deeplearning4j,,Library,ML/AI,MTO_EXTENSION,true
 Deequ,,Library,Data Science,MTO_EXTENSION,true
 Delphi,,ProgrammingLanguage,Backend | Desktop,MTO_EXTENSION,true
+Design Patterns,Software Engineering,,,ACTIVE_INTERNAL,true
 Detox,,Tool | Library,Mobile,MTO_EXTENSION,true
 DevExtreme,,Library,Frontend,MTO_EXTENSION,true
 DevOps,,,,MARKET_EXTENSION,true
+DevSecOps,DevOps and Tools,,,MARKET_EXTENSION,true
 DeviceKit,,Library,Mobile,MTO_EXTENSION,true
 Dgraph,,Database,Fullstack | ML/AI | Backend | Data Science,MTO_EXTENSION,true
 Dgraph Cloud,,Database,Fullstack | ML/AI | Backend | Data Science,MTO_EXTENSION,true
@@ -443,6 +504,7 @@ EC2,,,,MARKET_EXTENSION,true
 ECS,,,,MARKET_EXTENSION,true
 ECharts,,Service | Library,Frontend,MTO_EXTENSION,true
 EDR,,,,MARKET_EXTENSION,true
+EIGRP,Networking,,,MARKET_EXTENSION,true
 EJML,,Library,Data Science,MTO_EXTENSION,true
 ELK Stack,,Tool,DevOps,MTO_EXTENSION,true
 ELT,,,,MARKET_EXTENSION,true
@@ -450,7 +512,9 @@ EMC Documentum xDB,,Database,Backend,MTO_EXTENSION,true
 EQL (Event Query Language),,QueryLanguage,,MTO_EXTENSION,true
 ERP,Enterprise Systems,,,ACTIVE_INTERNAL,true
 ESLint,,Tool | Library,,REVIEW_REQUIRED,false
+ESXi,Virtualization,Enterprise technology,,MARKET_EXTENSION,true
 ETL,Data Analytics,,,ACTIVE_INTERNAL,true
+EVPN,Networking,,,MARKET_EXTENSION,true
 EasyCaching,,Library,Backend,MTO_EXTENSION,true
 EasyNetQ,,Library,Backend,MTO_EXTENSION,true
 Echo,,Framework,Backend,REVIEW_REQUIRED,false
@@ -476,10 +540,12 @@ Elixir,,ProgrammingLanguage,Backend,MTO_EXTENSION,true
 Elixir Explorer,,Library,Data Science,MTO_EXTENSION,true
 Elm,,ProgrammingLanguage | Framework,Frontend,MTO_EXTENSION,true
 Embark,,Framework,Backend,MTO_EXTENSION,true
+Embeddings,AI and Machine Learning,,,ACTIVE_INTERNAL,true
 Ember.js,,Framework,Frontend,MTO_EXTENSION,true
 Emotion,,Library,Frontend,MTO_EXTENSION,true
 Encog,,Library,ML/AI,MTO_EXTENSION,true
 Encryption,Cybersecurity,,,ACTIVE_INTERNAL,true
+Endpoint Security,Cybersecurity,,,MARKET_EXTENSION,true
 EnterpriseDB Postgres Advanced Server,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Entity Framework Core,,Library,Backend,MTO_EXTENSION,true
 Enzyme,,Library,Frontend,MTO_EXTENSION,true
@@ -497,9 +563,11 @@ Exasol Cloud,,Database,Data Engineering | Data Science,MTO_EXTENSION,true
 Excel,Data Analytics,,,ACTIVE_INTERNAL,true
 Excel Power Pivot,,Database,Desktop | Data Science,MTO_EXTENSION,true
 ExoPlayer,,Library,Mobile,MTO_EXTENSION,true
+Exploratory Testing,Testing and QA,,,ACTIVE_INTERNAL,true
 Express.js,Backend Development,,,ACTIVE_INTERNAL,true
 Ext JS,,Framework,Frontend,MTO_EXTENSION,true
 F#,,ProgrammingLanguage,Backend | Data Engineering | ML/AI,MTO_EXTENSION,true
+F5 BIG-IP,Networking,,,ACTIVE_INTERNAL,true
 FAISS,,Database | Library,Data Science | ML/AI,MTO_EXTENSION,true
 FBX,,MarkupLanguage,,MTO_EXTENSION,true
 FFImageLoading,,Library,Frontend,MTO_EXTENSION,true
@@ -562,7 +630,9 @@ Fractal,,Library,Frontend,MTO_EXTENSION,true
 Framer Motion,,Library,Frontend,MTO_EXTENSION,true
 Framework7,,Framework,Mobile,MTO_EXTENSION,true
 FreeMarker,,Library,Fullstack,MTO_EXTENSION,true
+Freshservice,Enterprise Systems,,,MARKET_EXTENSION,true
 Frisby.js,,Library,QA/Testing,MTO_EXTENSION,true
+Front-End Development,Frontend Development,,,ACTIVE_INTERNAL,true
 FuelPHP,,Framework,Backend,MTO_EXTENSION,true
 Fused Location Provider,,Library,Mobile,MTO_EXTENSION,true
 Fyne,,Library,Mobile,MTO_EXTENSION,true
@@ -650,6 +720,7 @@ H2O-3,,Library,Data Science | ML/AI,MTO_EXTENSION,true
 HAML,,MarkupLanguage,,MTO_EXTENSION,true
 HCL,,MarkupLanguage,,MTO_EXTENSION,true
 HIPAA Compliance,,Skill,Cybersecurity,MTO_EXTENSION,true
+HRIS,Enterprise Systems,,,MARKET_EXTENSION,true
 HSQLDB,,Database,Desktop | Backend,MTO_EXTENSION,true
 HTML,Frontend Development,,,ACTIVE_INTERNAL,true
 HTTP,Networking,,,ACTIVE_INTERNAL,true
@@ -662,6 +733,7 @@ Hanami,,Framework,Backend,MTO_EXTENSION,true
 Hangfire,,Library,Backend,MTO_EXTENSION,true
 Hapi.js,,Framework,Backend,MTO_EXTENSION,true
 Hardhat,,Framework,Backend,MTO_EXTENSION,true
+Hardware Troubleshooting,DevOps and Tools,,,MARKET_EXTENSION,true
 Harness,,Service | Tool,DevOps,REVIEW_REQUIRED,false
 HarperDB Cloud,,Database,Fullstack | Backend | Mobile,MTO_EXTENSION,true
 Haskell,,ProgrammingLanguage,Backend | Data Engineering | ML/AI,MTO_EXTENSION,true
@@ -677,25 +749,33 @@ HikariCP,,Library,Backend,MTO_EXTENSION,true
 HiveQL (Hive Query Language),,QueryLanguage,,MTO_EXTENSION,true
 Hoppscotch,,Tool,Backend,MTO_EXTENSION,true
 Hotjar,,Service | Library,QA/Testing,MTO_EXTENSION,true
+Huawei Cloud,Cloud Computing,,,MARKET_EXTENSION,true
 Huawei Cloud GaussDB,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Huey,,Library,Backend,MTO_EXTENSION,true
 Hugging Face Transformers,,Service | Tool | Library,ML/AI,MTO_EXTENSION,true
 Hunt Framework,,Framework,Backend,MTO_EXTENSION,true
+Hyper-Converged Infrastructure,Cloud Computing,,,ACTIVE_INTERNAL,true
+Hyper-V,Virtualization,Enterprise technology,,MARKET_EXTENSION,true
 Hyperapp,,Framework,Frontend,MTO_EXTENSION,true
 Hyperopt,,Library,ML/AI,MTO_EXTENSION,true
 Hystrix,,Library,Backend,MTO_EXTENSION,true
 IAM,,,,MARKET_EXTENSION,true
 IBM Cloud Databases,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 IBM Cognos TM1,,Database,Data Engineering | Backend,MTO_EXTENSION,true
+IBM DataStage,Data Engineering,Enterprise technology,,MARKET_EXTENSION,true
 IBM Db2,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 IBM Db2 on Cloud,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 IBM HTTP Server,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 IBM Mainframe Systems,,Framework,Backend,MTO_EXTENSION,true
+IBM WebSphere,Application Server,Enterprise technology,,MARKET_EXTENSION,true
 IBM iSeries Backend Development,,Framework,Backend,MTO_EXTENSION,true
 ICMP,,Protocol,,MTO_EXTENSION,true
+IDoc,Enterprise Systems,Enterprise technology,,MARKET_EXTENSION,true
+IEC 62443,Cybersecurity,,,MARKET_EXTENSION,true
 IGES,,MarkupLanguage,,MTO_EXTENSION,true
 IMAP,,Protocol,,MTO_EXTENSION,true
 INI,,MarkupLanguage,,MTO_EXTENSION,true
+ISO 27001,Cybersecurity,,,MARKET_EXTENSION,true
 ITIL,,,,MARKET_EXTENSION,true
 ITSM,,,,MARKET_EXTENSION,true
 Iced,,Library,Mobile,MTO_EXTENSION,true
@@ -705,12 +785,15 @@ Images.jl,,Library,ML/AI,MTO_EXTENSION,true
 Immer,,Library,Frontend,MTO_EXTENSION,true
 Immutable.js,,Library,Frontend,MTO_EXTENSION,true
 InVision,,Service | Tool,Frontend,MTO_EXTENSION,true
+Incident Management,DevOps and Tools,,,MARKET_EXTENSION,true
+Incident Response,Cybersecurity,,,ACTIVE_INTERNAL,true
 Inferno,,Framework,Frontend,MTO_EXTENSION,true
 Infinispan,,Library,Backend,MTO_EXTENSION,true
 InfluxDB,,Service | Database,Backend | DevOps | IoT | Data Engineering,MTO_EXTENSION,true
 InfluxDB Cloud,,Database,IoT | DevOps | Data Engineering | Backend,MTO_EXTENSION,true
 InfluxQL (InfluxDB),,QueryLanguage,,MTO_EXTENSION,true
 Infor,Enterprise Systems,,,ACTIVE_INTERNAL,true
+Infor LN,Enterprise Systems,,,MARKET_EXTENSION,true
 Informatica,,Service | Tool,Data Science,MTO_EXTENSION,true
 Information Retrieval,,,,ACTIVE_INTERNAL,true
 Information Systems,,,,ACTIVE_INTERNAL,true
@@ -723,6 +806,7 @@ Integration Testing,Testing and QA,,,ACTIVE_INTERNAL,true
 InterBase,,Database,Backend,MTO_EXTENSION,true
 InterSystems IRIS Cloud,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Intern,,Library,QA/Testing,REVIEW_REQUIRED,false
+Intrusion Detection System,Cybersecurity,,,MARKET_EXTENSION,true
 Ionic,,Framework,Mobile | Frontend,MTO_EXTENSION,true
 Ionic Studio,,Tool,Mobile,MTO_EXTENSION,true
 Iris,,Framework,Backend,MTO_EXTENSION,true
@@ -751,6 +835,7 @@ JUnit,,Tool | Library,Backend | QA/Testing,MTO_EXTENSION,true
 JWT Authentication,Backend Development,,,ACTIVE_INTERNAL,true
 Jadex,,Library,ML/AI,MTO_EXTENSION,true
 Jakarta EE,,Framework,Backend,MTO_EXTENSION,true
+Jamf,DevOps and Tools,,,MARKET_EXTENSION,true
 JanusGraph,,Database,Networking | ML/AI | Backend | Data Science,MTO_EXTENSION,true
 Jasmine,,Library,QA/Testing,MTO_EXTENSION,true
 Jason,,Library,ML/AI,MTO_EXTENSION,true
@@ -798,6 +883,7 @@ Kestrel,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 Keycloak,,Tool,,MTO_EXTENSION,true
 KeystoneJS,,Framework,Fullstack | Frontend,MTO_EXTENSION,true
 Kingfisher,,Library,Frontend,MTO_EXTENSION,true
+Kintone,Enterprise Systems,,,ACTIVE_INTERNAL,true
 Kivy,,Framework,Mobile,MTO_EXTENSION,true
 Knowledge Management,,,,ACTIVE_INTERNAL,true
 Koa.js,,Framework,Backend,MTO_EXTENSION,true
@@ -847,6 +933,7 @@ LiveCharts,,Library,Frontend,MTO_EXTENSION,true
 LiveScript,,ProgrammingLanguage,Frontend,MTO_EXTENSION,true
 LlamaIndex,,Service | Tool | Library,ML/AI,MTO_EXTENSION,true
 LoRA,,Tool,ML/AI,MTO_EXTENSION,true
+Load Balancing,Networking,,,ACTIVE_INTERNAL,true
 LoadRunner,,Tool,QA/Testing,MTO_EXTENSION,true
 Loadable Components,,Library,Frontend,MTO_EXTENSION,true
 LocalForage,,Library,Mobile,MTO_EXTENSION,true
@@ -866,6 +953,7 @@ MDBootstrap,,Library,Frontend,MTO_EXTENSION,true
 MDX (Multidimensional Expressions),,QueryLanguage,,MTO_EXTENSION,true
 MEAN.js,,Framework,Fullstack | Frontend,MTO_EXTENSION,true
 MFA,,,,MARKET_EXTENSION,true
+MITRE ATT&CK,Cybersecurity,,,MARKET_EXTENSION,true
 ML.NET,,Library,Data Science,MTO_EXTENSION,true
 MLJ.jl,,Library,ML/AI,MTO_EXTENSION,true
 MLRun,,Tool,MLOps,MTO_EXTENSION,true
@@ -883,6 +971,7 @@ MahApps.Metro,,Library,Frontend,MTO_EXTENSION,true
 MailCore,,Library,Backend,MTO_EXTENSION,true
 MailHog,,Tool,Backend,MTO_EXTENSION,true
 MailKit,,Library,Backend,MTO_EXTENSION,true
+ManageEngine,DevOps and Tools,,,MARKET_EXTENSION,true
 Manufacturing Execution System,Enterprise Systems,,,ACTIVE_INTERNAL,true
 MapInfo,,Tool,Data Science,MTO_EXTENSION,true
 MapStruct,,Library,Backend,MTO_EXTENSION,true
@@ -912,16 +1001,33 @@ Metaflow,,Tool,MLOps,MTO_EXTENSION,true
 Meteor.js,,Framework,Backend | Frontend | Fullstack,MTO_EXTENSION,true
 Meyda,,Library,ML/AI,MTO_EXTENSION,true
 Micro,,Library,Fullstack | Frontend,REVIEW_REQUIRED,false
+Microcontrollers,Embedded Systems,Other technical,,MARKET_EXTENSION,true
 Microdata,,MarkupLanguage,,MTO_EXTENSION,true
 Micrometer,,Library,DevOps,MTO_EXTENSION,true
 Micronaut,,Framework,Backend,MTO_EXTENSION,true
 Microservices,Backend Development,,,ACTIVE_INTERNAL,true
+Microsoft 365,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
+Microsoft Access,Database,Database,,MARKET_EXTENSION,true
 Microsoft Bot Framework,,Tool,ML/AI,MTO_EXTENSION,true
+Microsoft Copilot,Enterprise Systems,,,MARKET_EXTENSION,true
+Microsoft Copilot Studio,Enterprise Systems,,,MARKET_EXTENSION,true
+Microsoft Defender,Cybersecurity,,,MARKET_EXTENSION,true
 Microsoft Dynamics,Enterprise Systems,,,ACTIVE_INTERNAL,true
+Microsoft Dynamics AX,Enterprise Systems,,,MARKET_EXTENSION,true
+Microsoft Entra ID,Security,Cloud platform,,MARKET_EXTENSION,true
+Microsoft Exchange,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
 Microsoft IIS,,Webserver,Backend | DevOps,MTO_EXTENSION,true
+Microsoft Intune,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
+Microsoft Office,Software,Enterprise technology,,MARKET_EXTENSION,true
+Microsoft Outlook,Office Suite,Other technical,,MARKET_EXTENSION,true
+Microsoft Project,Productivity,Enterprise technology,,MARKET_EXTENSION,true
+Microsoft Purview,Cybersecurity,,,MARKET_EXTENSION,true
 Microsoft SQL Server,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Microsoft SQL Server Analysis Services (SSAS),,Database,Data Engineering | Backend | Data Science,MTO_EXTENSION,true
 Microsoft SQL Server Analysis Services (Tabular Mode),,Database,Data Engineering | Backend | Data Science,MTO_EXTENSION,true
+Microsoft Sentinel,Cloud Platform,Cloud platform,,MARKET_EXTENSION,true
+Microsoft Visio,Productivity,Enterprise technology,,MARKET_EXTENSION,true
+Microsoft Word,Developer Tool,Developer tool,,MARKET_EXTENSION,true
 Microsoft.AppCenter.Analytics,,Library,Mobile,MTO_EXTENSION,true
 Microsoft.Data.SqlClient,,Library,Backend,MTO_EXTENSION,true
 Microsoft.Spark,,Library,Data Science,MTO_EXTENSION,true
@@ -940,6 +1046,7 @@ MobX DevTools,,Tool,Frontend,MTO_EXTENSION,true
 Mobile App Development,Mobile Development,,,ACTIVE_INTERNAL,true
 Mobile Development,,,,ACTIVE_INTERNAL,true
 Mobile Device Management,,,,MARKET_EXTENSION,true
+Mobile Testing,Testing and QA,,,ACTIVE_INTERNAL,true
 MockWebServer,,Library,Mobile,MTO_EXTENSION,true
 Mockery,,Library,Backend,MTO_EXTENSION,true
 Mockito,,Library,Backend | QA/Testing,MTO_EXTENSION,true
@@ -961,6 +1068,7 @@ Moshi,,Library,Mobile,MTO_EXTENSION,true
 MotionKit,,Library,Mobile,MTO_EXTENSION,true
 Moya,,Library,Backend,MTO_EXTENSION,true
 MudBlazor,,Library,Frontend,MTO_EXTENSION,true
+Murex,Enterprise Systems,,,MARKET_EXTENSION,true
 MusicXML,,MarkupLanguage,,MTO_EXTENSION,true
 MyBatis,,Library,Backend,MTO_EXTENSION,true
 MySQL,Database,,,ACTIVE_INTERNAL,true
@@ -1000,9 +1108,12 @@ NetSuite,Enterprise Systems,,,ACTIVE_INTERNAL,true
 NetTopologySuite,,Library,Data Science,MTO_EXTENSION,true
 Netflix Eureka,,Framework,Backend,MTO_EXTENSION,true
 Netflix Fenzo,,Library,DevOps,MTO_EXTENSION,true
+Netskope,Cybersecurity,,,MARKET_EXTENSION,true
 Network Link Conditioner,,Tool,Mobile,MTO_EXTENSION,true
+Network Monitoring,Networking,,,ACTIVE_INTERNAL,true
 Network Profiler,,Library,Mobile,MTO_EXTENSION,true
 Network Security,Cybersecurity,,,ACTIVE_INTERNAL,true
+Network Troubleshooting,Networking,,,MARKET_EXTENSION,true
 Networking,,,,ACTIVE_INTERNAL,true
 New Relic,,Service | Tool,DevOps,MTO_EXTENSION,true
 Newman,,Library,QA/Testing,MTO_EXTENSION,true
@@ -1026,6 +1137,7 @@ NumJS,,Library,ML/AI,MTO_EXTENSION,true
 NumPy,Data Analytics,,,ACTIVE_INTERNAL,true
 NuoDB,,Database,Backend,MTO_EXTENSION,true
 NuoDB Cloud,,Database,Backend,MTO_EXTENSION,true
+Nutanix,Cloud Computing,,,MARKET_EXTENSION,true
 Nuxt.js,,Framework,Frontend | Fullstack,MTO_EXTENSION,true
 Nx,,Library,Data Science,REVIEW_REQUIRED,false
 OAuth,Backend Development,,,ACTIVE_INTERNAL,true
@@ -1034,6 +1146,7 @@ OHHTTPStubs,,Library,Backend | Mobile,MTO_EXTENSION,true
 ONNX,,Service | Tool | Library,ML/AI,MTO_EXTENSION,true
 ONNX Runtime Java,,Library,MLOps | ML/AI,MTO_EXTENSION,true
 ONNX.js,,Library,ML/AI,MTO_EXTENSION,true
+OPC UA,Domain knowledge,Protocol or standard,,MARKET_EXTENSION,true
 OPML,,MarkupLanguage,,MTO_EXTENSION,true
 OQL (Object Query Language),,QueryLanguage,,MTO_EXTENSION,true
 OSPF,,,,MARKET_EXTENSION,true
@@ -1045,6 +1158,7 @@ ObjectBox,,Library,Mobile,MTO_EXTENSION,true
 ObjectDB,,Database,Backend,MTO_EXTENSION,true
 Objection.js,,Library,Backend,MTO_EXTENSION,true
 Objective-C,,ProgrammingLanguage,Mobile | Desktop | Game Development,MTO_EXTENSION,true
+Observability,DevOps and Tools,,,ACTIVE_INTERNAL,true
 OceanBase Cloud,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 Octave,,ProgrammingLanguage,Data Engineering | Data Science | ML/AI,MTO_EXTENSION,true
 Octokit.net,,Library,DevOps,MTO_EXTENSION,true
@@ -1058,6 +1172,7 @@ OneSignal React Native,,Library,Mobile,MTO_EXTENSION,true
 Onsen UI,,Framework | Library,Mobile | Frontend,MTO_EXTENSION,true
 Ontotext GraphDB,,Database,Data Science,MTO_EXTENSION,true
 Opal,,Library,Fullstack,MTO_EXTENSION,true
+Open Policy Agent,DevOps,Enterprise technology,,MARKET_EXTENSION,true
 OpenAI API,,Service | Tool,ML/AI,MTO_EXTENSION,true
 OpenAI Evals,,Library,ML/AI,MTO_EXTENSION,true
 OpenAI Java SDK,,Library,ML/AI,MTO_EXTENSION,true
@@ -1065,6 +1180,7 @@ OpenAI Node.js,,Library,ML/AI,MTO_EXTENSION,true
 OpenCL,,ProgrammingLanguage,Systems Programming | ML/AI,MTO_EXTENSION,true
 OpenCV,AI and Machine Learning,,,ACTIVE_INTERNAL,true
 OpenCypher,,QueryLanguage,,MTO_EXTENSION,true
+OpenID Connect,Protocol or Standard,Protocol or standard,,MARKET_EXTENSION,true
 OpenLink Virtuoso,,Database,Backend | Data Science,MTO_EXTENSION,true
 OpenLiteSpeed,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 OpenPrompt,,Tool,ML/AI,MTO_EXTENSION,true
@@ -1113,11 +1229,13 @@ Page.js,,Library,Frontend,MTO_EXTENSION,true
 PagerDuty,,Tool,DevOps,MTO_EXTENSION,true
 PagerDuty Java Client,,Library,DevOps,MTO_EXTENSION,true
 PagerDutySharp,,Library,DevOps,MTO_EXTENSION,true
+Palo Alto Networks,Cybersecurity,,,MARKET_EXTENSION,true
 Pandas,Data Analytics,,,ACTIVE_INTERNAL,true
 Parcel,,Tool,,REVIEW_REQUIRED,false
 PartiQL,,QueryLanguage,,MTO_EXTENSION,true
 Pascal,,ProgrammingLanguage,Backend | Desktop,MTO_EXTENSION,true
 Paste,,Library,Backend,MTO_EXTENSION,true
+Patch Management,DevOps and Tools,,,ACTIVE_INTERNAL,true
 Paw,,Tool,Backend,MTO_EXTENSION,true
 PayPal Mobile SDK,,Library,Mobile,MTO_EXTENSION,true
 Pedestal,,Framework,Backend,MTO_EXTENSION,true
@@ -1164,9 +1282,13 @@ PostgreSQL JDBC Driver,,Library,Backend,MTO_EXTENSION,true
 PostgreSQL SQL,,QueryLanguage,,MTO_EXTENSION,true
 Postman,Testing and QA,,,ACTIVE_INTERNAL,true
 PouchDB,,Library,Mobile,MTO_EXTENSION,true
+Power Apps,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
+Power Automate,Developer Tool,Developer tool,,MARKET_EXTENSION,true
 Power BI,Data Analytics,,,ACTIVE_INTERNAL,true
 Power BI Desktop (on-premises version),,Database,Desktop | Data Science,MTO_EXTENSION,true
+Power Platform,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
 PowerMock,,Library,QA/Testing,MTO_EXTENSION,true
+PowerPoint,Productivity,Enterprise technology,,MARKET_EXTENSION,true
 PowerShell,Programming Language,,,ACTIVE_INTERNAL,true
 Preact,,Framework,Frontend,MTO_EXTENSION,true
 Prefect,,Tool,Data Science,MTO_EXTENSION,true
@@ -1174,6 +1296,7 @@ PrimeNG,,Library,Frontend,MTO_EXTENSION,true
 PrimeReact,,Library,Frontend,MTO_EXTENSION,true
 PrimeVue,,Library,Frontend,MTO_EXTENSION,true
 Primer CSS,,Library,Frontend,MTO_EXTENSION,true
+Privileged Access Management,Identity Management,Other technical,,MARKET_EXTENSION,true
 Problem Solving,Soft Skill,,,ACTIVE_INTERNAL,true
 Programming,,,,ACTIVE_INTERNAL,true
 Project Management,Soft Skill,,,ACTIVE_INTERNAL,true
@@ -1188,6 +1311,7 @@ PromptLayer,,Tool | Library,ML/AI,MTO_EXTENSION,true
 Prophet,,Library,ML/AI,MTO_EXTENSION,true
 Protobuf,,Library | MarkupLanguage,,REVIEW_REQUIRED,false
 Prototyping,UI and UX,,,ACTIVE_INTERNAL,true
+Public Key Infrastructure,Domain knowledge,Technical method,,MARKET_EXTENSION,true
 Pulumi,,Service | Tool | Library,DevOps,MTO_EXTENSION,true
 Pulumi.net,,Library,DevOps,MTO_EXTENSION,true
 Puma,,Webserver,Backend | DevOps,MTO_EXTENSION,true
@@ -1195,6 +1319,7 @@ Puppet,,Tool,DevOps,MTO_EXTENSION,true
 Puppeteer,,Tool,Frontend,MTO_EXTENSION,true
 Puppeteer.js,,Library,Frontend | QA/Testing,MTO_EXTENSION,true
 PuppeteerSharp,,Library,QA/Testing,MTO_EXTENSION,true
+Pure Storage,Cloud Computing,,,MARKET_EXTENSION,true
 Pure.css,,Library,Frontend,MTO_EXTENSION,true
 PureScript,,ProgrammingLanguage,Frontend,MTO_EXTENSION,true
 Pushy,,Library,Mobile,MTO_EXTENSION,true
@@ -1217,7 +1342,9 @@ QLoRA,,Tool,ML/AI,MTO_EXTENSION,true
 QUIC,,Protocol,,MTO_EXTENSION,true
 QUnit,,Library,QA/Testing,MTO_EXTENSION,true
 Qdrant,,Service | Database,Data Science | Backend | ML/AI,MTO_EXTENSION,true
+Qlik Sense,Data Analytics,Enterprise technology,,MARKET_EXTENSION,true
 Qt for Mobile,,Framework,Mobile,MTO_EXTENSION,true
+Qualys,Cybersecurity,,,MARKET_EXTENSION,true
 Quarkus,,Framework,Backend,MTO_EXTENSION,true
 Quartz Scheduler,,Library,Backend,MTO_EXTENSION,true
 Quartz.NET,,Library,Backend,MTO_EXTENSION,true
@@ -1238,10 +1365,12 @@ RDFa,,MarkupLanguage,,MTO_EXTENSION,true
 RDFox,,,ML/AI | Data Science,MTO_EXTENSION,true
 RDQL (RDF Data Query Language),,QueryLanguage,,MTO_EXTENSION,true
 REST API,Backend Development,,,ACTIVE_INTERNAL,true
-REST-assured,,Library,Backend | QA/Testing,MTO_EXTENSION,true
+REST Assured,Testing and QA,Library,,MARKET_EXTENSION,true
 RGeo,,Library,Data Science,MTO_EXTENSION,true
 RHEL,,,,MARKET_EXTENSION,true
 RLlib,,Tool,ML/AI,MTO_EXTENSION,true
+ROS,Robotics,Framework,,MARKET_EXTENSION,true
+ROS 2,Robotics Framework,Framework,,MARKET_EXTENSION,true
 RPA,,,,MARKET_EXTENSION,true
 RPG,,ProgrammingLanguage,Backend,MTO_EXTENSION,true
 RQL (RDF Query Language),,QueryLanguage,,MTO_EXTENSION,true
@@ -1250,6 +1379,7 @@ RSpec,,Library,QA/Testing,MTO_EXTENSION,true
 RStudio,,Tool,Data Science,MTO_EXTENSION,true
 RSyntaxTextArea,,Library,Frontend,MTO_EXTENSION,true
 RTMP,,Protocol,,MTO_EXTENSION,true
+RTOS,Operating System,Operating system,,MARKET_EXTENSION,true
 RTSP,,Protocol,,MTO_EXTENSION,true
 RabbitMQ,,Service | Tool | Library,Backend,MTO_EXTENSION,true
 Rack,,Library,Backend,REVIEW_REQUIRED,false
@@ -1310,6 +1440,7 @@ RealmSwift,,Library,Mobile,MTO_EXTENSION,true
 ReasonML,,ProgrammingLanguage,Frontend,MTO_EXTENSION,true
 Recharts,,Service | Library,Frontend,MTO_EXTENSION,true
 Recoil,,Library,Frontend,MTO_EXTENSION,true
+Red Hat Virtualization,Cloud Computing,,,ACTIVE_INTERNAL,true
 Redis,Database,,,ACTIVE_INTERNAL,true
 Redis (with RediSearch module),,Database,Data Science | Backend | ML/AI,MTO_EXTENSION,true
 Redis Enterprise Cloud,,Service | Database,DevOps | Backend,MTO_EXTENSION,true
@@ -1339,12 +1470,14 @@ Revel,,Framework,Backend,MTO_EXTENSION,true
 Ring,,ProgrammingLanguage,Backend,MTO_EXTENSION,true
 Ring Framework,,Framework,Backend,MTO_EXTENSION,true
 Riot.js,,Framework,Frontend,MTO_EXTENSION,true
+Risk Assessment,Cybersecurity,,,MARKET_EXTENSION,true
 Robot Framework,,Tool,QA/Testing,MTO_EXTENSION,true
 Robotium,,Tool,Mobile,MTO_EXTENSION,true
 Rocket,,Framework,Backend,MTO_EXTENSION,true
 Rockset,,Database,Data Engineering | Data Science,MTO_EXTENSION,true
 Roff,,MarkupLanguage,,MTO_EXTENSION,true
 Room Persistence Library,,Library,Mobile,MTO_EXTENSION,true
+Routing,Networking,,,MARKET_EXTENSION,true
 Rubix ML,,Library,ML/AI,MTO_EXTENSION,true
 Ruby,Programming Language,,,ACTIVE_INTERNAL,true
 Ruby Mail,,Library,Backend,MTO_EXTENSION,true
@@ -1358,10 +1491,13 @@ RxAndroid,,Library,Mobile,MTO_EXTENSION,true
 RxJS,,Library,Frontend,MTO_EXTENSION,true
 SAN,,,,MARKET_EXTENSION,true
 SAP,Enterprise Systems,,,ACTIVE_INTERNAL,true
+SAP Ariba,Enterprise Systems,Enterprise technology,,MARKET_EXTENSION,true
 SAP Basis,Enterprise Systems,,,ACTIVE_INTERNAL,true
 SAP Business Warehouse (SAP BW),,Database,Data Engineering | Backend,MTO_EXTENSION,true
+SAP Concur,Enterprise Systems,,,MARKET_EXTENSION,true
 SAP Data Warehouse Cloud,,Database,Data Engineering | Data Science,MTO_EXTENSION,true
 SAP FICO,Enterprise Systems,,,ACTIVE_INTERNAL,true
+SAP Fiori,Enterprise Systems,Framework,,MARKET_EXTENSION,true
 SAP HANA,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 SAP HANA Cloud,,Database,,MTO_EXTENSION,true
 SAP HANA Graph,,Database,ML/AI | Backend | Data Science,MTO_EXTENSION,true
@@ -1370,13 +1506,16 @@ SAP NetWeaver,,Framework,Backend,MTO_EXTENSION,true
 SAP PP,Enterprise Systems,,,ACTIVE_INTERNAL,true
 SAP S/4HANA,Enterprise Systems,,,ACTIVE_INTERNAL,true
 SAP SD,Enterprise Systems,,,ACTIVE_INTERNAL,true
+SAP Solution Manager,Enterprise Systems,,,MARKET_EXTENSION,true
 SAP SuccessFactors,Enterprise Systems,,,ACTIVE_INTERNAL,true
 SAS,,ProgrammingLanguage | Tool,Data Science | ML/AI | Data Engineering,MTO_EXTENSION,true
 SCADA,,,,MARKET_EXTENSION,true
 SCCM,,,,MARKET_EXTENSION,true
 SCTP,,Protocol,,MTO_EXTENSION,true
+SD-WAN,Networking,,,MARKET_EXTENSION,true
 SDK,,,,MARKET_EXTENSION,true
 SDN,,,,REVIEW_REQUIRED,false
+SECS/GEM,Enterprise Systems,,,MARKET_EXTENSION,true
 SEO,,,,MARKET_EXTENSION,true
 SFTP,,Protocol,,MTO_EXTENSION,true
 SGML,,MarkupLanguage,,MTO_EXTENSION,true
@@ -1387,6 +1526,8 @@ SMIL,,MarkupLanguage,,MTO_EXTENSION,true
 SMTP,,Protocol,,MTO_EXTENSION,true
 SNMP,,Protocol,,MTO_EXTENSION,true
 SOAP,,Protocol,,MTO_EXTENSION,true
+SOAR,Cybersecurity,,,MARKET_EXTENSION,true
+SOC 2,Cybersecurity,,,MARKET_EXTENSION,true
 SOLID,,,,MARKET_EXTENSION,true
 SPARQL,,QueryLanguage,,MTO_EXTENSION,true
 SPIN (SPARQL Inferencing Notation),,QueryLanguage,,MTO_EXTENSION,true
@@ -1403,15 +1544,18 @@ SRE,,,,MARKET_EXTENSION,true
 SSH,,Protocol,,MTO_EXTENSION,true
 SSL,,,,MARKET_EXTENSION,true
 SSO,,,,MARKET_EXTENSION,true
+SSRS,Data Analytics,,,MARKET_EXTENSION,true
 STEP,,MarkupLanguage,,REVIEW_REQUIRED,false
 SVG,,MarkupLanguage,,MTO_EXTENSION,true
 SWR,,Library,Frontend,MTO_EXTENSION,true
 SWT,,Library,Frontend,MTO_EXTENSION,true
+SaaS,Enterprise technology,Enterprise technology,,MARKET_EXTENSION,true
 Sage,Enterprise Systems,,,ACTIVE_INTERNAL,true
 Sails.js,,Framework,Backend | Frontend | Fullstack,MTO_EXTENSION,true
 Salesforce Apex,,ProgrammingLanguage | Framework,Backend,MTO_EXTENSION,true
 SaltStack,,Tool | Library,DevOps,MTO_EXTENSION,true
 SampledSignals.jl,,Library,ML/AI,MTO_EXTENSION,true
+Sangfor,Cloud Computing,,,MARKET_EXTENSION,true
 Sanic,,Framework,Backend,MTO_EXTENSION,true
 Sass,,Library | MarkupLanguage,Frontend,MTO_EXTENSION,true
 Sauce Labs,,Tool | Library,QA/Testing | Frontend,MTO_EXTENSION,true
@@ -1443,16 +1587,20 @@ Sencha Touch,,Framework,Mobile,MTO_EXTENSION,true
 SendGrid,,Service | Library,Backend,MTO_EXTENSION,true
 Sensor Kinetics Pro,,Tool,Mobile,MTO_EXTENSION,true
 Sentence Transformers,,Library,ML/AI,MTO_EXTENSION,true
+SentinelOne,Cybersecurity,,,MARKET_EXTENSION,true
 Sentry,,Library,DevOps,MTO_EXTENSION,true
 Sequel,,Library,Backend,MTO_EXTENSION,true
 Sequel Pro,,Tool,Backend,MTO_EXTENSION,true
 Sequelize,,Library,Backend,MTO_EXTENSION,true
 Serenity BDD,,Library,QA/Testing,MTO_EXTENSION,true
 Serverless Framework,,Library,DevOps,MTO_EXTENSION,true
+Service-Oriented Architecture,Software Architecture,Technical method,,MARKET_EXTENSION,true
 ServiceNow,Enterprise Systems,,,ACTIVE_INTERNAL,true
 ServiceStack,,Framework,Backend,MTO_EXTENSION,true
 ServiceStack.OrmLite,,Library,Backend,MTO_EXTENSION,true
+SharePoint,Enterprise Technology,Enterprise technology,,MARKET_EXTENSION,true
 Shelf,,Framework,Backend,MTO_EXTENSION,true
+Shell Scripting,Programming Language,Programming language,,MARKET_EXTENSION,true
 Shiny,,Library,Mobile,MTO_EXTENSION,true
 Shipit,,Library,DevOps,MTO_EXTENSION,true
 Sidekiq,,Library,Backend,MTO_EXTENSION,true
@@ -1464,6 +1612,7 @@ SingleStore Managed Service,,Database,Data Engineering | Backend,MTO_EXTENSION,t
 Sketch,,Service | Tool,Frontend,MTO_EXTENSION,true
 Slim,,Framework,Backend,MTO_EXTENSION,true
 Smalltalk,,ProgrammingLanguage,Backend,MTO_EXTENSION,true
+Smartsheet,DevOps and Tools,,,MARKET_EXTENSION,true
 Smile,,Library,Data Science | ML/AI,MTO_EXTENSION,true
 SmokeTest,,Library,QA/Testing,MTO_EXTENSION,true
 Snap,,Framework,Backend,MTO_EXTENSION,true
@@ -1473,11 +1622,15 @@ Snowflake,,Service | Database,Data Science | Data Engineering,MTO_EXTENSION,true
 Snyk,,Service | Library,QA/Testing,MTO_EXTENSION,true
 SoQL (Socrata Query Language),,QueryLanguage,,MTO_EXTENSION,true
 SoapUI,,Tool,QA/Testing,MTO_EXTENSION,true
+Software Architecture,Software Engineering,,,MARKET_EXTENSION,true
 Software Development Life Cycle,Software Engineering,,,ACTIVE_INTERNAL,true
 Software Testing,Testing and QA,,,ACTIVE_INTERNAL,true
+SolarWinds,DevOps and Tools,,,MARKET_EXTENSION,true
 SolidJS,,Framework,Frontend,MTO_EXTENSION,true
 Solidity,,ProgrammingLanguage,Blockchain,MTO_EXTENSION,true
 SonarQube,,Service | Tool,DevOps,MTO_EXTENSION,true
+Sophos,Cybersecurity,,,MARKET_EXTENSION,true
+Spanning Tree Protocol,Networking,Protocol or standard,,MARKET_EXTENSION,true
 SparkOptimizer,,Tool,Data Engineering,MTO_EXTENSION,true
 SpecFlow,,Library,QA/Testing,MTO_EXTENSION,true
 Spectre.css,,Library,Frontend,MTO_EXTENSION,true
@@ -1485,6 +1638,7 @@ Spinnaker,,Service | Tool | Library,DevOps,MTO_EXTENSION,true
 Splunk Observability,,Service | Tool,DevOps,MTO_EXTENSION,true
 Spock,,Framework,Backend,MTO_EXTENSION,true
 Spot.io,,Tool,DevOps,MTO_EXTENSION,true
+Spreadsheets,Spreadsheets,Other technical,,MARKET_EXTENSION,true
 Spring Boot,Backend Development,,,ACTIVE_INTERNAL,true
 Spring Boot Actuator,,Framework,Backend,MTO_EXTENSION,true
 Spring Cloud,,Framework,Backend,MTO_EXTENSION,true
@@ -1550,12 +1704,15 @@ Swing,,Library,Frontend,MTO_EXTENSION,true
 SwingX,,Library,Frontend,MTO_EXTENSION,true
 Sybase ASE,,Database,Backend,MTO_EXTENSION,true
 Sycamore,,Library,Frontend,MTO_EXTENSION,true
+Symantec,Cybersecurity,,,ACTIVE_INTERNAL,true
 Symfony,,Framework,Backend,MTO_EXTENSION,true
 Symfony Console,,Library,Backend,MTO_EXTENSION,true
 Synaptic,,Library,ML/AI,MTO_EXTENSION,true
 Syncfusion Essential JS 2,,Library,Frontend,MTO_EXTENSION,true
 Syncfusion Essential Studio for Xamarin,,Library,Mobile,MTO_EXTENSION,true
+System Architecture,Software Engineering,,,ACTIVE_INTERNAL,true
 System Design,Software Engineering,,,ACTIVE_INTERNAL,true
+System Integration,Enterprise Systems,,,MARKET_EXTENSION,true
 Systems Analysis,,,,ACTIVE_INTERNAL,true
 T-SQL,,QueryLanguage,,MTO_EXTENSION,true
 TCP,,Protocol,,MTO_EXTENSION,true
@@ -1578,6 +1735,7 @@ Tekton,,Tool,DevOps,MTO_EXTENSION,true
 Telerik UI for Xamarin,,Library,Mobile,MTO_EXTENSION,true
 Telnet,,Protocol,,MTO_EXTENSION,true
 Tenacity,,Library,Backend,MTO_EXTENSION,true
+Tencent Cloud,Cloud Computing,,,MARKET_EXTENSION,true
 Tencent Cloud Database Services,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 TensorBoard,,Tool,ML/AI,MTO_EXTENSION,true
 TensorFlow,AI and Machine Learning,,,ACTIVE_INTERNAL,true
@@ -1590,6 +1748,9 @@ Teradata,,Database,Data Engineering | Backend,MTO_EXTENSION,true
 TerminusDB Cloud,,Database,Backend | Data Science,MTO_EXTENSION,true
 Terraform,,Service | Tool | Library,DevOps,MTO_EXTENSION,true
 Test Automation,Testing and QA,,,ACTIVE_INTERNAL,true
+Test Case Design,Testing and QA,,,ACTIVE_INTERNAL,true
+Test Planning,Testing and QA,,,ACTIVE_INTERNAL,true
+Test-Driven Development,Software Engineering,Technical method,,MARKET_EXTENSION,true
 TestCafe,,Tool | Library,Frontend | QA/Testing,MTO_EXTENSION,true
 TestComplete,,Tool,QA/Testing,MTO_EXTENSION,true
 TestFX,,Library,Frontend,MTO_EXTENSION,true
@@ -1620,6 +1781,7 @@ Total.js,,Framework,Backend | Fullstack,MTO_EXTENSION,true
 Tower,,Tool,DevOps,REVIEW_REQUIRED,false
 Transitionals,,Library,Frontend,MTO_EXTENSION,true
 Travis CI,,Tool,DevOps,MTO_EXTENSION,true
+Trend Micro,Cybersecurity,,,MARKET_EXTENSION,true
 Tribuo,,Library,Data Science | ML/AI,MTO_EXTENSION,true
 Trident,,Library,Frontend,MTO_EXTENSION,true
 Truffle,,Framework,Backend,MTO_EXTENSION,true
@@ -1634,6 +1796,7 @@ UDP,,Protocol,,MTO_EXTENSION,true
 UI Automator,,Library,Mobile,MTO_EXTENSION,true
 UI Design,UI and UX,,,ACTIVE_INTERNAL,true
 UI Kitten,,Library,Mobile,MTO_EXTENSION,true
+UI Testing,Testing and QA,,,MARKET_EXTENSION,true
 UIkit,,Library,Frontend,MTO_EXTENSION,true
 URLNavigator,,Library,Frontend,MTO_EXTENSION,true
 UX Design,UI and UX,,,ACTIVE_INTERNAL,true
@@ -1644,6 +1807,7 @@ Unicorn,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 Unirest Java,,Library,Backend,MTO_EXTENSION,true
 Unit Testing,Testing and QA,,,ACTIVE_INTERNAL,true
 Unity,,Framework,Mobile,MTO_EXTENSION,true
+User-Centered Design,UI and UX,,,ACTIVE_INTERNAL,true
 UserTesting,,Tool,QA/Testing,MTO_EXTENSION,true
 VB.NET,,ProgrammingLanguage,Backend | Desktop,MTO_EXTENSION,true
 VBA,,,,MARKET_EXTENSION,true
@@ -1652,10 +1816,15 @@ VCard,,MarkupLanguage,,MTO_EXTENSION,true
 VHDL,,ProgrammingLanguage,Embedded Systems,MTO_EXTENSION,true
 VLAN,,,,MARKET_EXTENSION,true
 VLLM,,Tool,ML/AI,MTO_EXTENSION,true
+VMware NSX,Cloud Computing,,,MARKET_EXTENSION,true
+VMware vSAN,Cloud Computing,,,MARKET_EXTENSION,true
+VMware vSphere,Virtualization,Enterprise technology,,MARKET_EXTENSION,true
+VMware vSphere / ESXi,Virtualization,Enterprise technology,,MARKET_EXTENSION,true
 VPC,,,,MARKET_EXTENSION,true
 VPN,Networking,,,ACTIVE_INTERNAL,true
 VRML,,MarkupLanguage,,MTO_EXTENSION,true
 VWO,,Service | Library,QA/Testing,MTO_EXTENSION,true
+VXLAN,Networking,,,MARKET_EXTENSION,true
 Vaadin,,Framework,Frontend | Fullstack,MTO_EXTENSION,true
 Vaex,,Library,Data Science,MTO_EXTENSION,true
 Vala,,ProgrammingLanguage,Desktop,MTO_EXTENSION,true
@@ -1667,9 +1836,11 @@ Vant,,Library,Mobile,MTO_EXTENSION,true
 Vapor,,Framework,Backend,MTO_EXTENSION,true
 Vault,,Service | Tool | Library,DevOps,REVIEW_REQUIRED,false
 Vectara,,Database,ML/AI | Data Science,MTO_EXTENSION,true
+Veeam,DevOps and Tools,,,MARKET_EXTENSION,true
 Velocity.js,,Library,Frontend,MTO_EXTENSION,true
 Vercel AI SDK,,Library,ML/AI,MTO_EXTENSION,true
 Verilog,,ProgrammingLanguage,Embedded Systems,MTO_EXTENSION,true
+Veritas NetBackup,DevOps and Tools,,,MARKET_EXTENSION,true
 Versant Object Database,,Database,Backend,MTO_EXTENSION,true
 Version Control,Software Engineering,,,ACTIVE_INTERNAL,true
 Vert.x,,Framework,Backend,MTO_EXTENSION,true
@@ -1681,7 +1852,9 @@ VictorOps,,Tool,DevOps,MTO_EXTENSION,true
 Victory,,Library,Frontend,MTO_EXTENSION,true
 VideoIO.jl,,Library,ML/AI,MTO_EXTENSION,true
 ViewComponent,,Library,Frontend,MTO_EXTENSION,true
+Virtual Machines,Cloud Platform,Cloud platform,,MARKET_EXTENSION,true
 Visual Basic,,ProgrammingLanguage,Desktop,MTO_EXTENSION,true
+Visual FoxPro,Programming Language,Programming language,,MARKET_EXTENSION,true
 Visual Studio Code,,Tool,ML/AI,MTO_EXTENSION,true
 Visx,,Library,Frontend,MTO_EXTENSION,true
 Vite,Frontend Development,,,ACTIVE_INTERNAL,true
@@ -1710,8 +1883,10 @@ Warp webserver,,Webserver,Backend | DevOps,MTO_EXTENSION,true
 WatermelonDB,,Library,Mobile,MTO_EXTENSION,true
 Watermill,,Library,Backend,MTO_EXTENSION,true
 Weaviate,,Service | Database | Tool | Library,Data Science | Backend | ML/AI,MTO_EXTENSION,true
+Web API,Backend Development,Framework,,MARKET_EXTENSION,true
 Web Accessibility,Frontend Development,,,ACTIVE_INTERNAL,true
 WebDAV,,Protocol,,MTO_EXTENSION,true
+WebLogic,Enterprise technology,Enterprise technology,,MARKET_EXTENSION,true
 WebMock,,Library,Backend,MTO_EXTENSION,true
 WebPageTest,,Tool,Frontend,MTO_EXTENSION,true
 WebSharper,,Framework,Backend,MTO_EXTENSION,true
@@ -1725,12 +1900,17 @@ WhiteNoise,,Library,Backend,MTO_EXTENSION,true
 Whoosh,,Library,Backend,MTO_EXTENSION,true
 Wijmo,,Library,Frontend,MTO_EXTENSION,true
 Wikitext,,MarkupLanguage,,MTO_EXTENSION,true
+Windows,OS,Operating system,,MARKET_EXTENSION,true
+Windows Autopilot,DevOps and Tools,,,MARKET_EXTENSION,true
+Windows Server,OS,Operating system,,MARKET_EXTENSION,true
+Windows Server Administration,OS,Operating system,,MARKET_EXTENSION,true
 WireMock,,Tool | Library,Backend,MTO_EXTENSION,true
 Wireframing,UI and UX,,,ACTIVE_INTERNAL,true
 Wireless Networking,Networking,Protocol,Networking,MARKET_EXTENSION,true
 Wireshark,,Service | Tool,,REVIEW_REQUIRED,false
 Wolfram Language,,ProgrammingLanguage,Data Engineering | Data Science | ML/AI,MTO_EXTENSION,true
 Workday,Enterprise Systems,,,ACTIVE_INTERNAL,true
+Workflow Automation,Software Engineering,,,ACTIVE_INTERNAL,true
 Wraith,,Library,Frontend,MTO_EXTENSION,true
 Wt,,Framework,Backend,REVIEW_REQUIRED,false
 XAML,,MarkupLanguage,,MTO_EXTENSION,true

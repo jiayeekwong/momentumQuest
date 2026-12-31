@@ -8,9 +8,15 @@ alias_name,skill_name,source,requires_context,is_active
 7zip,7-Zip,MTO,true,true
 @kubernetes/client-node,kubernetes-client,MTO,false,true
 @microsoft/rush,Rush,MTO,false,true
+ADB,Android Debug Bridge,INTERNAL,false,true
+AI,Artificial Intelligence,INTERNAL,false,true
+AI Agent,Agentic AI,INTERNAL,false,true
+AI Agents,Agentic AI,INTERNAL,false,true
+AKS,Azure Kubernetes Service,INTERNAL,false,true
 AP Scheduler,APScheduler,MTO,false,true
 AQL,AQL (ArangoDB Query Language),MTO,true,true
 ART,Adversarial Robustness Toolbox,MTO,true,false
+AS400,AS/400,INTERNAL,false,true
 ASE database,Sybase ASE,MTO,false,true
 ASGI (Asynchronous Server Gateway Interface),ASGI,MTO,false,true
 AWS AppSync GraphQL,AWS AppSync,MTO,false,true
@@ -22,10 +28,15 @@ AWS Aurora MySQL,Amazon Aurora MySQL,MTO,false,true
 AWS Aurora PostgreSQL,Amazon Aurora PostgreSQL,MTO,false,true
 AWS Aurora for MySQL,Amazon Aurora MySQL,MTO,false,true
 AWS Aurora for Postgres,Amazon Aurora PostgreSQL,MTO,false,true
+AWS Bedrock,Amazon Bedrock,INTERNAL,false,true
 AWS Blockchain,Amazon Managed Blockchain,MTO,false,true
+AWS CloudFront,CloudFront,INTERNAL,false,true
+AWS CloudWatch,Amazon CloudWatch,INTERNAL,false,true
 AWS DocumentDB,Amazon DocumentDB,MTO,false,true
 AWS DocumentDB (MongoDB compatible),Amazon DocumentDB,MTO,false,true
 AWS Dynamo,AWS DynamoDB,MTO,false,true
+AWS EBS,Amazon EBS,INTERNAL,false,true
+AWS ECS,ECS,INTERNAL,false,true
 AWS EMR,Amazon EMR,MTO,false,true
 AWS EMR Druid,Amazon EMR (with Apache Druid),MTO,false,true
 AWS EMR with Druid,Amazon EMR (with Apache Druid),MTO,false,true
@@ -65,6 +76,7 @@ AWS RDS for SQL Server,Amazon RDS for SQL Server,MTO,false,true
 AWS Redshift,Amazon Redshift,MTO,false,true
 AWS Redshift Data Warehouse,Amazon Redshift,MTO,false,true
 AWS Relational Database Service,AWS RDS,MTO,false,true
+AWS S3,Amazon S3,INTERNAL,false,true
 AWS S3 Query,Amazon S3 Select,MTO,false,true
 AWS S3 Select,Amazon S3 Select,MTO,false,true
 AWS Simple Database,Amazon SimpleDB,MTO,false,true
@@ -79,6 +91,7 @@ AWS sm,AWS Secrets Manager,MTO,false,true
 Actian Avalanche Cloud,Actian Avalanche,MTO,false,true
 Actian Cloud Avalanche,Actian Avalanche,MTO,false,true
 Actian avalanche cloud,Actian Avalanche,MTO,false,true
+After Effects,Adobe After Effects,INTERNAL,false,true
 Alibaba ApsaraDB,Alibaba Cloud ApsaraDB,MTO,false,true
 Alibaba Cloud Database,Alibaba Cloud ApsaraDB,MTO,false,true
 Alibaba cloud database,Alibaba Cloud ApsaraDB,MTO,false,true
@@ -114,7 +127,9 @@ Amazon S3 Query,Amazon S3 Select,MTO,false,true
 Amazon SQL Server RDS,Amazon RDS for SQL Server,MTO,false,true
 Amazon Simple Database,Amazon SimpleDB,MTO,false,true
 Amazon Timestream Time Series Database,Amazon Timestream,MTO,false,true
+Amazon Web Services,AWS,INTERNAL,false,true
 Anaconda Python,Python,MTO,false,false
+Apache ActiveMQ,ActiveMQ,INTERNAL,false,true
 Apache Asterix DB,Apache AsterixDB,MTO,false,true
 Apache Cassandra database,Apache Cassandra,MTO,false,true
 Apache Derby database,Apache Derby,MTO,false,true
@@ -135,6 +150,7 @@ Apama,Apama (Software AG),MTO,false,true
 Apama CEP,Apama (Software AG),MTO,false,true
 Apama engine,Apama (Software AG),MTO,false,true
 AppSync,AWS AppSync,MTO,false,true
+Application Integration,System Integration,INTERNAL,false,true
 Application Programming Interface,API,INTERNAL,false,true
 Approval Tests,ApprovalTests,MTO,false,true
 ApsaraDB,Alibaba Cloud ApsaraDB,MTO,false,true
@@ -147,6 +163,7 @@ ArangoDB Managed,ArangoDB Oasis,MTO,false,true
 ArangoDB Query Language,AQL (ArangoDB Query Language),MTO,false,true
 ArangoDB database,ArangoDB (with GraphQL support),MTO,false,true
 ArangoDB managed cloud,ArangoDB Oasis,MTO,false,true
+Ariba,SAP Ariba,INTERNAL,false,true
 Asterix database,Apache AsterixDB,MTO,false,true
 AsterixDB,Apache AsterixDB,MTO,false,true
 Astra DB,Cassandra Astra,MTO,false,true
@@ -157,11 +174,15 @@ AuraDB,Neo4j AuraDB,MTO,false,true
 Aurora,Amazon Aurora,MTO,false,false
 Aurora MySQL,Amazon Aurora MySQL,MTO,false,true
 Aurora PostgreSQL,Amazon Aurora PostgreSQL,MTO,false,true
+Automated Testing,Test Automation,INTERNAL,false,true
 Autonomous Database,Oracle Autonomous Database,MTO,false,true
 Avalanche,Actian Avalanche,MTO,false,true
 Axon,Axon (Elixir),MTO,true,true
 Axon ML,Axon (Elixir),MTO,false,true
 Axon for Elixir,Axon (Elixir),MTO,false,true
+Azure AD,Microsoft Entra ID,INTERNAL,false,true
+Azure Active Directory,Microsoft Entra ID,INTERNAL,false,true
+Azure Bicep,Bicep,INTERNAL,false,true
 Azure Cache for Redis,Azure Cache,MTO,false,true
 Azure Cognitive Search Vector,Azure Cognitive Search,MTO,false,true
 Azure Cosmos,Azure Cosmos DB,MTO,false,true
@@ -176,6 +197,7 @@ Azure Kusto,Azure Data Explorer,MTO,false,true
 Azure Monitor Metrics,Azure Monitor,MTO,false,true
 Azure Monitor Prometheus,Azure Monitor,MTO,false,true
 Azure OpenAI Embeddings Vector,Azure OpenAI Embeddings,MTO,false,true
+Azure OpenAI Service,Azure OpenAI,INTERNAL,false,true
 Azure OpenAI Vector,Azure OpenAI Embeddings,MTO,false,true
 Azure Redis Cache,Azure Cache,MTO,false,true
 Azure SQL,Azure SQL Database,MTO,false,true
@@ -187,6 +209,8 @@ Azure Synapse DW,Azure Synapse,MTO,false,true
 Azure Table,Azure Table Storage,MTO,false,true
 Azure Tables,Azure Table Storage,MTO,false,true
 BCrypt.Net-Next,bcrypt,MTO,false,true
+Backend Development,Back-End Development,INTERNAL,false,true
+Backup and Restore,Backup and Recovery,INTERNAL,false,true
 Base X,BaseX,MTO,false,true
 BaseX XML database,BaseX,MTO,false,true
 BaseX database,BaseX,MTO,false,true
@@ -213,6 +237,7 @@ Cassandra database,Apache Cassandra,MTO,false,true
 Certified Information Security Manager,CISM,INTERNAL,false,true
 Certified Information Systems Security Professional,CISSP,INTERNAL,false,true
 Certified in Risk and Information Systems Control,CRISC,INTERNAL,false,true
+Checkpoint,Check Point,INTERNAL,false,true
 Chroma,ChromaDB,MTO,false,true
 Chroma DB,ChromaDB,MTO,false,true
 Chroma Vector Database,ChromaDB,MTO,false,true
@@ -227,16 +252,21 @@ Citus database,Citus (extension for PostgreSQL),MTO,false,true
 Citus for Postgres,Citus (extension for PostgreSQL),MTO,false,true
 CitusData,Citus (extension for PostgreSQL),MTO,false,true
 CloudSQL,Google Cloud SQL,MTO,false,true
+CloudTrail,AWS CloudTrail,INTERNAL,false,true
+CloudWatch,Amazon CloudWatch,INTERNAL,false,true
 Cockroach Cloud,CockroachDB Cloud,MTO,false,true
 CockroachCloud,CockroachDB Cloud,MTO,false,true
 CockroachDB Managed,CockroachDB Cloud,MTO,false,true
 CockroachDB managed cloud,CockroachDB Cloud,MTO,false,true
+Code Reviews,Code Review,INTERNAL,false,true
 Cognos TM1,IBM Cognos TM1,MTO,false,true
 Cognos TM1 database,IBM Cognos TM1,MTO,false,true
 Command Line Interface,CLI,INTERNAL,false,true
 Computerized Maintenance Management System,CMMS,INTERNAL,false,true
+Containerisation,Containerization,INTERNAL,false,true
 Content Delivery Network,CDN,INTERNAL,false,true
 Content Management System,CMS,INTERNAL,false,true
+Copilot Studio,Microsoft Copilot Studio,INTERNAL,false,true
 CoreML,Core ML,MTO,false,true
 Couchbase,Couchbase Server,MTO,false,true
 Couchbase Cloud,Couchbase Capella,MTO,false,true
@@ -253,28 +283,37 @@ CrateDB Query Language,CrateDB SQL,MTO,false,true
 CrateDB SQL database,CrateDB,MTO,false,true
 CrateDB database,CrateDB,MTO,false,true
 CrateDB managed cloud,CrateDB Cloud,MTO,false,true
+CrowdStrike Falcon,CrowdStrike,INTERNAL,false,true
 Csharp,C#,MTO,false,false
 Customer Relationship Management,CRM,INTERNAL,false,true
+Cyber Security,Cybersecurity,INTERNAL,false,true
 Cypher,Cypher (Neo4j),MTO,false,true
 D365,Microsoft Dynamics,INTERNAL,false,true
 DAX,DAX (Data Analysis Expressions),MTO,true,true
 DB/2,IBM Db2,MTO,true,true
-DB2,IBM Db2,MTO,true,true
+DB2,IBM Db2,INTERNAL,false,true
 DBUnit for PHP,PHP DBUnit,MTO,false,true
+DLP,Data Loss Prevention,INTERNAL,false,true
 DMX,DMX (Data Mining Extensions),MTO,true,true
 DSE Graph,DataStax Enterprise Graph,MTO,false,true
 Daphne/ASGI,Daphne,MTO,false,true
 Data Analysis Expressions,DAX (Data Analysis Expressions),MTO,false,true
 Data Analysis eXpressions,DAX (Data Analysis Expressions),MTO,false,true
+Data Backup,Backup and Recovery,INTERNAL,false,true
+Data Center Infrastructure Management,DCIM,INTERNAL,false,true
 Data Hub Service,MarkLogic Data Hub Service,MTO,false,true
 Data Mining Extensions,DMX (Data Mining Extensions),MTO,false,true
 Data Mining eXtensions,DMX (Data Mining Extensions),MTO,false,true
 Data Warehouse Cloud,SAP Data Warehouse Cloud,MTO,false,true
 DataFrames,DataFrames.jl,MTO,false,true
+DataStage,IBM DataStage,INTERNAL,false,true
 DataStax Astra,Cassandra Astra,MTO,false,true
 DataStax Astra Cloud,Cassandra Astra,MTO,false,true
 DataStax Enterprise Graph database,DataStax Enterprise Graph,MTO,false,true
 DataStax Graph,DataStax Enterprise Graph,MTO,false,true
+Database,Databases,INTERNAL,false,true
+Database Performance Tuning,Database Tuning,INTERNAL,false,true
+Database Schema Design,Database Design,INTERNAL,false,true
 Db2 Cloud,IBM Db2 on Cloud,MTO,false,true
 Db2 database,IBM Db2,MTO,false,true
 Db2 on Cloud,IBM Db2 on Cloud,MTO,false,true
@@ -305,8 +344,11 @@ Dynamics AX,Microsoft Dynamics,INTERNAL,false,true
 Dynamics NAV,Microsoft Dynamics,INTERNAL,false,true
 DynamoDB,AWS DynamoDB,MTO,false,true
 ECMAScript,JavaScript,MTO,false,false
+ECR,Amazon ECR,INTERNAL,false,true
 EDB Postgres,EnterpriseDB Postgres Advanced Server,MTO,false,true
 EDB Postgres Advanced Server,EnterpriseDB Postgres Advanced Server,MTO,false,true
+EKS,Amazon EKS,INTERNAL,false,true
+ELK,ELK Stack,INTERNAL,true,true
 EMC xDB,EMC Documentum xDB,MTO,false,true
 EMR,Amazon EMR,MTO,true,true
 EMR Druid,Amazon EMR (with Apache Druid),MTO,false,true
@@ -317,6 +359,7 @@ EdgeCloud,EdgeDB Cloud,MTO,false,true
 EdgeDB Cloud Database,EdgeDB Cloud,MTO,false,true
 EdgeDB Managed,EdgeDB Cloud,MTO,false,true
 EdgeDB managed cloud,EdgeDB Cloud,MTO,false,true
+ElastiCache,Amazon ElastiCache,INTERNAL,false,true
 ElastiCache for Memcached,Amazon ElastiCache for Memcached,MTO,false,true
 ElastiCache for Redis,Amazon ElastiCache for Redis,MTO,false,true
 Elastic Cloud,Elasticsearch Service,MTO,false,true
@@ -324,12 +367,16 @@ Elastic Cloud ES,Elasticsearch Service,MTO,false,true
 Elastic Cloud Elasticsearch,Elasticsearch Service,MTO,false,true
 Elastic Compute Service,ECS,INTERNAL,false,true
 Elastic Query Language,EQL (Event Query Language),MTO,false,true
+Elastic Stack,ELK Stack,INTERNAL,false,true
+Elastic Stack (ELK),ELK Stack,INTERNAL,false,true
 Elasticsearch Cloud,Elasticsearch Service,MTO,false,true
 Elasticsearch vector database,Elasticsearch (with dense vector support),MTO,false,true
 Elixir Axon,Axon (Elixir),MTO,false,true
 Endpoint Detection and Response,EDR,INTERNAL,false,true
+Endpoint Protection,Endpoint Security,INTERNAL,false,true
 Enterprise Resource Planning,ERP,INTERNAL,false,true
 EnterpriseDB,EnterpriseDB Postgres Advanced Server,MTO,false,true
+Entra ID,Microsoft Entra ID,INTERNAL,false,true
 Esper CEP,Esper (Complex Event Processing engine),MTO,false,true
 Esper complex event processing,Esper (Complex Event Processing engine),MTO,false,true
 Esper engine,Esper (Complex Event Processing engine),MTO,false,true
@@ -344,7 +391,10 @@ Exasol Managed,Exasol Cloud,MTO,false,true
 Exasol managed cloud,Exasol Cloud,MTO,false,true
 ExasolCloud,Exasol Cloud,MTO,false,true
 Excel PowerPivot,Excel Power Pivot,MTO,false,true
+Exchange,Microsoft Exchange,INTERNAL,false,true
 Explorer,Elixir Explorer,MTO,false,true
+Express,Express.js,INTERNAL,false,true
+ExpressJS,Express.js,INTERNAL,false,true
 Extract Load Transform,ELT,INTERNAL,false,true
 FAISS vector database,FAISS,MTO,false,true
 FAN,Fast Android Networking,MTO,true,true
@@ -352,10 +402,12 @@ FICO,SAP FICO,INTERNAL,false,true
 FQL,FQL (Facebook Query Language),MTO,true,true
 Facebook FAISS,FAISS,MTO,false,true
 Facebook Query Language,FQL (Facebook Query Language),MTO,false,true
+Fargate,AWS Fargate,INTERNAL,false,true
 Fauna Cloud,Fauna,MTO,false,true
 Fauna cloud,Fauna,MTO,false,true
 Fauna database,Fauna,MTO,false,true
 FaunaDB,Fauna,MTO,false,true
+Fiori,SAP Fiori,INTERNAL,false,true
 Firebase Realtime,Firebase Realtime Database,MTO,false,true
 Firebird RDMS,Firebird,MTO,false,true
 Firebird SQL,Firebird,MTO,false,true
@@ -365,9 +417,13 @@ Firebolt Cloud,Firebolt,MTO,false,true
 Firebolt Database,Firebolt,MTO,false,true
 Firebolt cloud data warehouse,Firebolt,MTO,false,true
 Firestore,Cloud Firestore,MTO,false,true
+Firewalls,Firewall,INTERNAL,false,true
+Flink,Apache Flink,INTERNAL,false,true
 Flux (Julia),Flux.jl,MTO,false,true
+Frontend Development,Front-End Development,INTERNAL,false,true
 Fuseki,Apache Jena Fuseki,MTO,false,true
 Fuseki server,Apache Jena Fuseki,MTO,false,true
+GCP,Google Cloud Platform,INTERNAL,false,true
 GCP BigQuery,Google BigQuery,MTO,false,true
 GCP Bigtable,Cloud Bigtable,MTO,false,true
 GCP Cloud SQL,Google Cloud SQL,MTO,false,true
@@ -393,6 +449,7 @@ Glue,AWS Glue,MTO,true,false
 Golang,Go,INTERNAL,false,true
 Google BQ,Google BigQuery,MTO,false,true
 Google Big Table,Cloud Bigtable,MTO,false,true
+Google Cloud,Google Cloud Platform,INTERNAL,false,true
 Google Cloud Bigtable,Cloud Bigtable,MTO,false,true
 Google Cloud Dataproc,Dataproc,MTO,false,true
 Google Cloud Firestore,Cloud Firestore,MTO,false,true
@@ -421,6 +478,7 @@ GridDB Managed,GridDB Cloud,MTO,false,true
 GridDB managed cloud,GridDB Cloud,MTO,false,true
 GridDBCloud,GridDB Cloud,MTO,false,true
 Group Policy Object,GPO,INTERNAL,false,true
+GuardDuty,Amazon GuardDuty,INTERNAL,false,true
 H2 Database,H2 Database Engine,MTO,false,true
 H2 SQL database,H2 Database Engine,MTO,false,true
 H2 engine,H2 Database Engine,MTO,false,true
@@ -447,18 +505,23 @@ HarperDBCloud,HarperDB Cloud,MTO,false,true
 HashiCorp Vault Client,hvac,MTO,false,true
 Haskell Chart,Chart,MTO,false,true
 Haskell statistics,statistics Haskell,MTO,false,true
-Hive,Apache Hive,MTO,true,true
+Hive,Apache Hive,INTERNAL,true,true
 Hive Query Language,HiveQL (Hive Query Language),MTO,false,true
 Hive database,Apache Hive,MTO,false,true
 HiveQL,HiveQL (Hive Query Language),MTO,false,true
 Huawei Cloud Database,Huawei Cloud GaussDB,MTO,false,true
 Huawei GaussDB,Huawei Cloud GaussDB,MTO,false,true
 Huawei cloud database,Huawei Cloud GaussDB,MTO,false,true
+Human Resources Information System,HRIS,INTERNAL,false,true
 Hyper Text Markup Language,HTML,MTO,false,false
+HyperFlex,Cisco HyperFlex,INTERNAL,false,true
 HyperSQL,HSQLDB,MTO,false,true
+Hyperconverged Infrastructure,Hyper-Converged Infrastructure,INTERNAL,false,true
 Hyperion Essbase,Oracle Essbase,MTO,false,true
 HypersonicSQL,HSQLDB,MTO,false,true
 Hypertext Preprocessor,PHP,MTO,false,false
+IBM AIX,AIX,INTERNAL,false,true
+IBM AS/400,AS/400,INTERNAL,false,true
 IBM Cloud DB,IBM Cloud Databases,MTO,false,true
 IBM Cloud Database Service,IBM Cloud Databases,MTO,false,true
 IBM Cloud managed databases,IBM Cloud Databases,MTO,false,true
@@ -468,10 +531,19 @@ IBM Db/2,IBM Db2,MTO,false,true
 IBM Db2 managed cloud,IBM Db2 on Cloud,MTO,false,true
 IBM Informix,Informix,MTO,false,true
 IBM TM1,IBM Cognos TM1,MTO,false,true
+IDS,Intrusion Detection System,INTERNAL,false,true
+IDS/IPS,Intrusion Detection System,INTERNAL,false,true
+IDocs,IDoc,INTERNAL,false,true
+IP Routing,Routing,INTERNAL,false,true
 IRIS Cloud,InterSystems IRIS Cloud,MTO,false,true
+ISA/IEC 62443,IEC 62443,INTERNAL,false,true
+ISO/IEC 27001,ISO 27001,INTERNAL,false,true
+ISO27001,ISO 27001,INTERNAL,false,true
 IT Service Management,ITSM,INTERNAL,false,true
+Identity & Access Management,IAM,INTERNAL,false,true
 Identity and Access Management,IAM,INTERNAL,false,true
 Images,Images.jl,MTO,false,false
+InDesign,Adobe InDesign,INTERNAL,false,true
 Influx DB,InfluxDB,MTO,false,true
 Influx SQL,InfluxQL (InfluxDB),MTO,false,true
 InfluxCloud,InfluxDB Cloud,MTO,false,true
@@ -496,8 +568,11 @@ InterSystems IRIS,InterSystems IRIS Cloud,MTO,false,true
 InterSystems IRIS managed cloud,InterSystems IRIS Cloud,MTO,false,true
 Interbase SQL Server,InterBase,MTO,false,true
 Interbase database,InterBase,MTO,false,true
+Intune,Microsoft Intune,INTERNAL,false,true
 IronPython,Python,MTO,false,false
+J2EE,Jakarta EE,INTERNAL,false,true
 JDK,Java,MTO,true,false
+JPA,Java Persistence API (JPA),INTERNAL,false,true
 JRE,Java,MTO,true,false
 JS,JavaScript,INTERNAL,false,true
 JSON Query Language,JSONiq,MTO,false,true
@@ -506,8 +581,10 @@ Janus Graph,JanusGraph,MTO,false,true
 JanusGraph database,JanusGraph,MTO,false,true
 JanusGraph graph database,JanusGraph,MTO,false,true
 Java DB,Apache Derby,MTO,false,true
+Java EE,Jakarta EE,INTERNAL,false,true
 Java SE,Java,MTO,false,false
 Java Spring,Spring Framework,MTO,false,true
+Java Spring Boot,Spring Boot,INTERNAL,false,true
 Java8,Java,MTO,false,false
 JavaScript (Node.js),JavaScript,MTO,false,false
 JavaScript(Node.js),JavaScript,MTO,false,false
@@ -528,10 +605,16 @@ Kusto Query Language,KQL (Kusto Query Language),MTO,false,true
 LIME (Local Interpretable Model-agnostic Explanations),lime,MTO,false,true
 LINQ,LINQ (Language Integrated Query),MTO,true,true
 Lake Formation,AWS Lake Formation,MTO,false,true
+Lambda,AWS Lambda,INTERNAL,false,true
 Language Integrated Query,LINQ (Language Integrated Query),MTO,false,true
 LLM,Large Language Models,INTERNAL,false,true
 Large Language Model,Large Language Models,INTERNAL,false,true
+Linux OS,Linux,INTERNAL,false,true
+Load Balancer,Load Balancing,INTERNAL,false,true
+Load Balancers,Load Balancing,INTERNAL,false,true
 Local Area Network,LAN,INTERNAL,false,true
+Log Analytics,Azure Log Analytics,INTERNAL,false,true
+Logic Apps,Azure Logic Apps,INTERNAL,false,true
 MDC,Material Components for Android,MTO,true,true
 MDM,Mobile Device Management,INTERNAL,false,true
 MDX,MDX (Multidimensional Expressions),MTO,true,true
@@ -539,8 +622,15 @@ MES,Manufacturing Execution System,INTERNAL,false,true
 ML,Machine Learning,INTERNAL,false,true
 ML Flux,Flux.jl,MTO,false,true
 MLJ,MLJ.jl,MTO,true,true
+MS Access,Microsoft Access,INTERNAL,false,true
 MS Dynamics,Microsoft Dynamics,INTERNAL,false,true
+MS Excel,Excel,INTERNAL,false,true
+MS Office,Microsoft Office,INTERNAL,false,true
+MS Project,Microsoft Project,INTERNAL,false,true
+MS SQL,Microsoft SQL Server,INTERNAL,false,true
 MS SQL Server,Microsoft SQL Server,MTO,false,true
+MS Word,Microsoft Word,INTERNAL,false,true
+MS-SQL,Microsoft SQL Server,INTERNAL,false,true
 MSSQL,Microsoft SQL Server,MTO,false,true
 Mac,macOS,INTERNAL,true,true
 Managed Blockchain,Amazon Managed Blockchain,MTO,false,true
@@ -571,6 +661,9 @@ Memory Cache,memcached,MTO,false,true
 MemoryDB for Redis,Amazon MemoryDB for Redis,MTO,false,true
 Memorystore,Cloud Memorystore,MTO,false,true
 MicroPython,Python,MTO,false,false
+Microcontroller,Microcontrollers,INTERNAL,false,true
+Microsoft Active Directory,Active Directory,INTERNAL,false,true
+Microsoft Azure,Azure,INTERNAL,false,true
 Microsoft Azure Cache for Redis,Azure Cache,MTO,false,true
 Microsoft Azure Cognitive Search,Azure Cognitive Search,MTO,false,true
 Microsoft Azure Cosmos DB,Azure Cosmos DB,MTO,false,true
@@ -583,9 +676,26 @@ Microsoft Azure SQL Database,Azure SQL Database,MTO,false,true
 Microsoft Azure SQL Managed Instance,Azure SQL Managed Instance,MTO,false,true
 Microsoft Azure Synapse Analytics,Azure Synapse,MTO,false,true
 Microsoft Azure Table Storage,Azure Table Storage,MTO,false,true
+Microsoft Defender XDR,Microsoft Defender,INTERNAL,false,true
+Microsoft Defender for Cloud,Microsoft Defender,INTERNAL,false,true
+Microsoft Defender for Endpoint,Microsoft Defender,INTERNAL,false,true
 Microsoft Excel,Excel,INTERNAL,false,true
+Microsoft Exchange Server,Microsoft Exchange,INTERNAL,false,true
+Microsoft Hyper-V,Hyper-V,INTERNAL,false,true
+Microsoft Power Automate,Power Automate,INTERNAL,false,true
+Microsoft Power BI,Power BI,INTERNAL,false,true
+Microsoft Power Platform,Power Platform,INTERNAL,false,true
+Microsoft PowerPoint,PowerPoint,INTERNAL,false,true
+Microsoft PowerShell,PowerShell,INTERNAL,false,true
 Microsoft SQL,Microsoft SQL Server,MTO,false,true
 Microsoft SSAS,Microsoft SQL Server Analysis Services (SSAS),MTO,false,true
+Microsoft SharePoint,SharePoint,INTERNAL,false,true
+Microsoft Visual FoxPro,Visual FoxPro,INTERNAL,false,true
+Microsoft Visual Studio,visual studio,INTERNAL,false,true
+Microsoft Windows,Windows,INTERNAL,false,true
+Microsoft Windows Server,Windows Server,INTERNAL,false,true
+Microsoft Windows Server Administration,Windows Server Administration,INTERNAL,false,true
+Microsoft office 365,Microsoft 365,INTERNAL,false,true
 Milvus Vector Database,Milvus Cloud,MTO,false,true
 Milvus database,Milvus Cloud,MTO,false,true
 Milvus vector database,Milvus Cloud,MTO,false,true
@@ -593,6 +703,7 @@ MindsCloud,MindsDB Cloud,MTO,false,true
 MindsDB Cloud Database,MindsDB Cloud,MTO,false,true
 MindsDB Managed,MindsDB Cloud,MTO,false,true
 MindsDB managed cloud,MindsDB Cloud,MTO,false,true
+Mobile Application Development,Mobile App Development,INTERNAL,false,true
 Model View Controller,MVC,INTERNAL,false,true
 Monet DB,MonetDB,MTO,false,true
 MonetDB SQL,MonetDB,MTO,false,true
@@ -616,7 +727,11 @@ MySQL QL,MySQL Query Language,MTO,false,true
 MySQL SQL,MySQL Query Language,MTO,false,true
 MySQL database system,MySQL,MTO,false,false
 N1QL,N1QL (Couchbase),MTO,true,true
+NIST CSF,NIST,INTERNAL,false,true
 NIST Cybersecurity Framework,NIST,INTERNAL,false,true
+NLP,Natural Language Processing,INTERNAL,false,true
+NSX,VMware NSX,INTERNAL,false,true
+NSX-T,VMware NSX,INTERNAL,false,true
 Neo4j Aura,Neo4j AuraDB,MTO,false,true
 Neo4j Cloud,Neo4j AuraDB,MTO,false,true
 Neo4j Cypher,Cypher (Neo4j),MTO,false,true
@@ -625,7 +740,11 @@ Neo4j database,Neo4j,MTO,false,true
 Neo4j graph database,Neo4j,MTO,false,true
 Neo4j managed cloud,Neo4j AuraDB,MTO,false,true
 Neptune,Amazon Neptune,MTO,false,true
+NetBackup,Veritas NetBackup,INTERNAL,false,true
 Network Attached Storage,NAS,INTERNAL,false,true
+Network Cabling,Cabling,INTERNAL,false,true
+NextJS,Next.js,INTERNAL,false,true
+NiFi,Apache NiFi,INTERNAL,false,true
 Node,Node.js,INTERNAL,false,true
 NodeJS,Node.js,INTERNAL,false,true
 Nuo DB,NuoDB,MTO,false,true
@@ -635,8 +754,13 @@ NuoDB Managed,NuoDB Cloud,MTO,false,true
 NuoDB SQL,NuoDB,MTO,false,true
 NuoDB database,NuoDB,MTO,false,true
 NuoDB managed cloud,NuoDB Cloud,MTO,false,true
+OAuth 2.0,OAuth,INTERNAL,false,true
+OAuth2,OAuth,INTERNAL,false,true
+OIDC,OpenID Connect,INTERNAL,false,true
 ONNX Runtime,ONNX,MTO,false,true
 OOP,Object-Oriented Programming,INTERNAL,false,true
+OPA,Open Policy Agent,INTERNAL,false,true
+OPC-UA,OPC UA,INTERNAL,false,true
 OQL,OQL (Object Query Language),MTO,true,true
 Object DB,ObjectDB,MTO,false,true
 Object Query Language,OQL (Object Query Language),MTO,false,true
@@ -646,6 +770,7 @@ OceanBase Cloud Database,OceanBase Cloud,MTO,false,true
 OceanBase Managed,OceanBase Cloud,MTO,false,true
 OceanBase managed cloud,OceanBase Cloud,MTO,false,true
 OceanBaseCloud,OceanBase Cloud,MTO,false,true
+Office 365,Microsoft 365,INTERNAL,false,true
 Onsen UI CLI,Onsen UI,MTO,false,true
 Ontotext Graph Database,Ontotext GraphDB,MTO,false,true
 Ontotext GraphDB database,Ontotext GraphDB,MTO,false,true
@@ -654,6 +779,7 @@ Open Shortest Path First,OSPF,INTERNAL,false,true
 OpenJDK,Java,MTO,false,false
 OpenLink Virtuoso database,OpenLink Virtuoso,MTO,false,true
 OpenSearch,Amazon OpenSearch,MTO,false,true
+Operating System,Operating Systems,INTERNAL,false,true
 Oracle ADB,Oracle Autonomous Database,MTO,false,true
 Oracle Autonomous DB,Oracle Autonomous Database,MTO,false,true
 Oracle Cloud Autonomous Database,Oracle Autonomous Database,MTO,false,true
@@ -663,17 +789,23 @@ Oracle NetSuite,NetSuite,INTERNAL,false,true
 Oracle NoSQL Cloud,Oracle NoSQL Database Cloud,MTO,false,true
 Oracle NoSQL DB Cloud,Oracle NoSQL Database Cloud,MTO,false,true
 Oracle NoSQL managed cloud,Oracle NoSQL Database Cloud,MTO,false,true
+Oracle PL/SQL,PL/SQL,INTERNAL,false,true
 Oracle RDMS,Oracle,MTO,false,false
 Oracle SQL database,Oracle,MTO,false,false
+Oracle WebLogic,WebLogic,INTERNAL,false,true
 Oracle database system,Oracle,MTO,false,false
 OracleDB,Oracle,MTO,false,false
 Orient DB,OrientDB,MTO,false,true
 OrientDB NoSQL database,OrientDB,MTO,false,true
 OrientDB database,OrientDB,MTO,false,true
+Outlook,Microsoft Outlook,INTERNAL,false,true
+PAM,Privileged Access Management,INTERNAL,false,true
 PCI-DSS,PCI DSS,INTERNAL,false,true
 PGSQL,PostgreSQL,MTO,false,false
 PIL,Pillow,MTO,true,true
+PKI,Public Key Infrastructure,INTERNAL,false,true
 PLSQL,PL/SQL,MTO,false,true
+Palo Alto,Palo Alto Networks,INTERNAL,false,true
 Partial Query Language,PartiQL,MTO,false,true
 Percona MySQL,Percona Server for MySQL,MTO,false,true
 Percona Server,Percona Server for MySQL,MTO,false,true
@@ -700,6 +832,8 @@ Postgress,PostgreSQL,MTO,false,false
 Power BI Desktop,Power BI Desktop (on-premises version),MTO,false,true
 Power BI on-premises,Power BI Desktop (on-premises version),MTO,false,true
 Power Pivot,Excel Power Pivot,MTO,false,true
+PowerApps,Power Apps,INTERNAL,false,true
+PowerBI,Power BI,INTERNAL,false,true
 PowerBI Desktop,Power BI Desktop (on-premises version),MTO,false,true
 PowerPivot for Excel,Excel Power Pivot,MTO,false,true
 Procedural Language/SQL,PL/SQL,MTO,false,true
@@ -723,6 +857,7 @@ QLDB,Amazon QLDB,MTO,true,true
 Qdrant Vector Database,Qdrant,MTO,false,true
 Qdrant database,Qdrant,MTO,false,true
 Qdrant vector database,Qdrant,MTO,false,true
+QlikSense,Qlik Sense,INTERNAL,false,true
 QuestCloud,QuestDB Cloud,MTO,false,true
 QuestDB Cloud Database,QuestDB Cloud,MTO,false,true
 QuestDB Managed,QuestDB Cloud,MTO,false,true
@@ -733,7 +868,7 @@ RDF4J,Eclipse RDF4J,MTO,false,true
 RDF4J (formerly Sesame),Eclipse RDF4J,MTO,false,true
 RDF4J framework,Eclipse RDF4J,MTO,false,true
 RDQL,RDQL (RDF Data Query Language),MTO,true,true
-RDS,AWS RDS,MTO,true,true
+RDS,AWS RDS,INTERNAL,false,true
 RDS for MySQL,Amazon RDS for MySQL,MTO,false,true
 RDS for Oracle,Amazon RDS for Oracle,MTO,false,true
 RDS for PostgreSQL,Amazon RDS for PostgreSQL,MTO,false,true
@@ -741,8 +876,11 @@ RDS for SQL Server,Amazon RDS for SQL Server,MTO,false,true
 REST,REST API,INTERNAL,true,true
 REST (Representational State Transfer),REST API,MTO,false,false
 REST APIs,REST API,INTERNAL,false,true
-RESTful API,REST API,MTO,false,false
-RESTful APIs,REST API,MTO,false,false
+REST-assured,REST Assured,INTERNAL,false,true
+RESTful,REST API,INTERNAL,false,true
+RESTful API,REST API,INTERNAL,false,true
+RESTful APIs,REST API,INTERNAL,false,true
+ROS2,ROS 2,INTERNAL,false,true
 RQL,RQL (RDF Query Language),MTO,true,true
 RavenCloud,RavenDB Cloud,MTO,false,true
 RavenDB Cloud Database,RavenDB Cloud,MTO,false,true
@@ -750,6 +888,7 @@ RavenDB Managed,RavenDB Cloud,MTO,false,true
 RavenDB managed cloud,RavenDB Cloud,MTO,false,true
 React.js,React,INTERNAL,false,true
 ReactJS,React,INTERNAL,false,true
+Real-time operating systems,RTOS,INTERNAL,false,true
 Red Hat Enterprise Linux,RHEL,INTERNAL,false,true
 Redis DB,Redis,MTO,false,false
 Redis Ent Cloud,Redis Enterprise Cloud,MTO,false,true
@@ -770,7 +909,10 @@ Redisearch,Redis (with RediSearch module),MTO,false,true
 Redshift,Amazon Redshift,MTO,false,true
 Relational Database Management System,RDBMS,INTERNAL,false,true
 Remote Dictionary Server,Redis,MTO,false,false
+RestAssured,REST Assured,INTERNAL,false,true
 Retrieval Augmented Generation,RAG,INTERNAL,false,true
+Retrieval-Augmented Generation,RAG,INTERNAL,false,true
+Robot Operating System,ROS,INTERNAL,false,true
 Robotic Process Automation,RPA,INTERNAL,false,true
 Rockset Cloud,Rockset,MTO,false,true
 Rockset Database,Rockset,MTO,false,true
@@ -784,14 +926,17 @@ RumbleDB database,RumbleDB,MTO,false,true
 RxPY,ReactiveX,MTO,true,true
 S/4 HANA,SAP S/4HANA,INTERNAL,false,true
 S/4HANA,SAP S/4HANA,INTERNAL,false,true
+S3,Amazon S3,INTERNAL,false,true
 S3 Select,Amazon S3 Select,MTO,false,true
 S4HANA,SAP S/4HANA,INTERNAL,false,true
+SAP ABAP,ABAP,INTERNAL,false,true
 SAP B1,SAP,INTERNAL,false,true
 SAP BW,SAP Business Warehouse (SAP BW),MTO,false,true
 SAP BW database,SAP Business Warehouse (SAP BW),MTO,false,true
 SAP Business One,SAP,INTERNAL,false,true
 SAP Business Warehouse,SAP Business Warehouse (SAP BW),MTO,false,true
 SAP Cloud HANA,SAP HANA Cloud,MTO,false,true
+SAP Crystal Reports,Crystal Reports,INTERNAL,false,true
 SAP DWC,SAP Data Warehouse Cloud,MTO,false,true
 SAP DWC Cloud,SAP Data Warehouse Cloud,MTO,false,true
 SAP ERP,SAP,INTERNAL,false,true
@@ -817,15 +962,19 @@ SQL Plus Plus,SQL++,MTO,false,true
 SQL Server,Microsoft SQL Server,MTO,false,true
 SQL Server Analysis Services,Microsoft SQL Server Analysis Services (SSAS),MTO,false,true
 SQL Server Analysis Services Tabular,Microsoft SQL Server Analysis Services (Tabular Mode),MTO,false,true
+SQL Server Reporting Services,SSRS,INTERNAL,false,true
 SQL Server cube,Microsoft SQL Server Analysis Services (SSAS),MTO,false,true
 SQL database Microsoft,Microsoft SQL Server,MTO,false,true
 SQL++ for JSON,N1QL (Couchbase),MTO,false,true
 SQLServer,Microsoft SQL Server,MTO,false,true
 SQLite database,SQLite,MTO,false,false
 SQLpp,SQL++,MTO,false,true
+SQS,Amazon SQS,INTERNAL,false,true
 SSAS,Microsoft SQL Server Analysis Services (SSAS),MTO,true,true
 SSAS Tabular,Microsoft SQL Server Analysis Services (Tabular Mode),MTO,false,true
 SSAS Tabular Mode,Microsoft SQL Server Analysis Services (Tabular Mode),MTO,false,true
+STP,Spanning Tree Protocol,INTERNAL,false,true
+SVN,Subversion,INTERNAL,false,true
 SampledSignals,SampledSignals.jl,MTO,false,true
 Saxon,Saxon XQuery Processor,MTO,false,true
 Saxon XQuery,Saxon XQuery Processor,MTO,false,true
@@ -841,12 +990,17 @@ ScyllaDB Cloud,Scylla Cloud,MTO,false,true
 SeRQL,SeRQL (Sesame RDF Query Language),MTO,false,true
 Search Engine Optimization,SEO,INTERNAL,false,true
 Secure Sockets Layer,SSL,INTERNAL,false,true
+Security Hub,AWS Security Hub,INTERNAL,false,true
+"Security Orchestration, Automation and Response",SOAR,INTERNAL,false,true
 Sedna XML database,Sedna,MTO,false,true
 Sedna database,Sedna,MTO,false,true
 Selenium-WebDriver,Selenium,MTO,false,false
+Sentinel,Microsoft Sentinel,INTERNAL,false,true
+Service Oriented Architecture,Service-Oriented Architecture,INTERNAL,false,true
 Sesame (old name),Eclipse RDF4J,MTO,false,true
 Sesame RDF Query Language,SeRQL (Sesame RDF Query Language),MTO,false,true
 Sesame framework (old name),Eclipse RDF4J,MTO,false,true
+Shell,Shell Scripting,INTERNAL,false,true
 SimpleDB,Amazon SimpleDB,MTO,false,true
 Single Sign-On,SSO,INTERNAL,false,true
 SingleStore Cloud,SingleStore Managed Service,MTO,false,true
@@ -863,7 +1017,12 @@ Socrata Query Language,SoQL (Socrata Query Language),MTO,false,true
 Software AG Apama,Apama (Software AG),MTO,false,true
 Software Defined Networking,SDN,INTERNAL,false,true
 Software Development Kit,SDK,INTERNAL,false,true
+Software as a Service,SaaS,INTERNAL,false,true
 Spanner,Cloud Spanner,MTO,false,true
+Spark,Apache Spark,INTERNAL,false,true
+Spreadsheet,Spreadsheets,INTERNAL,false,true
+Spring,Spring Framework,INTERNAL,false,true
+SpringBoot,Spring Boot,INTERNAL,false,true
 Sqlite DB,SQLite,MTO,false,false
 Sqlite engine,SQLite,MTO,false,false
 StarRocks Cloud Database,StarRocks Cloud,MTO,false,true
@@ -874,6 +1033,7 @@ Stardog RDF database,Stardog,MTO,false,true
 Stardog database,Stardog,MTO,false,true
 Stardog graph database,Stardog,MTO,false,true
 Storage Area Network,SAN,INTERNAL,false,true
+Structured Cabling,Cabling,INTERNAL,false,true
 Structured Query Language,SQL,MTO,false,false
 SuccessFactors,SAP SuccessFactors,INTERNAL,false,true
 Supervisory Control and Data Acquisition,SCADA,INTERNAL,false,true
@@ -885,10 +1045,12 @@ SurrealDB managed cloud,SurrealDB Cloud,MTO,false,true
 Sybase Adaptive Server Enterprise,Sybase ASE,MTO,false,true
 Sybase database,Sybase ASE,MTO,false,true
 System Center Configuration Manager,SCCM,INTERNAL,false,true
+Systems Integration,System Integration,INTERNAL,false,true
 TF Swift,TensorFlow Swift,MTO,false,true
 TM1 database,IBM Cognos TM1,MTO,false,true
 TS,TypeScript,INTERNAL,false,true
 Tailwind,Tailwind CSS,INTERNAL,false,true
+TailwindCSS,Tailwind CSS,INTERNAL,false,true
 Tencent Cloud DB,Tencent Cloud Database Services,MTO,false,true
 Tencent Cloud Databases,Tencent Cloud Database Services,MTO,false,true
 Tencent Database,Tencent Cloud Database Services,MTO,false,true
@@ -900,6 +1062,7 @@ TerminusCloud,TerminusDB Cloud,MTO,false,true
 TerminusDB Cloud Database,TerminusDB Cloud,MTO,false,true
 TerminusDB Managed,TerminusDB Cloud,MTO,false,true
 TerminusDB managed cloud,TerminusDB Cloud,MTO,false,true
+Test Driven Development,Test-Driven Development,INTERNAL,false,true
 TextAnalysis,TextAnalysis.jl,MTO,false,true
 TiDB Cloud Database,TiDB Cloud,MTO,false,true
 TiDB Managed,TiDB Cloud,MTO,false,true
@@ -937,11 +1100,15 @@ Type Script,TypeScript,MTO,false,false
 UnQL,UnQL (Unstructured Query Language),MTO,true,true
 Unstructured Query Language,UnQL (Unstructured Query Language),MTO,false,true
 User Acceptance Testing,UAT,INTERNAL,false,true
+User-Centred Design,User-Centered Design,INTERNAL,false,true
+VMware ESXi,ESXi,INTERNAL,false,true
+VMware vSphere/ESXi,VMware vSphere / ESXi,INTERNAL,false,true
 Vald database,Vald,MTO,false,true
 Vald vector database,Vald,MTO,false,true
 Vectara Cloud,Vectara,MTO,false,true
 Vectara Vector Database,Vectara,MTO,false,true
 Vectara vector cloud database,Vectara,MTO,false,true
+Veeam Backup & Replication,Veeam,INTERNAL,false,true
 Versant,Versant Object Database,MTO,false,true
 Versant DB,Versant Object Database,MTO,false,true
 Versant ODBMS,Versant Object Database,MTO,false,true
@@ -956,15 +1123,19 @@ Vespa search engine,Vespa,MTO,false,true
 Vespa vector database,Vespa,MTO,false,true
 VideoIO,VideoIO.jl,MTO,false,true
 Virtual LAN,VLAN,INTERNAL,false,true
+Virtual Machine,Virtual Machines,INTERNAL,false,true
 Virtual Private Cloud,VPC,INTERNAL,false,true
 Virtuoso,OpenLink Virtuoso,MTO,false,true
 Virtuoso RDF,OpenLink Virtuoso,MTO,false,true
 Virtuoso database,OpenLink Virtuoso,MTO,false,true
+Visio,Microsoft Visio,INTERNAL,false,true
 Visual Basic for Applications,VBA,INTERNAL,false,true
 Volt DB,VoltDB,MTO,false,true
 VoltDB SQL,VoltDB,MTO,false,true
 VoltDB database,VoltDB,MTO,false,true
 VoltDB in-memory database,VoltDB,MTO,false,true
+Vue,Vue.js,INTERNAL,false,true
+Vue 3,Vue.js,INTERNAL,false,true
 WLAN,Wireless Networking,INTERNAL,false,true
 WMS,Warehouse Management System,INTERNAL,false,true
 WandB,Weights & Biases,MTO,false,true
@@ -973,11 +1144,17 @@ Weaviate Vector Database,Weaviate,MTO,false,true
 Weaviate database,Weaviate,MTO,false,true
 Weaviate vector database,Weaviate,MTO,false,true
 Web Application Firewall,WAF,INTERNAL,false,true
+WebAPI,Web API,INTERNAL,false,true
+WebSphere,IBM WebSphere,INTERNAL,false,true
 Wi-Fi,Wireless Networking,INTERNAL,false,true
 WiFi,Wireless Networking,INTERNAL,false,true
 Wide Area Network,WAN,INTERNAL,false,true
+Window server,Windows Server,INTERNAL,false,true
+Windows Azure,Azure,INTERNAL,false,true
 Windows Communication Foundation,WCF,INTERNAL,false,true
+Windows OS,Windows,INTERNAL,false,true
 Windows Presentation Foundation,WPF,INTERNAL,false,true
+Windows Servers,Windows Server,INTERNAL,false,true
 Wireless LAN,Wireless Networking,INTERNAL,false,true
 X-Path,XPath,MTO,false,true
 X-Query,XQuery,MTO,false,true
@@ -1067,7 +1244,6 @@ amazon q,AI Coding Assistants,INTERNAL,true,true
 amazon rds,AWS RDS,MTO,false,true
 amazon sagemaker studio,Amazon SageMaker,MTO,false,true
 amazon secrets manager,AWS Secrets Manager,MTO,false,true
-amazon web services,AWS,MTO,false,false
 amplitude analytics,Amplitude,MTO,false,true
 amplitude.js,Amplitude,MTO,false,true
 amqp lib,amqplib,MTO,false,true
@@ -1195,6 +1371,7 @@ auto-gpt,AutoGPT,MTO,false,true
 auto-sklearn library,Auto-sklearn,MTO,false,true
 autocad lisp,AutoLISP,MTO,false,true
 automated certificate management environment,ACME,MTO,false,true
+automated tests,Test Automation,INTERNAL,false,true
 autosklearn,Auto-sklearn,MTO,false,true
 ava.js,ava,MTO,false,true
 aws cloudformation,CloudFormation,MTO,false,true
@@ -1643,7 +1820,6 @@ element,Element UI,MTO,false,false
 elementui,Element UI,MTO,false,true
 eli5 library,Eli5,MTO,false,true
 elixir lang,Elixir,MTO,false,true
-elk,ELK Stack,MTO,true,true
 elm lang,Elm,MTO,false,true
 elm language,Elm,MTO,false,true
 elm-lang,Elm,MTO,false,true
@@ -1689,7 +1865,6 @@ explain like I'm 5,Eli5,MTO,false,true
 explorer,Elixir Explorer,MTO,false,true
 explorer elixir,Elixir Explorer,MTO,false,true
 express js,Express.js,MTO,false,false
-expressjs,Express.js,MTO,false,false
 ext js framework,Ext JS,MTO,false,true
 extended backus-naur form,EBNF,MTO,false,true
 extensible application markup language,XAML,MTO,false,true
@@ -1807,7 +1982,6 @@ gatsby js,Gatsby,MTO,false,true
 gatsby.js,Gatsby,MTO,false,true
 gatsbyjs,Gatsby,MTO,false,true
 gawk,AWK,MTO,true,true
-gcp,Google Cloud Platform,MTO,true,false
 gcp bigquery,Google BigQuery,MTO,false,true
 gcp cloud sql,Google Cloud SQL,MTO,false,true
 gcp composer,Composer,MTO,false,true
@@ -1876,7 +2050,6 @@ gonumplot,Gonum/plot,MTO,false,true
 google ai platform,Google Vertex AI,MTO,false,true
 google anthos,Anthos,MTO,false,true
 google apps script,gas,MTO,false,true
-google cloud,Google Cloud Platform,MTO,false,false
 google colab notebook,Google Colab,MTO,false,true
 google composer,Composer,MTO,false,true
 google dataflow,GCP Dataflow,MTO,false,true
@@ -2103,7 +2276,6 @@ java persistence,Java Persistence API (JPA),MTO,false,true
 java persistence api,Java Persistence API (JPA),MTO,false,true
 java realm,Realm Java,MTO,false,true
 java script,JavaScript,MTO,false,false
-java spring boot,Spring Boot,MTO,false,false
 java spring framework,Spring Framework,MTO,false,true
 java time series,JTimeSeries,MTO,false,true
 java velocity,Apache Velocity,MTO,false,true
@@ -2141,7 +2313,6 @@ jmeter load testing,JMeter,MTO,false,true
 jmeter ruby,ruby-jmeter,MTO,false,true
 jmh benchmark,JMH,MTO,false,true
 jml,Java-ML,MTO,true,true
-jpa,Java Persistence API (JPA),MTO,true,true
 jpa eclipselink,EclipseLink,MTO,false,true
 jruby,Ruby,MTO,false,false
 jscript,JavaScript,MTO,false,false
@@ -2373,7 +2544,6 @@ microsoft deepspeed,DeepSpeed,MTO,false,true
 microsoft key vault,Azure Key Vault,MTO,false,true
 microsoft macro assembler,masm,MTO,false,true
 microsoft playwright,Playwright,MTO,false,true
-microsoft power bi,Power BI,MTO,false,false
 microsoft test,MSTest,MTO,false,true
 microsoft.playwright,Playwright,MTO,false,true
 middleware swift,SwiftMiddleware,MTO,false,true
@@ -2506,7 +2676,6 @@ newman cli,Newman,MTO,false,true
 newrelic,New Relic,MTO,false,true
 next,Next.js,MTO,true,false
 next js,Next.js,MTO,false,false
-nextjs,Next.js,MTO,false,false
 nexus,Nexus Repository Manager,MTO,false,true
 nexus infor,Infor,MTO,false,false
 nexus repository,Nexus Repository Manager,MTO,false,true
@@ -2515,7 +2684,6 @@ nginx plus,Nginx,MTO,false,false
 nginx proxy,Nginx,MTO,false,false
 nginx web server,Nginx,MTO,false,false
 ngrok tunnel,ngrok,MTO,false,true
-nifi,Apache NiFi,MTO,true,true
 nightwatch,Nightwatch.js,MTO,false,true
 nim lang,Nim,MTO,false,true
 nim package manager,nimble,MTO,false,true
@@ -2766,7 +2934,6 @@ postwoman,Hoppscotch,MTO,false,true
 postwoman api client,Hoppscotch,MTO,false,true
 pouch,PouchDB,MTO,false,true
 pouch db,PouchDB,MTO,false,true
-powerbi,Power BI,MTO,false,false
 powermockito,PowerMock,MTO,false,true
 powershell core,PowerShell,MTO,false,false
 pq driver,pq,MTO,false,true
@@ -2942,7 +3109,6 @@ ray serve module,Ray Serve,MTO,false,true
 rayserve,Ray Serve,MTO,false,true
 raytune,Ray Tune,MTO,false,true
 razzle.js,Razzle,MTO,false,true
-rds,AWS RDS,MTO,true,true
 re charts,Recharts,MTO,false,true
 react .net,ReactJS.NET,MTO,false,true
 react helmet,helmet,MTO,false,true
@@ -3009,7 +3175,6 @@ resp,responses,MTO,true,true
 response mocking,responses,MTO,false,true
 resque,PHP-Resque,MTO,false,true
 rest sharp,RestSharp,MTO,false,true
-restful,REST API,MTO,false,false
 resty client,Resty,MTO,false,true
 retire,Retire.js,MTO,false,true
 retrofit android,Retrofit,MTO,false,true
@@ -3085,7 +3250,6 @@ salesforceapex,Salesforce Apex,MTO,false,true
 salt,SaltStack,MTO,true,true
 salt stack,SaltStack,MTO,false,true
 sampled signals,SampledSignals.jl,MTO,false,true
-sap abap,ABAP,MTO,false,false
 sap as,sap application server,MTO,false,true
 sap net weaver,SAP NetWeaver,MTO,false,true
 sap s4hana,SAP S/4HANA,MTO,false,false
@@ -3258,11 +3422,9 @@ splunk on-call,VictorOps,MTO,false,true
 spm,Swift Package Manager,MTO,true,true
 spotify luigi,Luigi,MTO,false,true
 spotinst,Spot.io,MTO,false,true
-spring,Spring Framework,MTO,false,false
 spring config,Spring Cloud Config,MTO,false,true
 spring rapid application development,Spring Roo,MTO,false,true
 spring vault,Spring Cloud Vault,MTO,false,true
-springboot,Spring Boot,MTO,false,false
 spyder ide,Spyder,MTO,false,true
 sql alchemy,SQLAlchemy,MTO,false,true
 sql alchemy orm,SQLAlchemy,MTO,false,true
@@ -3350,7 +3512,6 @@ svelte kit,SvelteKit,MTO,false,true
 svelte-kit,SvelteKit,MTO,false,true
 svelte.js,Svelte,MTO,false,true
 sviz,sweetviz,MTO,true,true
-svn,Subversion,MTO,true,true
 swagger,Swagger/OpenAPI,MTO,false,true
 swagger api,Swagger/OpenAPI,MTO,false,true
 swagger bravado,bravado,MTO,false,true
@@ -3407,7 +3568,6 @@ tableau software,Tableau,MTO,false,false
 tables,PyTables,MTO,false,false
 tablesaw dataframe,Tablesaw,MTO,false,true
 tailwind,Tailwind CSS,MTO,false,false
-tailwindcss,Tailwind CSS,MTO,false,false
 talend etl,Talend,MTO,false,true
 talend open studio,Talend,MTO,false,true
 tanstack,React Query,MTO,false,true
@@ -3547,6 +3707,8 @@ user datagram protocol,UDP,MTO,false,true
 user testing,UserTesting,MTO,false,true
 uwsgi server,uWSGI,MTO,false,true
 v l l m,VLLM,MTO,false,true
+vSAN,VMware vSAN,INTERNAL,false,true
+vSphere,VMware vSphere,INTERNAL,false,true
 vaadin framework,Vaadin,MTO,false,true
 vaex dataframe,Vaex,MTO,false,true
 vaex library,Vaex,MTO,false,true
@@ -3596,8 +3758,6 @@ vite build tool,Vite,MTO,false,false
 vitejs,Vite,MTO,false,false
 vs code,Visual Studio Code,MTO,false,true
 vscode,Visual Studio Code,MTO,false,true
-vue,Vue.js,MTO,true,false
-vue 3,Vue.js,MTO,false,false
 vue js,Vue.js,MTO,false,false
 vue vuetify,Vuetify,MTO,false,true
 vuejs,Vue.js,MTO,false,false

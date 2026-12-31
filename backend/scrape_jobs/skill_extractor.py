@@ -17,7 +17,9 @@ AMBIGUOUS_SKILLS = {"go", "r", "c", "swift", "rust", "dart", "scala", "spark",
                     # Added after the Phase 10 shadow run: "SDN" matched the
                     # company suffix "Sdn Bhd" in 53 of 53 adverts, and "GIS"
                     # is Group Information Security in Malaysian banking.
-                    "sdn", "gis"}
+                    "sdn", "gis",
+                    # The verb, unless the advert is about security tooling.
+                    "soar"}
 
 #: How much text either side of a match is inspected for context.
 CONTEXT_WINDOW = 70

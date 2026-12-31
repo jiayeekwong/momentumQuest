@@ -113,7 +113,7 @@ class MicrosoftLearnProvider(CourseProvider):
     vendor_for = (
         ".NET", "ASP.NET", "ASP.NET Core", "C#", "VB.NET", "Azure",
         "Microsoft SQL Server", "Power BI", "PowerShell", "SharePoint",
-        "Dynamics 365", "Microsoft 365", "Excel", "Entra ID", "Active Directory",
+        "Dynamics 365", "Microsoft 365", "Excel", "Microsoft Entra ID", "Active Directory",
     )
 
     def __init__(self, driver_factory=None, timeout=20):
