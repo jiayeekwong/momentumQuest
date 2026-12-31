@@ -12,7 +12,7 @@ is -- evidence and all. This prevents provider outages, prompt changes,
 or weaker answers from deleting or rewriting previously accepted evidence.
 
     python manage.py reextract_job_skills [--dry-run] [--show N]
-    python manage.py reextract_job_skills --missing-only
+    python manage.py reextract_job_skills --missing-only [--added-since DATE]
 
 Works in committed chunks with the skill vocabulary built once for the run.
 Both matter only at scale and only against a hosted database: rebuilding the
@@ -23,6 +23,7 @@ done.
 """
 
 import collections
+import datetime
 import hashlib
 import uuid
 
@@ -62,15 +63,21 @@ class Command(BaseCommand):
             help=("Only read adverts that have no skills yet, such as those "
                   "saved by scrape_jobs --defer-skill-extraction."))
         parser.add_argument(
+            "--added-since", type=datetime.date.fromisoformat, default=None,
+            metavar="YYYY-MM-DD",
+            help=("Only read adverts first saved on or after this date, such "
+                  "as the day the latest scrape started."))
+        parser.add_argument(
             "--resume-run", type=uuid.UUID, default=None,
             help="Resume pending or retryable items from an extraction run.")
 
     def handle(self, *args, **options):
         run = None
-        if options.get("resume_run") and options["missing_only"]:
+        if options.get("resume_run") and (
+                options["missing_only"] or options["added_since"]):
             raise CommandError(
                 "--resume-run continues the adverts its run already chose, so "
-                "it cannot be combined with --missing-only.")
+                "it cannot be combined with --missing-only or --added-since.")
         if options.get("resume_run"):
             try:
                 run = SkillExtractionRun.objects.get(pk=options["resume_run"])
@@ -96,6 +103,9 @@ class Command(BaseCommand):
                     source_type=JobListing.SourceType.SCRAPED)
             if options["missing_only"]:
                 listings = listings.filter(job_skills__isnull=True)
+            if options["added_since"]:
+                listings = listings.filter(
+                    posted_time__date__gte=options["added_since"])
             ids = list(listings.values_list("id", flat=True))
             run = SkillExtractionRun.objects.create(
                 kind=SkillExtractionRun.Kind.BACKFILL,

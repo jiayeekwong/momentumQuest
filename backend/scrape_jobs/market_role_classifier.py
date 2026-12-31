@@ -20,6 +20,8 @@ from collections import namedtuple
 
 from .title_normalizer import (
     normalize_title,
+    parenthetical_segments,
+    segments_around_brackets,
     title_segments,
     title_without_career_level,
 )
@@ -84,6 +86,14 @@ AMBIGUOUS_TITLES = frozenset({
     "operations executive",
     "business consultant",
     "system consultant",
+})
+
+
+#: Specialisms that make "Software Engineer (Backend)" a more specific career.
+#: Other bracketed words after a generic title, such as "(Java)" or "(ERP)",
+#: name a technology or an industry and do not change the role.
+DEVELOPER_SPECIALISMS = frozenset({
+    "full stack", "backend", "frontend", "web", "mobile", "android", "ios",
 })
 
 
@@ -170,7 +180,7 @@ def build_index(roles=None, aliases=None):
     return MarketRoleIndex(by_role, by_alias, notes)
 
 
-def _segment_roles(raw_title, index):
+def _segment_roles(segments, index):
     """Distinct Market Roles named by the segments of a compound title.
 
     "Assistant Manager, IT Business Analyst" splits into two segments, one of
@@ -179,7 +189,7 @@ def _segment_roles(raw_title, index):
     never be claimed by an unrelated role that happens to share a word.
     """
     found = {}
-    for segment in title_segments(raw_title):
+    for segment in segments:
         for key in (normalize_title(segment),
                     title_without_career_level(segment),
                     title_without_career_level(segment, strip_associate=True)):
@@ -190,8 +200,59 @@ def _segment_roles(raw_title, index):
     return found
 
 
+def _from_segments(segments, index):
+    """The role the segments name, or None.
+
+    An employer writes the main job first, so "Business Analyst / Project
+    Coordinator" is a Business Analyst. The other careers are kept as
+    candidates for a reviewer.
+    """
+    found = list(_segment_roles(segments, index).values())
+    if not found:
+        return None
+    role, key = found[0]
+    evidence = index.alias_notes.get(key, "")
+    if len(found) > 1:
+        evidence = ("Title names more than one career, the first is used: "
+                    + ", ".join(r.name for r, _k in found))
+    return ClassificationResult(role, METHOD_SEGMENT, key, evidence,
+                                tuple(r for r, _k in found[1:]))
+
+
+def _developer_specialism(raw_title, role, index):
+    """(role, key) for "IT Developer (Full-Stack)", or (None, None)."""
+    if role.name != "Software Engineer":
+        return None, None
+    named = {}
+    # "Web" and "iOS" are shorter than an ordinary title segment may be.
+    for segment in parenthetical_segments(raw_title, minimum_length=3):
+        word = re.sub(r" (?:developer|engineer)$", "",
+                      title_without_career_level(segment))
+        if word in DEVELOPER_SPECIALISMS:
+            key = word + " developer"
+            specific, _kind = index.lookup(key)
+            if specific is not None:
+                named[specific.id] = (specific, key)
+    return next(iter(named.values())) if len(named) == 1 else (None, None)
+
+
 def classify_title(raw_title, index):
     """Classify from the title alone.
+
+    A generic developer title is narrowed when its brackets name a specialism;
+    everything else is decided by ``_classify_title``.
+    """
+    result = _classify_title(raw_title, index)
+    if result.market_role is not None:
+        specific, key = _developer_specialism(raw_title, result.market_role, index)
+        if specific is not None:
+            return ClassificationResult(specific, METHOD_SEGMENT, key,
+                                        index.alias_notes.get(key, ""), ())
+    return result
+
+
+def _classify_title(raw_title, index):
+    """The title tiers, in order.
 
     Returns a ClassificationResult. A result whose method is AMBIGUOUS or
     UNCLASSIFIED carries no Market Role and is the caller's cue to try
@@ -210,7 +271,11 @@ def classify_title(raw_title, index):
 
     # A department title is ambiguous even when a level sits in front of it:
     # "Senior IT Executive" is no more specific than "IT Executive".
+    # Unless its brackets say which: "IT Executive (Software Tester)".
     if levelled in AMBIGUOUS_TITLES or normalized in AMBIGUOUS_TITLES:
+        stated = _from_segments(parenthetical_segments(raw_title), index)
+        if stated is not None:
+            return stated
         return ClassificationResult(None, METHOD_AMBIGUOUS, levelled or normalized,
                                     "Title names a department rather than a "
                                     "career function", ())
@@ -225,18 +290,13 @@ def classify_title(raw_title, index):
             return ClassificationResult(role, method, key,
                                         index.alias_notes.get(key, ""), ())
 
-    # 5. A compound title containing exactly one recognisable Market Role.
-    found = _segment_roles(raw_title, index)
-    if len(found) == 1:
-        role, key = next(iter(found.values()))
-        return ClassificationResult(role, METHOD_SEGMENT, key,
-                                    index.alias_notes.get(key, ""), ())
-    if len(found) > 1:
-        names = sorted(r.name for r, _k in found.values())
-        return ClassificationResult(
-            None, METHOD_AMBIGUOUS, "",
-            "Title names more than one career: " + ", ".join(names),
-            tuple(r for r, _k in found.values()))
+    # 5. A compound title: the first recognisable Market Role in it.
+    #    Brackets are read last, when nothing outside them names a role.
+    for segments in (title_segments, segments_around_brackets,
+                     parenthetical_segments):
+        result = _from_segments(segments(raw_title), index)
+        if result is not None:
+            return result
 
     return unclassified()
 
@@ -409,10 +469,6 @@ def classify_listing(raw_title, description, index):
     """
     result = classify_title(raw_title, index)
     if result.market_role is not None:
-        return result
-    if result.candidates:
-        # The title itself named two careers. The advert cannot break that tie
-        # without picking one of two jobs it is genuinely advertising.
         return result
     if result.method != METHOD_AMBIGUOUS:
         return result

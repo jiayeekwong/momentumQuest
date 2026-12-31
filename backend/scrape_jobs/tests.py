@@ -82,6 +82,21 @@ class TitleCleaningTests(TestCase):
     def test_short_fragments_are_dropped(self):
         self.assertNotIn('IT', title_segments('IT / Software Engineer'))
 
+    def test_splits_at_a_long_dash_but_not_inside_a_hyphenated_word(self):
+        for dash in ('–', '—', ' – ', ' — '):
+            with self.subTest(dash=dash):
+                self.assertEqual(
+                    title_segments(f'Full-Stack Developer{dash}Digital Banking'),
+                    ['Full-Stack Developer', 'Digital Banking'])
+
+    def test_an_abbreviated_level_is_removed_with_its_full_stop(self):
+        self.assertEqual(title_without_career_level('Sr. System Analyst'),
+                         'system analyst')
+        self.assertEqual(title_without_career_level('Jr. Data Engineer'),
+                         'data engineer')
+        self.assertEqual(title_without_career_level('Junior .NET Developer'),
+                         title_without_career_level('.NET Developer'))
+
 
 
 class CanonicalSourceUrlTests(TestCase):
@@ -417,6 +432,50 @@ class MarketRoleClassifierTests(TestCase):
         self.assertEqual(result.market_role, self.frontend)
         self.assertEqual(result.method, METHOD_SEGMENT)
 
+    def test_a_long_dash_separates_the_role_from_its_team(self):
+        for raw, expected in (
+            ("Senior Backend Engineer – Industrial Platform", self.backend),
+            ("Sr. Software Engineer — Subscriptions", self.software),
+            ("Manager – Frontend Engineer", self.frontend),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.classify(raw).market_role, expected)
+
+    def test_a_role_beside_or_inside_brackets_is_found(self):
+        for raw, expected in (
+            ("Backend Engineer (Senior level) in Petaling Jaya", self.backend),
+            ("Citizen Services Lead (Data Engineer)", self.data_engineer),
+            ("IT Executive (Software Developer)", self.software),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.classify(raw).market_role, expected)
+
+    def test_brackets_never_outvote_the_title(self):
+        result = self.classify("Data Engineer (Backend Engineer team)")
+        self.assertEqual(result.market_role, self.data_engineer)
+        self.assertEqual(
+            self.classify("Data Engineer (Backend Developer)").market_role,
+            self.data_engineer)
+
+    def test_a_vague_title_with_unhelpful_brackets_stays_ambiguous(self):
+        result = self.classify("IT Manager (Manufacturing)")
+        self.assertIsNone(result.market_role)
+        self.assertEqual(result.method, METHOD_AMBIGUOUS)
+
+    def test_brackets_narrow_a_generic_developer_title(self):
+        for raw, expected in (
+            ("Software Engineer (Full-Stack)", self.fullstack),
+            ("Senior Software Developer (Back-End, Java)", self.backend),
+            ("Software Engineer (Frontend Developer)", self.frontend),
+            # A technology or an industry is not a specialism, and two
+            # specialisms do not pick one.
+            ("Software Engineer (Java)", self.software),
+            ("Software Engineer (Mobile Banking)", self.software),
+            ("Software Engineer (Frontend / Backend)", self.software),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.classify(raw).market_role, expected)
+
     def test_recruiter_noise_does_not_defeat_a_match(self):
         result = self.classify(
             "Urgently Hiring - Software Developer (Remote) | RM6,000")
@@ -425,13 +484,17 @@ class MarketRoleClassifierTests(TestCase):
 
     # -- what must not classify --------------------------------------------
 
-    def test_a_title_naming_two_careers_is_ambiguous(self):
-        result = self.classify("Frontend Engineer / Backend Engineer")
-
-        self.assertIsNone(result.market_role)
-        self.assertEqual(result.method, METHOD_AMBIGUOUS)
-        self.assertEqual({role.name for role in result.candidates},
-                         {"Frontend Developer", "Backend Developer"})
+    def test_a_title_naming_two_careers_uses_the_first(self):
+        for raw, first, other in (
+            ("Frontend Engineer / Backend Engineer", self.frontend, self.backend),
+            ("Backend Engineer / Frontend Engineer", self.backend, self.frontend),
+        ):
+            with self.subTest(raw=raw):
+                result = self.classify(raw)
+                self.assertEqual(result.market_role, first)
+                self.assertEqual(result.method, METHOD_SEGMENT)
+                self.assertEqual(result.candidates, (other,))
+                self.assertIn("more than one career", result.evidence)
 
     def test_an_unmapped_title_stays_unclassified(self):
         result = self.classify("Underwater Basket Weaver")
@@ -556,14 +619,13 @@ class JdResolutionTests(TestCase):
         self.assertEqual(result.method, METHOD_UNCLASSIFIED)
 
     def test_a_title_naming_two_careers_is_not_broken_by_the_description(self):
-        """Two careers in one title is an advert for two jobs. Responsibilities
-        favouring one of them do not make it the answer -- the other job is
-        still being advertised."""
-        result = self.classify("Network Engineer / Software Engineer",
+        """The first career in the title is used, whatever the
+        responsibilities favour."""
+        result = self.classify("Software Engineer / Network Engineer",
                                self.NETWORK_JD)
 
-        self.assertIsNone(result.market_role)
-        self.assertEqual(result.method, METHOD_AMBIGUOUS)
+        self.assertEqual(result.market_role.name, "Software Engineer")
+        self.assertEqual(result.method, METHOD_SEGMENT)
 
     def test_a_department_word_beside_a_career_does_not_block_the_match(self):
         """"IT Executive" names no career, so it cannot compete with the half
@@ -676,17 +738,17 @@ class ClassifyMarketRolesCommandTests(TestCase):
         self.assertIsNone(listing.market_role)
         self.assertEqual(listing.classification_method, METHOD_UNCLASSIFIED)
 
-    def test_a_two_career_title_records_candidates_for_review(self):
+    def test_a_two_career_title_uses_the_first_and_records_the_other(self):
         listing = self.listing("Frontend Engineer / Backend Engineer")
 
         call_command("classify_market_roles", verbosity=0)
         listing.refresh_from_db()
 
-        self.assertIsNone(listing.market_role)
-        self.assertEqual(listing.classification_method, METHOD_AMBIGUOUS)
+        self.assertEqual(listing.market_role.name, "Frontend Developer")
+        self.assertEqual(listing.classification_method, METHOD_SEGMENT)
         self.assertEqual(
             {c.market_role.name for c in listing.role_candidates.all()},
-            {"Frontend Developer", "Backend Developer"})
+            {"Backend Developer"})
 
     def test_rerunning_is_idempotent(self):
         self.listing("Frontend Engineer")
@@ -845,6 +907,33 @@ class AdditiveOnlyReextractTests(TestCase):
         self.assertTrue(new.job_skills.filter(skill=java).exists())
         self.assertFalse(self.listing.job_skills.filter(skill=java).exists())
         self.assertIn("1 advert(s) to read", output.getvalue())
+
+    def test_added_since_leaves_older_adverts_alone(self):
+        java = Skill.objects.create(skill_name="Java")
+        old, new = (
+            JobListing.objects.create(
+                job_title="Backend Engineer", description="Java is required.",
+                source_type=JobListing.SourceType.SCRAPED,
+                source_url="https://example.test/since-%s" % name)
+            for name in ("old", "new"))
+        day = timezone.localdate()
+        JobListing.objects.filter(pk=old.pk).update(
+            posted_time=timezone.now() - timedelta(days=3))
+        output = StringIO()
+
+        call_command("reextract_job_skills", "--missing-only",
+                     "--added-since", day.isoformat(), stdout=output)
+
+        self.assertTrue(new.job_skills.filter(skill=java).exists())
+        self.assertFalse(old.job_skills.exists())
+        self.assertIn("1 advert(s) to read", output.getvalue())
+
+    def test_added_since_cannot_be_combined_with_a_resumed_run(self):
+        from uuid import uuid4
+
+        with self.assertRaisesMessage(CommandError, "cannot be combined"):
+            call_command("reextract_job_skills", "--added-since", "2026-12-30",
+                         "--resume-run", str(uuid4()), stdout=StringIO())
 
     def test_missing_only_cannot_be_combined_with_a_resumed_run(self):
         from uuid import uuid4
@@ -4166,7 +4255,7 @@ class MarketRoleSeedReproducibilityTests(TestCase):
 
     def test_a_fresh_load_produces_the_whole_reviewed_taxonomy(self):
         self.assertEqual(MarketRole.objects.count(), 32)
-        self.assertEqual(MarketRoleAlias.objects.count(), 235)
+        self.assertEqual(MarketRoleAlias.objects.count(), 1076)
 
     def test_product_manager_exists_after_a_fresh_load(self):
         """The role the seed was missing.
@@ -4194,7 +4283,7 @@ class MarketRoleSeedReproducibilityTests(TestCase):
         call_command("load_market_roles")
 
         self.assertEqual(MarketRole.objects.count(), 32)
-        self.assertEqual(MarketRoleAlias.objects.count(), 235)
+        self.assertEqual(MarketRoleAlias.objects.count(), 1076)
 
     # ---- the check itself --------------------------------------------------
 

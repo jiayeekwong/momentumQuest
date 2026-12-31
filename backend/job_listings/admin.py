@@ -113,11 +113,11 @@ class ScrapeLogAdmin(admin.ModelAdmin):
 class MarketRoleCandidateAdmin(admin.ModelAdmin):
     """The review queue for evidence that may not classify on its own.
 
-    A title naming two careers, and any similarity-ranked suggestion, land
-    here rather than writing JobListing.market_role -- see the model
-    docstring. Approving is what promotes a candidate into a classification,
-    and the excerpt is shown in the list so a reviewer can judge without
-    opening each advert.
+    The other careers in a title that names more than one, and any
+    similarity-ranked suggestion, land here rather than writing
+    JobListing.market_role -- see the model docstring. Approving is what
+    promotes a candidate into a classification, and the excerpt is shown in
+    the list so a reviewer can judge without opening each advert.
     """
     list_display  = (
         "listing_title", "market_role", "source", "status",

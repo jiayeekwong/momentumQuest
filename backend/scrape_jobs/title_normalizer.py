@@ -36,11 +36,11 @@ import unicodedata
 CAREER_LEVEL_PATTERNS = (
     ("INTERN",    (r"\bintern(?:ship)?\b", r"\btrainee\b", r"\bapprentice\b")),
     ("GRADUATE",  (r"\bfresh\s+grad(?:uate)?s?\b", r"\bgraduate\b")),
-    ("JUNIOR",    (r"\bjunior\b", r"\bjnr\b", r"\bjr\.?\b",
+    ("JUNIOR",    (r"\bjunior\b", r"\bjnr\b", r"\bjr\b\.?",
                    r"\bentry[ -]?level\b", r"\bfresh\s+entry\b")),
     ("ASSOCIATE", (r"\bassociate\b",)),
     ("MID",       (r"\bmid[ -]?level\b", r"\bmid\b")),
-    ("SENIOR",    (r"\bsenior\b", r"\bsnr\b", r"\bsr\.?\b")),
+    ("SENIOR",    (r"\bsenior\b", r"\bsnr\b", r"\bsr\b\.?")),
 )
 
 #: Removing "associate" can destroy a title -- "Associate Engineer" becomes
@@ -141,8 +141,11 @@ ABBREVIATION_EXPANSIONS = (
 
 # Employers cram several roles into one posting: "Web Developer / Full Stack
 # Developer". Deliberately excludes "and", which joins qualifiers more often
-# than it joins roles ("Research and Development Engineer").
-SEGMENT_SPLITTER = re.compile(r"\s*(?:[|/·•]|\s-\s|\bcum\b|,)\s*", re.IGNORECASE)
+# than it joins roles ("Research and Development Engineer"). A plain hyphen
+# needs spaces around it ("Full-Stack" is one word); a long dash never joins
+# the parts of a word, so it does not.
+SEGMENT_SPLITTER = re.compile(r"\s*(?:[|/·•–—]|\s-\s|\bcum\b|,)\s*",
+                              re.IGNORECASE)
 
 MINIMUM_SEGMENT_LENGTH = 4
 
@@ -162,13 +165,35 @@ def expand_abbreviations(title):
     return re.sub(r"\s+", " ", value).strip()
 
 
-def title_segments(title):
+def title_segments(title, minimum_length=MINIMUM_SEGMENT_LENGTH):
     """Split a multi-role title into its individually matchable parts."""
     return [
         segment.strip()
         for segment in SEGMENT_SPLITTER.split(title or "")
-        if len(segment.strip()) >= MINIMUM_SEGMENT_LENGTH
+        if len(segment.strip()) >= minimum_length
     ]
+
+
+def parenthetical_segments(title, minimum_length=MINIMUM_SEGMENT_LENGTH):
+    """What a title says inside its brackets, split like the title itself.
+
+    "Assistant Manager, Enterprise Solutions (Business Analyst)" names the job
+    only in the brackets. They usually hold recruiter copy, so this is read
+    separately and only as a fallback.
+    """
+    return [segment
+            for group in PARENTHETICAL_PATTERN.findall(title or "")
+            for segment in title_segments(group.strip("()[]{} "),
+                                          minimum_length)]
+
+
+def segments_around_brackets(title):
+    """The parts of a title on either side of its brackets.
+
+    "Backend Engineer (Senior level) in Petaling Jaya" -> the role, then the
+    place, instead of the two run together.
+    """
+    return title_segments(PARENTHETICAL_PATTERN.sub(" | ", title or ""))
 
 
 def normalize_occupation_label(value):
@@ -231,7 +256,8 @@ def title_without_career_level(title, strip_associate=False):
             continue
         for pattern in patterns:
             value = re.sub(pattern, " ", value, flags=re.IGNORECASE)
-    value = re.sub(r"\s+", " ", value).strip()
+    # The full stop too, so "Junior .NET Developer" and ".NET Developer" agree.
+    value = re.sub(r"\s+", " ", value).strip(" .")
 
     if strip_associate:
         candidate = re.sub(r"\s+", " ",
