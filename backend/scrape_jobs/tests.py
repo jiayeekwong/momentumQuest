@@ -830,6 +830,29 @@ class AdditiveOnlyReextractTests(TestCase):
         self.assertFalse(self.listing.job_skills.filter(skill=java).exists())
         self.assertTrue(JobSkill.objects.filter(pk=self.legacy_relation.pk).exists())
 
+    def test_missing_only_reads_just_the_adverts_without_skills(self):
+        java = Skill.objects.create(skill_name="Java")
+        self.listing.description = "Python and Java are required."
+        self.listing.save(update_fields=["description"])
+        new = JobListing.objects.create(
+            job_title="Backend Engineer", description="Java is required.",
+            source_type=JobListing.SourceType.SCRAPED,
+            source_url="https://example.test/reextract-new")
+        output = StringIO()
+
+        call_command("reextract_job_skills", "--missing-only", stdout=output)
+
+        self.assertTrue(new.job_skills.filter(skill=java).exists())
+        self.assertFalse(self.listing.job_skills.filter(skill=java).exists())
+        self.assertIn("1 advert(s) to read", output.getvalue())
+
+    def test_missing_only_cannot_be_combined_with_a_resumed_run(self):
+        from uuid import uuid4
+
+        with self.assertRaisesMessage(CommandError, "cannot be combined"):
+            call_command("reextract_job_skills", "--missing-only",
+                         "--resume-run", str(uuid4()), stdout=StringIO())
+
 
 class UnmatchedTitleReportTests(TestCase):
     """Coverage grows by review, so the review list has to be readable."""

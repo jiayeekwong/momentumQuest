@@ -79,3 +79,8 @@ research/onet_skill_catalog_viability/.cache/
 research/datamata_skill_catalog_viability/.cache/
 research/mto_cso_viability/.cache/
 backend/.scrape_state/
+
+# Gemini skill test: labelling sheets and results hold full advert text, and
+# this repository is public.
+backend/scrape_jobs/testing/*.xlsx
+backend/scrape_jobs/testing/results/

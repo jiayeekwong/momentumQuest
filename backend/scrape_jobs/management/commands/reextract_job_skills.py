@@ -12,6 +12,7 @@ is -- evidence and all. This prevents provider outages, prompt changes,
 or weaker answers from deleting or rewriting previously accepted evidence.
 
     python manage.py reextract_job_skills [--dry-run] [--show N]
+    python manage.py reextract_job_skills --missing-only
 
 Works in committed chunks with the skill vocabulary built once for the run.
 Both matter only at scale and only against a hosted database: rebuilding the
@@ -57,11 +58,19 @@ class Command(BaseCommand):
             "--scraped-only", action="store_true", default=True,
             help="Leave company-posted listings alone (default).")
         parser.add_argument(
+            "--missing-only", action="store_true",
+            help=("Only read adverts that have no skills yet, such as those "
+                  "saved by scrape_jobs --defer-skill-extraction."))
+        parser.add_argument(
             "--resume-run", type=uuid.UUID, default=None,
             help="Resume pending or retryable items from an extraction run.")
 
     def handle(self, *args, **options):
         run = None
+        if options.get("resume_run") and options["missing_only"]:
+            raise CommandError(
+                "--resume-run continues the adverts its run already chose, so "
+                "it cannot be combined with --missing-only.")
         if options.get("resume_run"):
             try:
                 run = SkillExtractionRun.objects.get(pk=options["resume_run"])
@@ -85,6 +94,8 @@ class Command(BaseCommand):
             if options["scraped_only"]:
                 listings = listings.filter(
                     source_type=JobListing.SourceType.SCRAPED)
+            if options["missing_only"]:
+                listings = listings.filter(job_skills__isnull=True)
             ids = list(listings.values_list("id", flat=True))
             run = SkillExtractionRun.objects.create(
                 kind=SkillExtractionRun.Kind.BACKFILL,
@@ -104,6 +115,7 @@ class Command(BaseCommand):
                     ).hexdigest(),
                 ) for job in jobs
             ], ignore_conflicts=True)
+        self.stdout.write(f"Run {run.pk}: {len(ids)} advert(s) to read.")
 
         # Once for the run, not once per advert. Re-reading the skill and alias
         # tables for each listing is two full-table queries apiece: unnoticeable
