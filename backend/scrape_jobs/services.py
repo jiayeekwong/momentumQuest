@@ -303,7 +303,9 @@ def save_scraped_job(job_data, index=None, terms=None, taxonomy_service=None,
     job_title_ref = get_or_create_job_title(job_title, job_category,
                                             classification.market_role)
 
-    listing, created = JobListing.objects.update_or_create(
+    # The stored description is about to be replaced, so it is not read back.
+    listing, created = JobListing.objects.defer(
+        "description").update_or_create(
         source_url=source_url,
         defaults={
             "category":      job_category,

@@ -18,7 +18,7 @@ from django.utils import timezone
 from job_listings.models import JobListing, MarketRoleCandidate
 from scrape_jobs.market_role_classifier import (
     METHOD_AMBIGUOUS, METHOD_JD, METHOD_UNCLASSIFIED,
-    build_index, classify_listing,
+    build_index, classify_listing, classify_title,
 )
 from scrape_jobs.title_normalizer import (
     extract_career_level, normalize_title, title_without_career_level,
@@ -61,9 +61,26 @@ class Command(BaseCommand):
         updates = []
         now = timezone.now()
 
-        for listing in listings.iterator(chunk_size=500):
+        # Only an ambiguous title is settled by the advert's text, and that is
+        # a few hundred of twelve thousand, so only theirs is fetched. Reading
+        # every description moved about 35 MB per run.
+        listings = list(listings.only("id", "job_title"))
+        ambiguous_ids = [
+            listing.id for listing in listings
+            if classify_title(listing.job_title or "",
+                              index).method == METHOD_AMBIGUOUS
+        ]
+        descriptions = {}
+        for start in range(0, len(ambiguous_ids), 500):
+            descriptions.update(
+                JobListing.objects
+                .filter(id__in=ambiguous_ids[start:start + 500])
+                .values_list("id", "description"))
+
+        for listing in listings:
             title = listing.job_title or ""
-            result = classify_listing(title, listing.description, index)
+            result = classify_listing(
+                title, descriptions.get(listing.id, ""), index)
 
             listing.normalized_job_title = normalize_title(title)
             listing.career_level = extract_career_level(title)

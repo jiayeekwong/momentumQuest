@@ -163,6 +163,16 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
         return instance
 
 
+def applications_total(job):
+    """How many applications a listing has, counted by the database.
+
+    A list view annotates the count. Prefetching the applications to count
+    them fetched every applicant's snapshot and cover note for one number.
+    """
+    total = getattr(job, 'applications_total', None)
+    return job.applications.count() if total is None else total
+
+
 class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
     required_skills    = serializers.SerializerMethodField()
     applicants_count   = serializers.SerializerMethodField()
@@ -203,7 +213,7 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
         ]
 
     def get_applicants_count(self, obj):
-        return obj.applications.count()
+        return applications_total(obj)
 
     def _applied_job_ids(self):
         """Every job this student has applied to, read once per page.
@@ -247,7 +257,7 @@ class JobListingSummarySerializer(serializers.ModelSerializer):
         ]
 
     def get_applicants_count(self, obj):
-        return obj.applications.count()
+        return applications_total(obj)
 
 
 def verified_skill_ids(student):

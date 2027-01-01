@@ -429,16 +429,23 @@ def _terms_by_skill():
     inactive alias "xml" pointing at the Python library lxml very nearly
     filed Malaysian XML demand under a parser.
     """
-    terms = {}
-    for skill in Skill.objects.filter(is_active=True):
-        terms[skill] = [(skill.skill_name, DIRECT_CANONICAL)]
-    for alias in (SkillAlias.objects
-                  .filter(is_active=True, skill__is_active=True)
-                  .select_related("skill")):
-        entry = terms.setdefault(alias.skill,
-                                 [(alias.skill.skill_name, DIRECT_CANONICAL)])
-        entry.append((alias.alias_name,
-                      CONTEXTUAL_ALIAS if alias.requires_context else ALIAS))
+    # Named columns, and each alias matched to the skill already in hand. With
+    # the skill joined on, every alias row carried its whole skill back again.
+    skills = {
+        skill.id: skill
+        for skill in Skill.objects.filter(is_active=True).only(
+            "id", "skill_name", "skill_category", "skill_type")
+    }
+    terms = {skill: [(skill.skill_name, DIRECT_CANONICAL)]
+             for skill in skills.values()}
+    for skill_id, alias_name, requires_context in (
+            SkillAlias.objects
+            .filter(is_active=True, skill__is_active=True)
+            .values_list("skill_id", "alias_name", "requires_context")):
+        skill = skills.get(skill_id)
+        if skill is not None:
+            terms[skill].append(
+                (alias_name, CONTEXTUAL_ALIAS if requires_context else ALIAS))
     return terms
 
 

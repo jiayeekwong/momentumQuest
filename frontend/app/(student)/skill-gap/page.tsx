@@ -10,6 +10,7 @@ import { DashboardLayout } from '@/src/components/Layout';
 import { Card, Badge, Button } from '@/src/components/ui';
 import { cn } from '@/src/lib/utils';
 import { apiFetch } from '@/src/lib/apiFetch';
+import { cachedJson } from '@/src/lib/cachedJson';
 
 interface DemandSkill {
   skill_id: number;
@@ -213,6 +214,10 @@ export default function SkillGapPage() {
   const [roleData, setRoleData] = useState<MarketRolesResponse | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>('');
   const [savedRole, setSavedRole] = useState<string | null>(null);
+  // Until the saved target is known there is nothing to analyse. Starting
+  // without it ran the whole-market analysis on every visit and threw it away
+  // a moment later for the student's own role.
+  const [targetKnown, setTargetKnown] = useState(false);
   const [savingTarget, setSavingTarget] = useState(false);
   const [targetMessage, setTargetMessage] = useState<string | null>(null);
 
@@ -260,9 +265,8 @@ export default function SkillGapPage() {
   // Area. Broad Area is presentation only -- it groups the list and widens a
   // thin measurement; it never decides which role an advert belongs to.
   useEffect(() => {
-    apiFetch('/api/dashboard/skill-gap/market-roles/')
-      .then(r => (r.ok ? r.json() : null))
-      .then((data: ScopeResponse | null) => {
+    cachedJson<ScopeResponse>('/api/dashboard/skill-gap/market-roles/', 5 * 60_000)
+      .then(data => {
         setAreas(data?.results ?? []);
         setCoverage(data?.coverage ?? null);
       })
@@ -273,9 +277,8 @@ export default function SkillGapPage() {
   // or not the market can analyse them -- advert_count and analysable let the
   // page set expectations without removing the option.
   useEffect(() => {
-    apiFetch('/api/scrape-jobs/market-roles/')
-      .then(r => (r.ok ? r.json() : null))
-      .then((data: MarketRolesResponse | null) => setRoleData(data))
+    cachedJson<MarketRolesResponse>('/api/scrape-jobs/market-roles/', 5 * 60_000)
+      .then(data => setRoleData(data))
       .catch(() => {});
     apiFetch('/api/auth/profile/')
       .then(r => (r.ok ? r.json() : null))
@@ -284,10 +287,12 @@ export default function SkillGapPage() {
         setSavedRole(saved);
         if (saved) setSelectedRole(saved);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setTargetKnown(true));
   }, []);
 
   useEffect(() => {
+    if (!targetKnown) return;
     // Guards against a slow earlier request overwriting a newer selection.
     let cancelled = false;
     // An empty query used to mean "no role and no area", which the server
@@ -309,9 +314,10 @@ export default function SkillGapPage() {
       .catch(() => { if (!cancelled) setGap(null); })
       .finally(() => { if (!cancelled) setLoadedScope(scopeKey); });
     return () => { cancelled = true; };
-  }, [selectedRole, selectedArea, scopeKey]);
+  }, [targetKnown, selectedRole, selectedArea, scopeKey]);
 
   useEffect(() => {
+    if (!targetKnown) return;
     let cancelled = false;
     const query = selectedRole
       ? `?role=${encodeURIComponent(selectedRole)}`
@@ -332,7 +338,7 @@ export default function SkillGapPage() {
       });
 
     return () => { cancelled = true; };
-  }, [selectedRole, selectedArea, scopeKey]);
+  }, [targetKnown, selectedRole, selectedArea, scopeKey]);
 
   // What the market says about the selected role: how many adverts it rests
   // on, at which career levels, and how each was classified. There is no

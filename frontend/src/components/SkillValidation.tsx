@@ -8,6 +8,7 @@ import {
 import { Card, Badge, Button, Checkbox } from '@/src/components/ui';
 import { cn } from '@/src/lib/utils';
 import { apiFetch } from '@/src/lib/apiFetch';
+import { cachedJson } from '@/src/lib/cachedJson';
 import { usePrivacyNotice, toParagraphs, DocumentNotice } from '@/src/lib/privacyNotice';
 
 interface ParsedSubject {
@@ -817,9 +818,8 @@ export function SkillValidation({ onSkillsChanged }: { onSkillsChanged?: () => v
       .finally(() => setIsLoading(false));
     // The skill must be a real Skill row, not free text, or the certificate
     // could never be matched to a gap the student is trying to close.
-    apiFetch('/api/scrape-jobs/skills/')
-      .then(r => r.json())
-      .then((data: SkillOption[]) => setSkillOptions(Array.isArray(data) ? data : []))
+    cachedJson<SkillOption[]>('/api/scrape-jobs/skills/', 10 * 60_000)
+      .then(data => setSkillOptions(Array.isArray(data) ? data : []))
       .catch(() => {});
   }, []);
 

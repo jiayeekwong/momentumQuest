@@ -76,14 +76,20 @@ class SkillResolver:
     """A request-local canonical and alias index of selectable skills."""
 
     def __init__(self):
-        skills = list(Skill.objects.selectable())
+        skills = list(Skill.objects.selectable().only(
+            "id", "skill_name", "skill_category", "skill_type"))
         self._canonical = {
             normalise_skill_name(skill.skill_name): skill for skill in skills
         }
-        allowed_ids = {skill.id for skill in skills}
+        by_id = {skill.id: skill for skill in skills}
         self._aliases = {}
-        for alias in (SkillAlias.objects.filter(
-                is_active=True, skill_id__in=allowed_ids).select_related("skill")):
+        # Each alias takes the skill already loaded above, rather than having
+        # the whole skill row sent again beside every alias.
+        for alias in (SkillAlias.objects
+                      .filter(is_active=True, skill_id__in=by_id)
+                      .only("id", "alias_name", "requires_context",
+                            "skill_id")):
+            alias.skill = by_id[alias.skill_id]
             key = normalise_skill_name(alias.alias_name)
             # Case-only duplicate aliases in the seed point to the same skill.
             # Never let a later row override a canonical name or a genuinely

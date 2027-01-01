@@ -32,6 +32,7 @@ class Command(BaseCommand):
             JobListing.objects
             .filter(source_type=JobListing.SourceType.SCRAPED)
             .order_by("posted_time", "id")
+            .only("id", "source_url", "posted_time")
         )
         for listing in listings:
             groups[canonical_source_url(listing.source_url)].append(listing)

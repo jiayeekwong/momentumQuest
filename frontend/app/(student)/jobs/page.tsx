@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, MapPin, DollarSign, Calendar, CheckCircle2, XCircle, Bookmark, Briefcase, Sparkles, ExternalLink, ChevronDown, ArrowLeft } from 'lucide-react';
 import { DashboardLayout } from '@/src/components/Layout';
 import { Card, Badge, Button, Checkbox } from '@/src/components/ui';
@@ -72,6 +72,21 @@ interface MappedJob {
   // applied to from this page, so a shortlist adds nothing there.
   isSaved: boolean;
   isClosed: boolean;
+}
+
+/** One entry of the location menu, counted over the whole search. */
+interface Region {
+  label: string;
+  count: number;
+}
+
+interface JobFeedPage {
+  count: number;
+  next: string | null;
+  results: ScrapedJob[];
+  // First page only: they describe every result, not the page.
+  regions?: Region[];
+  saved_count?: number;
 }
 
 const stringToColor = (str: string): string => {
@@ -337,16 +352,23 @@ export default function JobListingsPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [detailOpen]);
   const [search, setSearch] = useState('');
-  // Empty means every location. Held here rather than sent to the API --
-  // see the locationOptions comment below for why this one is client-side
-  // while search is not.
+  // Empty means every location.
   const [location, setLocation] = useState('');
   // A shortlist tab rather than a separate page: the student is already
   // looking at jobs, and the saved ones are the same objects with the same
   // detail panel beside them.
   const [view, setView] = useState<'all' | 'saved'>('all');
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [feedLoading, setFeedLoading] = useState(true);
+  const [companyLoading, setCompanyLoading] = useState(true);
+  const isLoading = feedLoading || companyLoading;
+  // The feed arrives a page at a time, best match first. The server counts and
+  // ranks every result; only the cards being shown are sent.
+  const [feedTotal, setFeedTotal] = useState(0);
+  const [nextPage, setNextPage] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [savedCount, setSavedCount] = useState(0);
   const [fetchedDescription, setFetchedDescription] =
     useState<{ id: string; text: string } | null>(null);
   const [applyMessage, setApplyMessage] = useState<string | null>(null);
@@ -453,6 +475,7 @@ export default function JobListingsPage() {
         method: next ? 'POST' : 'DELETE',
       });
       if (!res.ok) throw new Error('save failed');
+      setSavedCount(count => Math.max(0, count + (next ? 1 : -1)));
     } catch {
       setScrapedJobs(prev => prev.map(
         row => String(row.id) === job.id ? { ...row, is_saved: !next } : row));
@@ -472,20 +495,16 @@ export default function JobListingsPage() {
   // The locations actually present in the results, so every option returns
   // something and the student is never offered a place with no adverts in it.
   //
-  // Built from mappedJobs rather than from the filtered list, or choosing one
-  // location would collapse the menu to that single entry and strand the
-  // student there.
-  //
-  // Filtered on the client, unlike search. The scraped endpoint does take
-  // ?location=, but the company endpoint reads no query parameters at all, so
-  // a server-side filter would narrow the scraped half of the list and hand
-  // back every company advert regardless -- which reads as a broken filter
-  // rather than a partial one. Both halves are already in memory here.
+  // The server counts the scraped adverts, over the whole search rather than
+  // the chosen location, or choosing one would collapse the menu to that
+  // single entry and strand the student there. Company adverts are few and all
+  // in memory, so they are added to those counts here.
   const locationOptions = useMemo(() => {
     // Keyed by lowercase so one region cannot appear twice under two
     // spellings; the first spelling seen is the one displayed.
-    const tally = new Map<string, { label: string; count: number }>();
-    for (const job of mappedJobs) {
+    const tally = new Map<string, Region>(
+      regions.map(row => [row.label.toLowerCase(), { ...row }]));
+    for (const job of companyJobs.map(mapCompanyJob)) {
       const region = regionOf(job.location);
       if (!region) continue;
       const key = region.toLowerCase();
@@ -498,7 +517,7 @@ export default function JobListingsPage() {
     return [...tally.values()].sort(
       (a, b) => b.count - a.count || a.label.localeCompare(b.label)
     );
-  }, [mappedJobs]);
+  }, [regions, companyJobs]);
 
   const jobs = useMemo(() => {
     const wanted = location.trim().toLowerCase();
@@ -517,8 +536,10 @@ export default function JobListingsPage() {
     });
   }, [mappedJobs, view, location]);
 
-  const savedCount = useMemo(
-    () => scrapedJobs.filter(job => job.is_saved).length, [scrapedJobs]);
+  // Everything that matches, not just the cards loaded so far. An advert
+  // un-saved while looking at the shortlist has left the list but is still in
+  // the server's count, so the ones no longer shown are taken off.
+  const totalJobs = feedTotal - scrapedJobs.length + jobs.length;
 
   // Keep the detail panel pointing at something that is actually in the list.
   //
@@ -578,37 +599,85 @@ export default function JobListingsPage() {
       .catch(() => {});
   }, []);
 
-  // Fetch jobs from both endpoints — debounced on search change
+  // What the feed is being asked for. Changing any of it starts again at page
+  // one; asking for more repeats it with the next page number.
+  const feedQuery = useMemo(() => {
+    const params = new URLSearchParams({ rank: 'match' });
+    if (search) params.set('search', search);
+    if (location) params.set('region', location);
+    if (view === 'saved') {
+      params.set('saved', 'true');
+      // A shortlist shrinks as it is edited, which would shift later pages.
+      params.set('page_size', '100');
+    }
+    return params.toString();
+  }, [search, location, view]);
+  const currentFeedQuery = useRef(feedQuery);
+
+  // Both requests go through apiFetch so they carry the bearer token. The
+  // scraped endpoint is public, but match_score is computed against the
+  // logged-in student — fetching it anonymously returned null for every
+  // scraped job, which is most of the feed.
   useEffect(() => {
+    currentFeedQuery.current = feedQuery;
+    let cancelled = false;
     const timer = setTimeout(() => {
-      setIsLoading(true);
+      setFeedLoading(true);
+      apiFetch(`/api/scrape-jobs/scraped/?${feedQuery}&page=1`)
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error('jobs unavailable'))))
+        .then((data: JobFeedPage) => {
+          if (cancelled) return;
+          setScrapedJobs(data.results ?? []);
+          setFeedTotal(data.count ?? 0);
+          setNextPage(data.next ? 2 : null);
+          setRegions(data.regions ?? []);
+          setSavedCount(data.saved_count ?? 0);
+        })
+        .catch(() => {})
+        .finally(() => { if (!cancelled) setFeedLoading(false); });
+    }, search ? 400 : 0);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [feedQuery, search]);
+
+  const loadMore = async () => {
+    if (nextPage === null || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await apiFetch(
+        `/api/scrape-jobs/scraped/?${feedQuery}&page=${nextPage}`);
+      if (!res.ok) return;
+      const data: JobFeedPage = await res.json();
+      // The student searched for something else while this was on its way.
+      if (currentFeedQuery.current !== feedQuery) return;
+      setScrapedJobs(prev => {
+        const shown = new Set(prev.map(job => job.id));
+        return [...prev, ...data.results.filter(job => !shown.has(job.id))];
+      });
+      setNextPage(data.next ? nextPage + 1 : null);
+    } catch {
+      // The button is still there to try again.
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setCompanyLoading(true);
       const params = new URLSearchParams();
       if (search) params.set('search', search);
-
-      // Both requests go through apiFetch so they carry the bearer token. The
-      // scraped endpoint is public, but match_score is computed against the
-      // logged-in student — fetching it anonymously returned null for every
-      // scraped job, which is most of the feed.
-      Promise.all([
-        apiFetch(`/api/scrape-jobs/scraped/?${params}`)
-          .then(r => r.json())
-          .then(data => {
-            const list: ScrapedJob[] = Array.isArray(data) ? data : (data.results ?? []);
-            setScrapedJobs(list);
-            return list;
-          })
-          .catch(() => []),
-        apiFetch(`/api/job-listings/public/?${params}`)
-          .then(r => r.json())
-          .then(data => {
-            const list: CompanyJob[] = Array.isArray(data) ? data : (data.results ?? []);
-            setCompanyJobs(list);
-            return list;
-          })
-          .catch(() => []),
-      ]).finally(() => setIsLoading(false));
+      apiFetch(`/api/job-listings/public/?${params}`)
+        .then(r => r.json())
+        .then(data => {
+          if (cancelled) return;
+          const list: CompanyJob[] = Array.isArray(data) ? data : (data.results ?? []);
+          setCompanyJobs(list);
+        })
+        .catch(() => {})
+        .finally(() => { if (!cancelled) setCompanyLoading(false); });
     }, search ? 400 : 0);
-    return () => clearTimeout(timer);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [search]);
 
   return (
@@ -888,7 +957,7 @@ export default function JobListingsPage() {
             <div className="flex items-center gap-2 px-1">
               <Sparkles size={16} className="text-primary" />
               <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">
-                {jobs.length} jobs found
+                {totalJobs} jobs found
               </p>
             </div>
 
@@ -1008,6 +1077,12 @@ export default function JobListingsPage() {
                   </>
                 )}
               </div>
+            )}
+            {!isLoading && nextPage !== null && (
+              <Button variant="outline" fullWidth className="h-11"
+                isLoading={loadingMore} onClick={loadMore}>
+                Show more jobs
+              </Button>
             )}
           </div>
         </div>

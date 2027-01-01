@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/src/lib/apiFetch';
+import { cachedJson } from '@/src/lib/cachedJson';
 import { RichText } from '@/src/lib/richText';
 
 const statusVariants: Record<string, 'neutral' | 'primary' | 'warning' | 'danger' | 'success'> = {
@@ -255,9 +256,9 @@ export default function DashboardPage() {
   // Only Market Roles with classified adverts behind them — anything else
   // renders an empty chart.
   useEffect(() => {
-    apiFetch('/api/dashboard/skill-gap/market-roles/')
-      .then(r => (r.ok ? r.json() : null))
-      .then((data) => setAreas(data?.results ?? []))
+    cachedJson<{ results?: typeof areas }>(
+      '/api/dashboard/skill-gap/market-roles/', 5 * 60_000)
+      .then(data => setAreas(data?.results ?? []))
       .catch(() => {});
   }, []);
 

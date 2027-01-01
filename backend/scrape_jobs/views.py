@@ -1,3 +1,4 @@
+from django.core.cache import caches
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, filters, status
@@ -11,7 +12,12 @@ from config.search import WholeWordSearchFilter
 from accounts.permissions import IsAdminUserRole, IsStudent
 
 from dashboard.views import MIN_LISTINGS_FOR_TARGET
+from job_listings.matching import student_skill_ids
 from job_listings.models import JobListing, SavedJob, ScrapeLog
+from .job_feed import (
+    UNLISTED_COLUMNS, JobFeedPagination, count_locations, in_region,
+    job_skills_for_cards, order_by_match, region_menu,
+)
 from .models import (
     JobCategory, JobTitle, MarketRole, Skill,
 )
@@ -61,6 +67,12 @@ class ScrapedJobListView(generics.ListAPIView):
       ?broad_area= — filter to one Broad Area
       ?ordering=   — e.g. -scraped_time, salary_min
       ?include_expired=true — also return lapsed listings (default: active only)
+      ?page=       — one page, as {count, next, previous, results}; page 1 also
+                     carries the location menu and the saved count. Without it
+                     the response is the plain list it always was.
+      ?page_size=  — adverts per page (default 30, at most 100)
+      ?region=     — one entry of the location menu
+      ?rank=match  — best match for this student first
 
     Lapsed listings are hidden by default: the source portal drops a posting
     after ~30 days, so an expired one sends the student to a dead page. They
@@ -69,6 +81,7 @@ class ScrapedJobListView(generics.ListAPIView):
     serializer_class = ScrapedJobListSerializer
     permission_classes = [AllowAny]
     filter_backends = [WholeWordSearchFilter, filters.OrderingFilter]
+    pagination_class = JobFeedPagination
     #: The description is deliberately not searched. It is prose, and matched
     #: an advert because the body said "training" or "available" rather than
     #: because the job had anything to do with what was typed -- for "ai", 96%
@@ -84,16 +97,58 @@ class ScrapedJobListView(generics.ListAPIView):
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        context["saved_job_ids"] = saved_job_ids_for(self.request)
+        context["saved_job_ids"] = self.saved_job_ids()
         return context
+
+    def saved_job_ids(self):
+        if not hasattr(self, "_saved_job_ids"):
+            self._saved_job_ids = saved_job_ids_for(self.request)
+        return self._saved_job_ids
+
     ordering_fields = ["posted_time", "posted_date", "salary_min", "salary_max"]
-    ordering = ["-posted_time"]
+    ordering = ["-posted_time", "-id"]
+
+    def filter_queryset(self, queryset):
+        """Search first, then the student's own view of the results.
+
+        The location menu and the saved count describe everything the search
+        found, so they are read before either filter narrows it.
+        """
+        params = self.request.query_params
+        found = queryset = super().filter_queryset(queryset)
+        region = (params.get("region") or "").strip()
+        self.location_counts = None
+        self.saved_count = None
+        if region or params.get("page") == "1":
+            self.location_counts = count_locations(found)
+        if params.get("page") == "1":
+            saved = self.saved_job_ids()
+            self.saved_count = (
+                found.filter(id__in=saved).count() if saved else 0)
+
+        if params.get("saved") == "true":
+            queryset = queryset.filter(id__in=self.saved_job_ids())
+        if region:
+            queryset = in_region(queryset, self.location_counts, region)
+        if params.get("rank") == "match":
+            student = getattr(self.request.user, "student_profile", None)
+            if student is not None:
+                queryset = order_by_match(queryset, student_skill_ids(student))
+        return queryset
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        if self.saved_count is not None:
+            response.data["regions"] = region_menu(self.location_counts)
+            response.data["saved_count"] = self.saved_count
+        return response
 
     def get_queryset(self):
         qs = (
             JobListing.objects.filter(source_type="SCRAPED")
             .select_related("category")
-            .prefetch_related("job_skills__skill")
+            .defer(*UNLISTED_COLUMNS)
+            .prefetch_related(job_skills_for_cards())
         )
         if self.request.query_params.get("include_expired") != "true":
             qs = qs.filter(status=JobListing.Status.ACTIVE)
@@ -110,8 +165,6 @@ class ScrapedJobListView(generics.ListAPIView):
             qs = qs.filter(job_type__icontains=job_type)
         if location:
             qs = qs.filter(location__icontains=location)
-        if self.request.query_params.get("saved") == "true":
-            qs = qs.filter(id__in=saved_job_ids_for(self.request))
         if broad_area:
             qs = qs.filter(market_role__broad_area__iexact=broad_area)
         if market_role:
@@ -128,7 +181,7 @@ class ScrapedJobDetailView(generics.RetrieveAPIView):
     queryset = (
         JobListing.objects.filter(source_type="SCRAPED")
         .select_related("category")
-        .prefetch_related("job_skills__skill")
+        .prefetch_related(job_skills_for_cards())
     )
     serializer_class = ScrapedJobDetailSerializer
     permission_classes = [AllowAny]
@@ -178,15 +231,14 @@ def skills_view(request):
     # Retired skills and ones still awaiting a reviewer are not part of the
     # vocabulary yet. Offering them in the certificate picker let a student
     # attach evidence to a skill the catalogue does not stand behind.
-    skills = Skill.objects.selectable().order_by("skill_category", "skill_name")
+    skills = (Skill.objects.selectable()
+              .order_by("skill_category", "skill_name")
+              .values("id", "skill_name", "skill_category"))
     search = (request.query_params.get("search") or "").strip()
     if search:
-        skills = skills.filter(skill_name__icontains=search)
-    return Response([
-        {"id": skill.id, "skill_name": skill.skill_name,
-         "skill_category": skill.skill_category}
-        for skill in skills
-    ])
+        return Response(list(skills.filter(skill_name__icontains=search)))
+    return Response(caches["reference"].get_or_set(
+        "selectable-skills", lambda: list(skills)))
 
 
 @api_view(["GET"])

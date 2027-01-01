@@ -10,9 +10,16 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/src/context/AuthContext';
 import { cn } from '@/src/lib/utils';
-import { apiFetch } from '@/src/lib/apiFetch';
+import { cachedJson } from '@/src/lib/cachedJson';
 import { PENDING_REVIEWS_CHANGED_EVENT } from '@/src/lib/adminReviewEvents';
 import { Logo } from './Logo';
+
+// How often the bell and the review badge ask again, and how long their last
+// answer serves the next page. Every check is several database queries on a
+// metered connection, so an open tab asks every five minutes; opening the
+// panel, returning to the tab and reviewing an item all ask sooner.
+const POLL_MS = 5 * 60_000;
+const REUSE_MS = 60_000;
 
 interface SidebarItem {
   icon: React.ElementType;
@@ -104,20 +111,27 @@ function NotificationBell({ accountKey, role }: {
   const seenAt = useSyncExternalStore(subscribeSeenAt, getSeenAt, () => '');
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const loadNotifications = useCallback(() => {
-    return apiFetch('/api/dashboard/notifications/')
-      .then(r => (r.ok ? r.json() : null))
+  const loadNotifications = useCallback((maxAgeMs: number) => {
+    return cachedJson<{ results?: NotificationItem[] }>(
+      '/api/dashboard/notifications/', maxAgeMs)
       .then(data => setItems(Array.isArray(data?.results) ? data.results : []))
       .catch(() => {})
       .finally(() => setIsLoading(false));
   }, []);
 
   useEffect(() => {
-    void loadNotifications();
+    void loadNotifications(REUSE_MS);
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void loadNotifications();
-    }, 60_000);
-    return () => window.clearInterval(timer);
+      if (document.visibilityState === 'visible') void loadNotifications(REUSE_MS);
+    }, POLL_MS);
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void loadNotifications(REUSE_MS);
+    };
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
   }, [loadNotifications]);
 
   // Close on an outside click or Escape, so the panel does not strand the page.
@@ -150,7 +164,7 @@ function NotificationBell({ accountKey, role }: {
     if (next) {
       // Marked seen on open, not on close: the user has now looked at them.
       writeSeenAt(seenKey, new Date().toISOString());
-      void loadNotifications();
+      void loadNotifications(0);
     }
   };
 
@@ -295,17 +309,17 @@ export function DashboardLayout({ children, title }: { children: ReactNode; titl
   }, [wrongRole, user, router]);
 
   // The badge uses the same department-scoped total as the dashboard card.
-  // Refresh on a short interval for new company submissions and immediately
-  // after this admin approves or rejects an item on the approvals page.
+  // Refreshed on an interval for new company submissions and immediately after
+  // this admin approves or rejects an item on the approvals page.
   useEffect(() => {
     if (user?.role !== 'admin') return;
     let cancelled = false;
 
-    const loadPendingReviews = () => {
-      void apiFetch('/api/dashboard/admin/')
-        .then(response => response.ok ? response.json() : null)
+    const loadPendingReviews = (maxAgeMs: number) => {
+      void cachedJson<{ pending_reviews?: number }>(
+        '/api/dashboard/admin/pending-reviews/', maxAgeMs)
         .then(data => {
-          const count = data?.stats?.pending_reviews;
+          const count = data?.pending_reviews;
           if (!cancelled && typeof count === 'number') {
             setPendingReviewCount(count);
           }
@@ -313,15 +327,20 @@ export function DashboardLayout({ children, title }: { children: ReactNode; titl
         .catch(() => {});
     };
 
-    loadPendingReviews();
-    window.addEventListener(PENDING_REVIEWS_CHANGED_EVENT, loadPendingReviews);
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') loadPendingReviews();
-    }, 60_000);
+    const onReviewed = () => loadPendingReviews(0);
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') loadPendingReviews(REUSE_MS);
+    };
+
+    loadPendingReviews(REUSE_MS);
+    window.addEventListener(PENDING_REVIEWS_CHANGED_EVENT, onReviewed);
+    document.addEventListener('visibilitychange', onReturn);
+    const timer = window.setInterval(onReturn, POLL_MS);
 
     return () => {
       cancelled = true;
-      window.removeEventListener(PENDING_REVIEWS_CHANGED_EVENT, loadPendingReviews);
+      window.removeEventListener(PENDING_REVIEWS_CHANGED_EVENT, onReviewed);
+      document.removeEventListener('visibilitychange', onReturn);
       window.clearInterval(timer);
     };
   }, [user?.id, user?.role]);

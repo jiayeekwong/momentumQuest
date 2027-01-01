@@ -32,6 +32,9 @@ different name. It is displayed where known and hidden where not.
 import re
 from collections import OrderedDict
 
+from django.core.cache import caches
+from django.db.models import Q
+
 from .models import CourseCatalogue, LearningResource
 
 #: How many to show per skill before "View more". Enough to choose between,
@@ -137,19 +140,10 @@ def related_resources(skill, limit=DEFAULT_PER_SKILL, authority=None):
     matters because a student who returns to the page should find what they
     saw, and because a test can assert it.
     """
-    rows = list(
+    related = (
         LearningResource.objects
         .filter(skill=skill, is_active=True)
-        .select_related("skill")
-    )
-    if not rows:
-        return [], 0
-
-    # One query for the evidence behind all of them, rather than one per row.
-    cards = dict(
-        CourseCatalogue.objects
-        .filter(url__in=[row.url for row in rows])
-        .values_list("url", "card_text")
+        .only("id", "title", "platform", "url", "type")
     )
     vendor = (authority or {}).get(skill.skill_name)
     # One query for the names this skill also goes by. Contextual aliases are
@@ -160,11 +154,52 @@ def related_resources(skill, limit=DEFAULT_PER_SKILL, authority=None):
         .values_list("alias_name", flat=True)
     )
 
+    # Tiers are listed strictly in order, so when enough courses name the
+    # skill in their title the rest cannot reach the slice. A popular skill has
+    # several hundred courses, each with a paragraph of card text, and a page
+    # asks this for a dozen skills: reading them all to show five apiece moved
+    # about 5 MB per page view.
+    if limit is not None:
+        named = Q()
+        for term in (skill.skill_name, *aliases):
+            named |= Q(title__icontains=term)
+        titled = [
+            row for row in related.filter(named)
+            if evidence_tier(skill.skill_name, row.title, "", aliases) == TITLE
+        ]
+        if len(titled) >= limit:
+            return (_ranked({TITLE: titled}, vendor)[:limit], related.count())
+
+    rows = list(related)
+    if not rows:
+        return [], 0
+
     tiers = {}
+    untitled = []
     for row in rows:
+        if evidence_tier(skill.skill_name, row.title, "", aliases) == TITLE:
+            tiers.setdefault(TITLE, []).append(row)
+        else:
+            untitled.append(row)
+
+    # One query for the evidence behind all of them, rather than one per row,
+    # and only where the title has not already settled it.
+    cards = dict(
+        CourseCatalogue.objects
+        .filter(url__in=[row.url for row in untitled])
+        .values_list("url", "card_text")
+    ) if untitled else {}
+    for row in untitled:
         tier = evidence_tier(skill.skill_name, row.title,
                              cards.get(row.url, ""), aliases)
         tiers.setdefault(tier, []).append(row)
+
+    ordered = _ranked(tiers, vendor)
+    return (ordered if limit is None else ordered[:limit]), len(rows)
+
+
+def _ranked(tiers, vendor):
+    """Order each evidence band, then join the bands strongest first."""
 
     for band in tiers.values():
         band.sort(key=lambda row: (
@@ -175,8 +210,19 @@ def related_resources(skill, limit=DEFAULT_PER_SKILL, authority=None):
             row.title.casefold(),
         ))
 
-    ordered = _diversify_within_tiers(tiers)
-    return (ordered if limit is None else ordered[:limit]), len(rows)
+    return _diversify_within_tiers(tiers)
+
+
+def cached_related_resources(skill, limit=DEFAULT_PER_SKILL, authority=None):
+    """``related_resources``, remembered for a few minutes.
+
+    The list depends on the catalogue and never on the student, so everyone
+    with the same gap can share one answer. It follows an import or a scrape
+    within REFERENCE_CACHE_SECONDS.
+    """
+    return caches["reference"].get_or_set(
+        f"related-resources:{skill.pk}:{limit}",
+        lambda: related_resources(skill, limit=limit, authority=authority))
 
 
 def free_status(urls):

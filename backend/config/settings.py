@@ -151,6 +151,11 @@ DATABASES = {
             "keepalives_interval": 10,
             "keepalives_count": 5,
         },
+        # Neon's pooled endpoint is PgBouncer in transaction mode, which may
+        # run each fetch of a server-side cursor on a different backend. The
+        # rows are then read in one go instead, as Django documents.
+        'DISABLE_SERVER_SIDE_CURSORS': (
+            '-pooler.' in os.getenv('DB_HOST', '')),
     }
 }
 
@@ -161,6 +166,27 @@ DATABASES = {
 if _RUNNING_TESTS:
     DATABASES['default']['CONN_MAX_AGE'] = 0
     DATABASES['default']['CONN_HEALTH_CHECKS'] = False
+
+    # Tests never run against Neon. The runner builds a whole database, loads
+    # the seed catalogues into it and throws it away, and on the free plan
+    # every row it reads back counts against the same monthly transfer
+    # allowance the live site depends on. TEST_DB_* names a local server.
+    if os.getenv("TEST_DB_HOST"):
+        DATABASES['default'].update({
+            'HOST': os.environ["TEST_DB_HOST"],
+            'PORT': os.getenv("TEST_DB_PORT", "5432"),
+            'NAME': os.getenv("TEST_DB_NAME", "momentumquest_db"),
+            'USER': os.getenv("TEST_DB_USER", "postgres"),
+            'PASSWORD': os.getenv("TEST_DB_PASSWORD", ""),
+        })
+        DATABASES['default']['OPTIONS'].pop("sslmode", None)
+    elif (DATABASES['default']['HOST'].endswith(".neon.tech")
+          and os.getenv("ALLOW_REMOTE_TEST_DB", "false").lower() != "true"):
+        raise ImproperlyConfigured(
+            "The tests would run on Neon and use up its monthly transfer "
+            "allowance. Set TEST_DB_HOST, TEST_DB_USER and TEST_DB_PASSWORD "
+            "in backend/.env to a local PostgreSQL server, or set "
+            "ALLOW_REMOTE_TEST_DB=true to run them there anyway.")
 
 
 # Password validation
@@ -242,6 +268,24 @@ else:
             "KEY_PREFIX": os.getenv("DJANGO_CACHE_PREFIX", "momentumquest"),
         }
     }
+
+# Catalogue data that changes only when a scrape or an import runs. Held in
+# each worker's own memory and never in the default cache: in production that
+# one is a table in the same Neon database, so a hit would cross the network
+# the cache exists to avoid. Two workers may disagree until an entry expires,
+# which is harmless here and is why throttling must not use it.
+#
+# Off under the test runner, where rows change between tests in one process.
+REFERENCE_CACHE_SECONDS = int(os.getenv("REFERENCE_CACHE_SECONDS", "600"))
+CACHES["reference"] = (
+    {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}
+    if _RUNNING_TESTS else {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "momentumquest-reference",
+        "TIMEOUT": REFERENCE_CACHE_SECONDS,
+        "OPTIONS": {"MAX_ENTRIES": 1000},
+    }
+)
 
 
 # Throttling is scoped rather than global: the public job feed is meant to be

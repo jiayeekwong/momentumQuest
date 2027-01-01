@@ -37,6 +37,8 @@ def application_events(student):
         .filter(application__student=student)
         .exclude(to_status="PENDING")
         .select_related("application__job", "application__job__company")
+        .defer("application__job__description",
+               "application__applicant_snapshot", "application__cover_note")
         .order_by("-changed_at")[:FEED_LIMIT]
     )
 
@@ -66,6 +68,7 @@ def application_events(student):
         )
         .exclude(status=JobApplication.Status.PENDING)
         .select_related('job', 'job__company')
+        .defer('job__description', 'applicant_snapshot', 'cover_note')
         .order_by('-status_changed_at')[:FEED_LIMIT]
     )
     for application in legacy:
@@ -158,7 +161,9 @@ def announcement_events(*, audiences=None, user=None, href="/dashboard"):
         from .audiences import visible_announcements_for
         announcements = visible_announcements_for(user, announcements)
 
-    for announcement in announcements.order_by("-publish_time")[:FEED_LIMIT]:
+    # Headlines only: the panel polls, and message is the whole announcement.
+    headlines = announcements.only("id", "title", "publish_time")
+    for announcement in headlines.order_by("-publish_time")[:FEED_LIMIT]:
         yield {
             "kind": "ANNOUNCEMENT",
             "at": _iso(announcement.publish_time),

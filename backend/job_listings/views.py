@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -47,8 +48,12 @@ class CompanyJobListingView(APIView):
 
     def get(self, request):
         company = request.user.company_profile
-        listings = JobListing.objects.filter(company=company).select_related(
-        ).prefetch_related('job_skills__skill', 'applications')
+        listings = (
+            JobListing.objects.filter(company=company)
+            .select_related('category')
+            .defer('description', 'classification_evidence')
+            .annotate(applications_total=Count('applications'))
+        )
         serializer = JobListingSummarySerializer(listings, many=True)
         return Response(serializer.data)
 
@@ -107,6 +112,7 @@ class CompanyApplicationListView(APIView):
             JobApplication.objects
             .filter(job__company=company)
             .select_related('student__user', 'job')
+            .defer('job__description', 'job__classification_evidence')
             .prefetch_related(
                 'student__student_skills__skill',
                 'job__job_skills__skill',
@@ -173,7 +179,8 @@ class PublicJobListingView(generics.ListAPIView):
             .filter(status='ACTIVE', source_type='COMPANY')
             .exclude(closing_date__lt=timezone.localdate())
             .select_related('category', 'company')
-            .prefetch_related('job_skills__skill', 'applications')
+            .prefetch_related('job_skills__skill')
+            .annotate(applications_total=Count('applications'))
         )
 
 
@@ -195,6 +202,7 @@ class StudentJobApplicationView(APIView):
             JobApplication.objects
             .filter(student=student)
             .select_related('job__company', 'job__category')
+            .defer('job__description', 'job__classification_evidence')
         )
         serializer = StudentApplicationSerializer(applications, many=True)
         return Response(serializer.data)

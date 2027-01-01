@@ -33,7 +33,9 @@ from resources.models import (
     Certificate, LearningResource, TrainingProgramme,
 )  # Certificate: admin dashboard only
 from resources.providers import authority_index, get_provider, provider_names
-from resources.relevance import DEFAULT_PER_SKILL, free_status, related_resources
+from resources.relevance import (
+    DEFAULT_PER_SKILL, cached_related_resources, free_status,
+)
 from resources.attachments import (
     ANNOUNCEMENT_ATTACHMENT_DIR,
     StoredAttachmentView,
@@ -543,8 +545,8 @@ def pick_resources_for_gap(missing_ids, per_skill=DEFAULT_PER_SKILL):
 
     groups = []
     for skill in Skill.objects.filter(id__in=missing_ids):
-        resources, total = related_resources(skill, limit=per_skill,
-                                             authority=authority)
+        resources, total = cached_related_resources(
+            skill, limit=per_skill, authority=authority)
         if resources:
             groups.append({"skill": skill, "resources": resources,
                            "total": total})
@@ -806,8 +808,8 @@ class SkillResourcesView(APIView):
 
         authority = authority_index(
             get_provider(name) for name in provider_names())
-        resources, total = related_resources(skill, limit=None,
-                                             authority=authority)
+        resources, total = cached_related_resources(
+            skill, limit=None, authority=authority)
         prices = free_status(resource.url for resource in resources)
 
         return Response({
@@ -1439,6 +1441,7 @@ class StudentDashboardView(APIView):
         recent_applications = (
             student.job_applications
             .select_related('job__company')
+            .defer('job__description', 'applicant_snapshot', 'cover_note')
             .order_by('-applied_time')[:3]
         )
 
@@ -1518,6 +1521,41 @@ class StudentDashboardView(APIView):
         })
 
 
+def pending_review_counts(user):
+    """What is waiting for this administrator, within their department."""
+    certificates = Certificate.objects.filter(
+        verified_status='PENDING').count()
+    training = TrainingProgramme.objects.filter(
+        approval_status=TrainingProgramme.ApprovalStatus.PENDING)
+    if not user.is_superuser:
+        department_id = getattr(
+            admin_profile_for(user), 'department_id', None)
+        training = (training.filter(department_id=department_id)
+                    if department_id else training.none())
+    training = training.count()
+    announcements = Announcement.objects.filter(
+        approval_status=Announcement.ApprovalStatus.PENDING,
+        submitted_by__role='COMPANY').count()
+    return {
+        'pending_certificates': certificates,
+        'pending_training_programmes': training,
+        'pending_announcements': announcements,
+        'pending_reviews': certificates + training + announcements,
+    }
+
+
+class AdminPendingReviewsView(APIView):
+    """
+    GET /api/dashboard/admin/pending-reviews/
+    The sidebar badge on every admin page. It polls, so it has its own
+    endpoint rather than rebuilding the whole dashboard for one number.
+    """
+    permission_classes = [IsAdminUserRole]
+
+    def get(self, request):
+        return Response(pending_review_counts(request.user))
+
+
 class AdminDashboardView(APIView):
     """
     GET /api/dashboard/admin/
@@ -1527,29 +1565,11 @@ class AdminDashboardView(APIView):
     permission_classes = [IsAdminUserRole]
 
     def get(self, request):
-        pending_certificates = Certificate.objects.filter(
-            verified_status='PENDING').count()
-        pending_training_rows = TrainingProgramme.objects.filter(
-            approval_status=TrainingProgramme.ApprovalStatus.PENDING)
-        if not request.user.is_superuser:
-            department_id = getattr(
-                admin_profile_for(request.user), 'department_id', None)
-            pending_training_rows = (
-                pending_training_rows.filter(department_id=department_id)
-                if department_id else pending_training_rows.none())
-        pending_training = pending_training_rows.count()
-        pending_announcements = Announcement.objects.filter(
-            approval_status=Announcement.ApprovalStatus.PENDING,
-            submitted_by__role='COMPANY').count()
         stats = {
             'total_users': User.objects.count(),
             'total_students': Student.objects.count(),
             'total_companies': Company.objects.count(),
-            'pending_certificates': pending_certificates,
-            'pending_training_programmes': pending_training,
-            'pending_announcements': pending_announcements,
-            'pending_reviews': (
-                pending_certificates + pending_training + pending_announcements),
+            **pending_review_counts(request.user),
             'total_scraped_jobs': JobListing.objects.filter(source_type='SCRAPED').count(),
             'total_skills': Skill.objects.count(),
         }

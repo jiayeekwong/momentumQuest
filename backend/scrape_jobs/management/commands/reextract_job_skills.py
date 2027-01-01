@@ -24,12 +24,12 @@ done.
 
 import collections
 import datetime
-import hashlib
 import uuid
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import CharField, Func
 from django.utils import timezone
 
 from job_listings.models import JobListing, JobSkill
@@ -115,15 +115,18 @@ class Command(BaseCommand):
                 batch_size=self.CHUNK,
                 total_items=len(ids),
             )
-            jobs = JobListing.objects.filter(id__in=ids).only(
-                "id", "description")
+            # Hashed by the database, which already holds the text. Fetching
+            # every description only to hash it moved about 35 MB per run.
+            hashes = (JobListing.objects.filter(id__in=ids)
+                      .annotate(description_hash=Func(
+                          "description", output_field=CharField(),
+                          template="encode(sha256(convert_to("
+                                   "%(expressions)s, 'UTF8')), 'hex')"))
+                      .values_list("id", "description_hash"))
             SkillExtractionItem.objects.bulk_create([
-                SkillExtractionItem(
-                    run=run, job=job,
-                    description_hash=hashlib.sha256(
-                        (job.description or "").encode("utf-8")
-                    ).hexdigest(),
-                ) for job in jobs
+                SkillExtractionItem(run=run, job_id=job_id,
+                                    description_hash=description_hash)
+                for job_id, description_hash in hashes
             ], ignore_conflicts=True)
         self.stdout.write(f"Run {run.pk}: {len(ids)} advert(s) to read.")
 
@@ -206,7 +209,8 @@ class Command(BaseCommand):
             # must not hold locks on two hundred adverts. The configured
             # legacy fallback reuses the already-built term index.
             prepared = []
-            for listing in JobListing.objects.filter(id__in=batch):
+            for listing in JobListing.objects.filter(id__in=batch).only(
+                    "id", "job_title", "description"):
                 if run is not None:
                     SkillExtractionItem.objects.filter(
                         run=run, job=listing).update(
@@ -252,7 +256,9 @@ class Command(BaseCommand):
                 # that could be asked for together.
                 existing_by_job = {}
                 for relation in (JobSkill.objects.filter(job_id__in=batch)
-                                 .select_related("skill")):
+                                 .select_related("skill")
+                                 .only("job_id", "skill_id",
+                                       "skill__skill_name")):
                     existing_by_job.setdefault(
                         relation.job_id, {})[relation.skill_id] = relation
 
