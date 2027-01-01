@@ -80,6 +80,9 @@ interface Region {
   count: number;
 }
 
+/** Where an advert came from. Empty means both. */
+type JobSource = '' | MappedJob['sourceType'];
+
 interface JobFeedPage {
   count: number;
   next: string | null;
@@ -88,6 +91,9 @@ interface JobFeedPage {
   regions?: Region[];
   saved_count?: number;
 }
+
+const filterMenuStyle =
+  'w-full h-11 pl-10 pr-9 bg-white border border-neutral-300 rounded-xl text-sm font-semibold text-neutral-700 appearance-none cursor-pointer truncate focus:outline-none focus:ring-2 focus:ring-primary/20';
 
 const stringToColor = (str: string): string => {
   let hash = 0;
@@ -333,6 +339,27 @@ async function submitJobApplication(payload: ApplicationPayload): Promise<{ ok: 
   }
 }
 
+/** The locations to choose between, counted over the adverts from `source`. */
+function locationMenu(source: JobSource, regions: Region[], companyJobs: CompanyJob[]): Region[] {
+  // Keyed by lowercase so one region cannot appear twice under two
+  // spellings; the first spelling seen is the one displayed.
+  const tally = new Map<string, Region>(
+    (source === 'company' ? [] : regions).map(row => [row.label.toLowerCase(), { ...row }]));
+  for (const job of source === 'scraped' ? [] : companyJobs.map(mapCompanyJob)) {
+    const region = regionOf(job.location);
+    if (!region) continue;
+    const key = region.toLowerCase();
+    const row = tally.get(key);
+    if (row) row.count += 1;
+    else tally.set(key, { label: region, count: 1 });
+  }
+  // Busiest first, so the places with jobs in them are at the top of the
+  // menu; ties fall back to alphabetical to keep the order stable.
+  return [...tally.values()].sort(
+    (a, b) => b.count - a.count || a.label.localeCompare(b.label)
+  );
+}
+
 export default function JobListingsPage() {
   const [scrapedJobs, setScrapedJobs] = useState<ScrapedJob[]>([]);
   const [companyJobs, setCompanyJobs] = useState<CompanyJob[]>([]);
@@ -354,10 +381,13 @@ export default function JobListingsPage() {
   const [search, setSearch] = useState('');
   // Empty means every location.
   const [location, setLocation] = useState('');
+  const [chosenSource, setChosenSource] = useState<JobSource>('');
   // A shortlist tab rather than a separate page: the student is already
   // looking at jobs, and the saved ones are the same objects with the same
   // detail panel beside them.
   const [view, setView] = useState<'all' | 'saved'>('all');
+  // Only JobStreet adverts can be saved, so the shortlist has no source menu.
+  const source: JobSource = view === 'saved' ? '' : chosenSource;
   const [savingId, setSavingId] = useState<string | null>(null);
   const [feedLoading, setFeedLoading] = useState(true);
   const [companyLoading, setCompanyLoading] = useState(true);
@@ -499,30 +529,25 @@ export default function JobListingsPage() {
   // the chosen location, or choosing one would collapse the menu to that
   // single entry and strand the student there. Company adverts are few and all
   // in memory, so they are added to those counts here.
-  const locationOptions = useMemo(() => {
-    // Keyed by lowercase so one region cannot appear twice under two
-    // spellings; the first spelling seen is the one displayed.
-    const tally = new Map<string, Region>(
-      regions.map(row => [row.label.toLowerCase(), { ...row }]));
-    for (const job of companyJobs.map(mapCompanyJob)) {
-      const region = regionOf(job.location);
-      if (!region) continue;
-      const key = region.toLowerCase();
-      const row = tally.get(key);
-      if (row) row.count += 1;
-      else tally.set(key, { label: region, count: 1 });
-    }
-    // Busiest first, so the places with jobs in them are at the top of the
-    // menu; ties fall back to alphabetical to keep the order stable.
-    return [...tally.values()].sort(
-      (a, b) => b.count - a.count || a.label.localeCompare(b.label)
-    );
-  }, [regions, companyJobs]);
+  const locationOptions = useMemo(
+    () => locationMenu(source, regions, companyJobs),
+    [source, regions, companyJobs]
+  );
+
+  const changeSource = (next: JobSource) => {
+    setChosenSource(next);
+    // A company advert's location is its work mode, so a state chosen for
+    // JobStreet would leave the company list empty, and the other way round.
+    const stillThere = locationMenu(next, regions, companyJobs)
+      .some(option => option.label === location);
+    if (!stillThere) setLocation('');
+  };
 
   const jobs = useMemo(() => {
     const wanted = location.trim().toLowerCase();
     const visible = mappedJobs.filter(job => {
       if (view === 'saved' && !job.isSaved) return false;
+      if (source && job.sourceType !== source) return false;
       if (wanted && regionOf(job.location).toLowerCase() !== wanted) return false;
       return true;
     });
@@ -534,12 +559,15 @@ export default function JobListingsPage() {
       if (b.matchScore === null) return -1;
       return b.matchScore - a.matchScore;
     });
-  }, [mappedJobs, view, location]);
+  }, [mappedJobs, view, source, location]);
 
   // Everything that matches, not just the cards loaded so far. An advert
   // un-saved while looking at the shortlist has left the list but is still in
-  // the server's count, so the ones no longer shown are taken off.
-  const totalJobs = feedTotal - scrapedJobs.length + jobs.length;
+  // the server's count, so the ones no longer shown are taken off. Company
+  // adverts are all in memory, so on their own they are simply counted.
+  const totalJobs = source === 'company'
+    ? jobs.length
+    : feedTotal - scrapedJobs.length + jobs.length;
 
   // Keep the detail panel pointing at something that is actually in the list.
   //
@@ -927,31 +955,53 @@ export default function JobListingsPage() {
             />
           </div>
 
-          {/* Hidden until there is more than one place to choose between: a
-              menu whose only entry is the one location already shown on every
-              card is a control that cannot change anything. */}
-          {locationOptions.length > 1 && (
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
-              <select
-                aria-label="Filter by location"
-                value={location}
-                onChange={e => setLocation(e.target.value)}
-                className="w-full h-11 pl-10 pr-10 bg-white border border-neutral-300 rounded-xl text-sm font-semibold text-neutral-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="">All locations</option>
-                {locationOptions.map(option => (
-                  <option key={option.label} value={option.label}>
-                    {option.label} ({option.count})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-                size={16}
-              />
-            </div>
-          )}
+          <div className="flex gap-2">
+            {view === 'all' && (
+              <div className="relative flex-1 min-w-0">
+                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
+                <select
+                  aria-label="Filter by source"
+                  value={source}
+                  onChange={e => changeSource(e.target.value as JobSource)}
+                  className={filterMenuStyle}
+                >
+                  <option value="">All sources</option>
+                  <option value="company">MomentumQuest</option>
+                  <option value="scraped">JobStreet</option>
+                </select>
+                <ChevronDown
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
+                  size={16}
+                />
+              </div>
+            )}
+
+            {/* Hidden until there is more than one place to choose between: a
+                menu whose only entry is the one location already shown on every
+                card is a control that cannot change anything. */}
+            {locationOptions.length > 1 && (
+              <div className="relative flex-1 min-w-0">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
+                <select
+                  aria-label="Filter by location"
+                  value={location}
+                  onChange={e => setLocation(e.target.value)}
+                  className={filterMenuStyle}
+                >
+                  <option value="">All locations</option>
+                  {locationOptions.map(option => (
+                    <option key={option.label} value={option.label}>
+                      {option.label} ({option.count})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
+                  size={16}
+                />
+              </div>
+            )}
+          </div>
 
           <div className="flex-1 overflow-y-auto pr-1 space-y-3">
             <div className="flex items-center gap-2 px-1">
@@ -1072,13 +1122,15 @@ export default function JobListingsPage() {
                     <p className="text-xs text-neutral-400 mt-1">
                       {location
                         ? `No jobs in ${location} match your search. Try another location.`
-                        : 'Try a different search term'}
+                        : source === 'company'
+                          ? 'No matching jobs posted in MomentumQuest. Choose All sources to see JobStreet jobs.'
+                          : 'Try a different search term'}
                     </p>
                   </>
                 )}
               </div>
             )}
-            {!isLoading && nextPage !== null && (
+            {!isLoading && source !== 'company' && nextPage !== null && (
               <Button variant="outline" fullWidth className="h-11"
                 isLoading={loadingMore} onClick={loadMore}>
                 Show more jobs
