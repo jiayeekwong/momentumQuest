@@ -6,6 +6,8 @@ import hashlib
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from urllib.parse import quote
 
 from django.db import IntegrityError, transaction
@@ -33,6 +35,23 @@ NON_TECHNICAL_SKILL_NAMES = {
     "presentation skills", "problem solving", "team player", "teamwork",
     "time management", "work ethic",
 }
+
+
+COMMON_WORDS_FILE = Path(__file__).resolve().parent / "data" / "common_words.txt"
+
+
+@lru_cache(maxsize=1)
+def common_words():
+    """Everyday words that are not a skill on their own.
+
+    Stack Overflow has a tag for many of them -- "email" is one -- so a tag
+    alone must not admit the word. Once admitted it matches every advert and
+    resume that says it: each resume's "Email:" line became a skill.
+    """
+    lines = COMMON_WORDS_FILE.read_text(encoding="utf-8").splitlines()
+    return frozenset(
+        normalise_skill_name(line) for line in lines
+        if line.strip() and not line.startswith("#"))
 
 
 @dataclass(frozen=True)
@@ -252,8 +271,12 @@ class SkillTaxonomyService:
         non_technical_type = str(skill_type or "").strip().casefold() in {
             "soft skill", "domain knowledge",
         }
-        if normalized in NON_TECHNICAL_SKILL_NAMES or non_technical_type:
+        everyday_word = normalized in common_words()
+        if (normalized in NON_TECHNICAL_SKILL_NAMES or non_technical_type
+                or everyday_word):
             reason = (
+                "An everyday word cannot become a skill automatically."
+                if everyday_word else
                 "The non-technical competency is not present in the curated "
                 "local taxonomy and cannot be verified with Stack Overflow."
             )

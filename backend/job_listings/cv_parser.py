@@ -94,6 +94,30 @@ def split_sections(text):
     return sections
 
 
+# The sites a CV links to for the person, not for a skill. Named rather than
+# matching any domain, which would also swallow "ASP.NET/C#" and "Node.js/React".
+_PROFILE_HOSTS = (r"linkedin|github|gitlab|bitbucket|medium|behance|dribbble|"
+                  r"kaggle|leetcode|hackerrank|stackoverflow|facebook|instagram")
+_CONTACT_VALUE = (
+    r"(?:[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+    r"|(?:https?://|www\.)\S+"
+    rf"|(?:[\w-]+\.)?(?:{_PROFILE_HOSTS})\.com/\S+"
+    r"|[\w-]+\.(?:github|gitlab)\.io\S*)"
+)
+# The label in front goes with it: "GitHub: github.com/alex" says where the
+# student's code is, not that they listed GitHub as a skill. A site's label
+# needs its colon, so a skills list ending in "GitHub" above a link keeps it.
+_CONTACT_DETAIL = re.compile(
+    r"(?:\be-?mail(?:\s+address)?\s*[:\-\u2013|]?\s*"
+    rf"|\b(?:{_PROFILE_HOSTS})[ \t]*:[ \t]*)?" + _CONTACT_VALUE,
+    re.IGNORECASE)
+
+
+def without_contact_details(text):
+    """The CV's text with its email addresses and links taken out."""
+    return _CONTACT_DETAIL.sub("\n", text or "")
+
+
 def extract_skills(text):
     """Skills from the whole document, mapped onto the standardized table.
 
@@ -104,7 +128,7 @@ def extract_skills(text):
     """
     from scrape_jobs.skill_extractor import extract_skills_from_text
 
-    return extract_skills_from_text(text or "")
+    return extract_skills_from_text(without_contact_details(text))
 
 
 # How old an abandoned temporary CV must be before the sweeper takes it.

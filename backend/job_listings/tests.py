@@ -723,6 +723,24 @@ class CVParseAndDeleteTests(TestCase):
         self.assertEqual(self._temp_cvs() - before, set(),
                          'the temporary CV must be deleted')
 
+    def test_contact_details_are_not_read_as_skills(self):
+        for name in ('Email', 'GitHub', 'C#', 'ASP.NET', 'Node.js'):
+            Skill.objects.create(skill_name=name)
+
+        def found(text):
+            return {row['skill_name'] for row in self._post(text).data['skills']}
+
+        header = ('Alex Tan\nEmail: alex@example.com | GitHub: github.com/alex\n'
+                  'https://github.com/alex/shop\nalex.github.io\n')
+        self.assertEqual(found(header + 'Skills\nPython\n'), {'Python'})
+        # Listed as a skill, it still counts, even right above a link.
+        self.assertEqual(
+            found(header + 'Skills\nPython, GitHub\nhttps://alex.example\n'),
+            {'Python', 'GitHub'})
+        # A name with a dot in it is not a web address.
+        self.assertEqual(found('Skills\nASP.NET/C#, Node.js/Python\n'),
+                         {'ASP.NET', 'C#', 'Node.js', 'Python'})
+
     def test_the_temporary_file_is_deleted_even_when_parsing_raises(self):
         before = self._temp_cvs()
         pdf = SimpleUploadedFile('cv.pdf', b'%PDF-1.4\n' + b'0' * 512,

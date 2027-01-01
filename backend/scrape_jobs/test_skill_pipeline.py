@@ -69,6 +69,21 @@ class AutomaticSkillTaxonomyTests(TestCase):
                          SkillVerificationEvent.Decision.VERIFIED_CREATED)
         self.assertEqual(len(event.description_hash), 64)
 
+    def test_an_everyday_word_is_not_admitted_even_with_a_tag(self):
+        service, verifier = self.service(self.accepted(tag="email"))
+
+        with self.assertRaisesMessage(
+                SkillVerificationRejected, "An everyday word"):
+            service.resolve_or_verify(
+                "Email", surface="email", evidence="Support by email",
+                description="Support by email.",
+                skill_type="Other technical", tag_hint="email")
+
+        self.assertFalse(Skill.objects.filter(skill_name="Email").exists())
+        verifier.verify.assert_not_called()
+        self.assertEqual(SkillVerificationEvent.objects.get().decision,
+                         SkillVerificationEvent.Decision.REJECTED)
+
     def test_unverified_unknown_creates_only_an_audit_event(self):
         rejected = StackOverflowVerification(
             accepted=False,

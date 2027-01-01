@@ -19,6 +19,8 @@ bridge
 clarity
 connect
 debug
+email
+e-mail
 emails
 forecast
 foundation
