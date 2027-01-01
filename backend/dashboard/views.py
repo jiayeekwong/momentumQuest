@@ -937,9 +937,12 @@ class StudentSkillProgressView(APIView):
             'scope': scope,
             'summary': {
                 'skills_in_scope': len(scoped_skill_ids),
-                'new_skills': sum(
-                    event.change_type == StudentSkillEvent.ChangeType.ACQUIRED
-                    for event in events),
+                # Skills, not events: one that was removed and added again is
+                # still one new skill.
+                'new_skills': len({
+                    event.skill_id for event in events
+                    if event.change_type == StudentSkillEvent.ChangeType.ACQUIRED
+                }),
             },
             'events': [
                 {

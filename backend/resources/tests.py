@@ -336,6 +336,24 @@ class ResumeSkillImportTests(TestCase):
             resource_id=resume_import.id,
         ).exists())
 
+    def test_confirmation_says_what_actually_changed(self):
+        def confirm(*skills):
+            parsed = self._parse(skills)
+            return self._confirm(parsed.data["id"], [
+                {"skill_id": skill.id} for skill in skills]).data["detail"]
+
+        self.assertEqual(confirm(self.python), "1 skill added to your profile.")
+        self.assertEqual(
+            confirm(self.python),
+            "No new skills. Your profile already had everything you confirmed.")
+        self.assertEqual(
+            confirm(self.python, self.sql),
+            "1 skill added to your profile. 1 skill already there.")
+        self.assertEqual(
+            confirm(self.sql),
+            "No new skills. Your profile already had everything you confirmed. "
+            "1 skill from your previous resume removed.")
+
     def test_confirmation_rejects_a_skill_not_found_in_the_resume(self):
         parsed = self._parse([self.python])
 

@@ -825,6 +825,19 @@ class SkillProgressApiTests(APITestCase):
             {'Python'},
         )
 
+    def test_a_skill_removed_and_added_again_is_one_new_skill(self):
+        StudentSkill.objects.filter(
+            student=self.student, skill=self.python).delete()
+        apply_skills(self.student, [self.python])
+
+        response = self.client.get('/api/dashboard/skill-progress/')
+
+        self.assertEqual(response.data['summary']['new_skills'], 2)
+        # The history still shows both times.
+        self.assertEqual(
+            [event['skill_name'] for event in response.data['events']]
+            .count('Python'), 2)
+
     def test_a_role_implied_skill_is_outside_the_selected_role(self):
         JobSkill.objects.filter(skill=self.python).update(
             requirement_status=JobSkill.RequirementStatus.ROLE_IMPLIED)

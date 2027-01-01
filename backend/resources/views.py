@@ -618,6 +618,23 @@ class ResumeListCreateView(APIView):
         )
 
 
+def resume_result_message(confirmed, added, removed):
+    """What confirming a resume changed, in the student's terms."""
+    def skills(count):
+        return f"{count} skill" if count == 1 else f"{count} skills"
+
+    already_held = max(confirmed - added, 0)
+    if added:
+        message = f"{skills(added)} added to your profile."
+        if already_held:
+            message += f" {skills(already_held)} already there."
+    else:
+        message = "No new skills. Your profile already had everything you confirmed."
+    if removed:
+        message += (f" {skills(removed)} from your previous resume removed.")
+    return message
+
+
 class ResumeConfirmView(APIView):
     """Confirm parsed resume skills and update StudentSkill immediately."""
 
@@ -729,7 +746,8 @@ class ResumeConfirmView(APIView):
         return Response({
             "resume": ResumeImportSerializer(resume_import).data,
             "changes": changes,
-            "detail": "Self-declared resume skills were added to your profile.",
+            "detail": resume_result_message(
+                len(claims), changes["created"], changes["removed"]),
         })
 
 
