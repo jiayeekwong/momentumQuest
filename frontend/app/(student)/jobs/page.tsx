@@ -25,6 +25,8 @@ interface ScrapedJob {
   salary_max: number | null;
   job_type: string;
   posted_date: string | null;
+  /** When MomentumQuest saved the advert. */
+  scraped_time: string;
   source_url: string;
   source_portal: string;
   job_category: string | null;
@@ -68,6 +70,9 @@ interface MappedJob {
   location: string;
   salary: string;
   postedDate: string;
+  // For sorting: the card's date as YYYY-MM-DD, then when the advert was added.
+  postedDay: string;
+  addedAt: number;
   job_type: string;
   requiredSkills: string[];
   source_url: string;
@@ -140,6 +145,12 @@ const formatSalary = (min: number | null, max: number | null, text?: string): st
 // with the score the employer saw for the same pairing. Both sides now read
 // job_listings/matching.py, and the API returns the result as match_score.
 
+// The server settles ties on the Malaysian date, so the browser must too.
+const malaysianDay = (time: string): string =>
+  new Date(time).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit',
+  });
+
 const mapScrapedJob = (job: ScrapedJob): MappedJob => ({
   id: String(job.id),
   sourceType: 'scraped',
@@ -150,6 +161,8 @@ const mapScrapedJob = (job: ScrapedJob): MappedJob => ({
   postedDate: job.posted_date
     ? new Date(job.posted_date).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })
     : 'Recently',
+  postedDay: job.posted_date ?? malaysianDay(job.scraped_time),
+  addedAt: Date.parse(job.scraped_time),
   job_type: job.job_type || 'Full-time',
   requiredSkills: job.skills ?? [],
   source_url: job.source_url,
@@ -173,6 +186,8 @@ const mapCompanyJob = (job: CompanyJob): MappedJob => {
     location: job.work_mode || 'Malaysia',
     salary: formatSalary(job.salary_min, job.salary_max),
     postedDate: new Date(job.posted_time).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }),
+    postedDay: malaysianDay(job.posted_time),
+    addedAt: Date.parse(job.posted_time),
     job_type: job.work_mode || 'Full-time',
     isSaved: false,
     isClosed: false,
@@ -563,11 +578,15 @@ export default function JobListingsPage() {
       return true;
     });
     // Best match first, then short adverts that list a skill the student has,
-    // then the rest, 0% matches included. Ties keep the order the API returned
-    // them in (newest first). Kept in step with order_by_match on the server.
-    const fits = (job: MappedJob) => Number((job.skillMatch?.held ?? 0) > 0);
+    // then the rest, 0% matches included. Equal scores go by how many listed
+    // skills the student has, then the date on the card, wherever the advert
+    // came from. Kept in step with order_by_match on the server.
+    const held = (job: MappedJob) => job.skillMatch?.held ?? 0;
     return visible.sort((a, b) =>
-      (b.matchScore ?? 0) - (a.matchScore ?? 0) || fits(b) - fits(a));
+      (b.matchScore ?? 0) - (a.matchScore ?? 0)
+      || held(b) - held(a)
+      || b.postedDay.localeCompare(a.postedDay)
+      || b.addedAt - a.addedAt);
   }, [mappedJobs, view, source, location]);
 
   // Everything that matches, not just the cards loaded so far. An advert

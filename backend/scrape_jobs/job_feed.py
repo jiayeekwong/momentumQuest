@@ -13,10 +13,10 @@ import re
 from collections import OrderedDict
 
 from django.db.models import (
-    Case, Count, Exists, F, FloatField, Func, OuterRef, Prefetch, Q, Subquery,
-    Sum, Value, When,
+    Case, Count, F, FloatField, Func, OuterRef, Prefetch, Q, Subquery, Sum,
+    Value, When,
 )
-from django.db.models.functions import NullIf
+from django.db.models.functions import Coalesce, NullIf, TruncDate
 from rest_framework.pagination import PageNumberPagination
 
 from job_listings.matching import (
@@ -75,7 +75,10 @@ def order_by_match(listings, held_skill_ids):
 
     An advert listing too few skills for a percentage is unscored here too, so
     it cannot come first. It still goes above a 0% match when the student has
-    one of its skills. Within the last two groups the newest comes first. The
+    one of its skills.
+
+    Equal scores are settled by how many listed skills the student has, 8 of 8
+    being better evidence than 3 of 3, and then by the date on the card. The
     jobs page sorts the cards it has loaded by the same rule.
     """
     weight = Case(
@@ -96,17 +99,21 @@ def order_by_match(listings, held_skill_ids):
         .filter(listed__gte=MIN_SKILLS_FOR_PERCENTAGE)
         .values("score")
     )
-    has_a_listed_skill = Exists(
+    skills_held = (
         JobSkill.objects
         .filter(job=OuterRef("pk"), skill_id__in=held_skill_ids or {0})
-        .exclude(IS_SOFT_SKILL))
+        .exclude(IS_SOFT_SKILL)
+        .order_by().values("job")
+        .annotate(held=Count("id")).values("held")
+    )
     return (listings
             .annotate(
                 match_rank=NullIf(Subquery(score, output_field=FloatField()),
                                   Value(0.0)),
-                has_a_listed_skill=has_a_listed_skill)
-            .order_by(F("match_rank").desc(nulls_last=True),
-                      "-has_a_listed_skill", "-posted_time", "-id"))
+                skills_held=Coalesce(Subquery(skills_held), 0),
+                card_date=Coalesce("posted_date", TruncDate("posted_time")))
+            .order_by(F("match_rank").desc(nulls_last=True), "-skills_held",
+                      "-card_date", "-posted_time", "-id"))
 
 
 def region_of(location):

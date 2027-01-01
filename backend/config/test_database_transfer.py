@@ -9,7 +9,7 @@ import hashlib
 import os
 import subprocess
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.cache import caches
@@ -17,6 +17,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from accounts.models import (
@@ -113,11 +114,11 @@ class JobFeedTests(APITestCase):
         self.assertEqual(page["count"], 115)
 
     def test_pages_follow_the_order_the_browser_used_to_sort_into(self):
-        """Best score first, then short adverts that fit, ties newest first."""
+        """Best score first, then most skills held, ties newest first."""
         everything = self.client.get(FEED).json()
         expected = sorted(everything, key=lambda row: (
             -(row["match_score"] or 0),
-            not (row["skill_match"] or {"held": 0})["held"]))
+            -(row["skill_match"] or {"held": 0})["held"]))
 
         paged = []
         for page in (1, 2, 3):
@@ -155,6 +156,31 @@ class JobFeedTests(APITestCase):
         self.assertEqual(
             [row["id"] for row in rows if row["id"] in ours],
             [low.pk, fits.pk, soft_only.pk, does_not_fit.pk, zero.pk])
+
+    def test_equal_scores_go_by_skills_held_then_the_date_on_the_card(self):
+        for skill in self.skills[3:]:
+            StudentSkill.objects.create(student=self.student, skill=skill)
+        today = timezone.localdate()
+
+        def full_match(number, count, days_ago):
+            return make_advert(
+                number, [(s, "REQUIRED") for s in self.skills[:count]],
+                posted_date=(None if days_ago is None
+                             else today - timedelta(days=days_ago)))
+
+        recent = full_match(301, 3, 2)
+        most_skills = full_match(302, 5, 20)
+        undated = full_match(303, 3, None)
+        # Saved last, yet posted longest ago of the three-skill adverts.
+        old = full_match(304, 3, 10)
+
+        rows = self.client.get(
+            FEED + "?rank=match&page=1&page_size=100").json()["results"]
+        ours = {recent.pk, most_skills.pk, undated.pk, old.pk}
+        shown = [row for row in rows if row["id"] in ours]
+        self.assertEqual({row["match_score"] for row in shown}, {100})
+        self.assertEqual([row["id"] for row in shown],
+                         [most_skills.pk, undated.pk, recent.pk, old.pk])
 
     def test_a_student_with_no_skills_is_still_answered(self):
         user, _ = make_student("empty@example.com")
