@@ -18,7 +18,9 @@ from django.db.models import (
 )
 from rest_framework.pagination import PageNumberPagination
 
-from job_listings.matching import REQUIREMENT_STATUS_WEIGHT
+from job_listings.matching import (
+    MIN_SKILLS_FOR_PERCENTAGE, REQUIREMENT_STATUS_WEIGHT,
+)
 from job_listings.models import JobSkill
 
 from .models import Skill
@@ -68,7 +70,8 @@ def order_by_match(listings, held_skill_ids):
 
     The same arithmetic as job_listings.matching.match_score, which still
     produces the number on the card. This only decides the order, so that page
-    one holds the best matches of the whole feed.
+    one holds the best matches of the whole feed. An advert listing too few
+    skills for a percentage is unscored here too, so it cannot come first.
     """
     weight = Case(
         *[When(requirement_status=status, then=Value(value))
@@ -83,7 +86,9 @@ def order_by_match(listings, held_skill_ids):
         .order_by().values("job")
         # round(double precision) rounds halves to even, as Python does.
         .annotate(score=Func(Sum(held) / Sum(weight) * Value(100.0),
-                             function="ROUND", output_field=FloatField()))
+                             function="ROUND", output_field=FloatField()),
+                  listed=Count("id"))
+        .filter(listed__gte=MIN_SKILLS_FOR_PERCENTAGE)
         .values("score")
     )
     return (listings

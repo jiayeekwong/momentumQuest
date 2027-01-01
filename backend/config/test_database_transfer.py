@@ -126,6 +126,18 @@ class JobFeedTests(APITestCase):
                          [(row["id"], row["match_score"]) for row in expected])
         self.assertIn(None, [row["match_score"] for row in paged])
 
+    def test_an_advert_with_few_skills_cannot_come_first(self):
+        """Holding the only skill an advert lists is not the best match."""
+        short = make_advert(200, [(self.skills[0], "REQUIRED")])
+        rows = self.client.get(
+            FEED + "?rank=match&page=1&page_size=100").json()["results"]
+        listed = {row["id"]: row for row in rows}[short.pk]
+        self.assertIsNone(listed["match_score"])
+        self.assertEqual(listed["skill_match"], {"held": 1, "listed": 1})
+        scored = [row["match_score"] is not None for row in rows]
+        self.assertTrue(scored[0])
+        self.assertEqual(scored, sorted(scored, reverse=True))
+
     def test_a_student_with_no_skills_is_still_answered(self):
         user, _ = make_student("empty@example.com")
         self.client.force_authenticate(user)

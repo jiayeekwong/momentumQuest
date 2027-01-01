@@ -195,6 +195,7 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
     applicants_count   = serializers.SerializerMethodField()
     # Null for anonymous visitors and company accounts — see MatchScoreMixin.
     match_score        = serializers.SerializerMethodField()
+    skill_match        = serializers.SerializerMethodField()
     # Same rule, same reason: whether *you* applied is not a question an
     # anonymous visitor or a company account is asking.
     has_applied        = serializers.SerializerMethodField()
@@ -210,7 +211,7 @@ class JobListingReadSerializer(MatchScoreMixin, serializers.ModelSerializer):
             'salary_min', 'salary_max', 'work_mode', 'experience_level',
             'closing_date', 'status', 'posted_time',
             'required_skills', 'skill_requirements',
-            'applicants_count', 'match_score', 'has_applied',
+            'applicants_count', 'match_score', 'skill_match', 'has_applied',
         ]
 
     def get_required_skills(self, obj):

@@ -58,6 +58,7 @@ class ScrapedJobListSerializer(MatchScoreMixin, serializers.ModelSerializer):
     # Computed server-side against the logged-in student. Null for anonymous
     # visitors — see MatchScoreMixin.
     match_score = serializers.SerializerMethodField()
+    skill_match = serializers.SerializerMethodField()
     # Whether the logged-in student has bookmarked this listing, so the save
     # button renders in the right state on first paint instead of flickering
     # after a second request.
@@ -73,7 +74,8 @@ class ScrapedJobListSerializer(MatchScoreMixin, serializers.ModelSerializer):
             "salary_text", "salary_min", "salary_max",
             "job_type", "posted_date", "source_url",
             "source_portal", "scraped_time", "job_category", "skills",
-            "skill_requirements", "match_score", "is_saved", "status",
+            "skill_requirements", "match_score", "skill_match", "is_saved",
+            "status",
         ]
 
     def get_is_saved(self, obj):

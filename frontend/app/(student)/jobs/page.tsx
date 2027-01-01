@@ -9,6 +9,12 @@ import { apiFetch, API_BASE } from '@/src/lib/apiFetch';
 import { usePrivacyNotice } from '@/src/lib/privacyNotice';
 import { RichText } from '@/src/lib/richText';
 
+/** Technical skills the student has, out of those the advert lists. */
+interface SkillMatch {
+  held: number;
+  listed: number;
+}
+
 interface ScrapedJob {
   id: number;
   job_title: string;
@@ -24,9 +30,10 @@ interface ScrapedJob {
   job_category: string | null;
   skills: string[];
   // Computed server-side against the logged-in student.
-  // Null when the advert lists no skills, so the UI can show nothing at all
-  // rather than a misleading 0%.
+  // Null when the advert lists fewer than three technical skills: one shared
+  // skill is not a 100% match. skill_match says how many the student has.
   match_score: number | null;
+  skill_match: SkillMatch | null;
   is_saved: boolean;
   // A saved listing can lapse. It stays in the student's list, labelled, in
   // preference to disappearing as though the bookmark had failed.
@@ -45,6 +52,7 @@ interface CompanyJob {
   work_mode: string;
   required_skills: string[];
   match_score: number | null;
+  skill_match: SkillMatch | null;
   // Null for anyone who is not a student: the question is about the person
   // asking, and there is nobody to ask it about.
   has_applied: boolean | null;
@@ -65,6 +73,7 @@ interface MappedJob {
   source_url: string;
   category: string;
   matchScore: number | null;
+  skillMatch: SkillMatch | null;
   companyJobId?: number;
   description?: string;
   hasApplied: boolean;
@@ -146,6 +155,7 @@ const mapScrapedJob = (job: ScrapedJob): MappedJob => ({
   source_url: job.source_url,
   category: job.job_category ?? 'General',
   matchScore: job.match_score,
+  skillMatch: job.skill_match ?? null,
   isSaved: job.is_saved ?? false,
   isClosed: job.status === 'CLOSED',
   // Never: a scraped advert is applied to on JobStreet, where we cannot know
@@ -170,6 +180,7 @@ const mapCompanyJob = (job: CompanyJob): MappedJob => {
     source_url: '', // N/A for company jobs
     category: job.category_name,
     matchScore: job.match_score,
+    skillMatch: job.skill_match ?? null,
     description: job.description,
     hasApplied: job.has_applied === true,
   };
@@ -1040,6 +1051,12 @@ export default function JobListingsPage() {
                         </Badge>
                       )}
                     </div>
+                    {job.matchScore === null && job.skillMatch && (
+                      <p className="mt-1 text-xs text-neutral-500">
+                        You have {job.skillMatch.held} of {job.skillMatch.listed} listed technical{' '}
+                        {job.skillMatch.listed === 1 ? 'skill' : 'skills'}
+                      </p>
+                    )}
                     <p className="text-sm font-medium text-neutral-600 mt-1 truncate">{job.company}</p>
                     <div className="flex items-center gap-3 mt-2">
                       <span className="flex items-center gap-1 text-[10px] uppercase font-bold text-neutral-400">

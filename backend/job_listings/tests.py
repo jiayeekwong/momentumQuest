@@ -334,12 +334,14 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
             user=cls.company_user, company_name='Both Sides Ltd')
 
         python = Skill.objects.create(skill_name='Python')
-        sql = Skill.objects.create(skill_name='SQL')
+        cls.skills = [python] + [
+            Skill.objects.create(skill_name=name)
+            for name in ('SQL', 'Excel', 'Tableau')]
         cls.job = JobListing.objects.create(
             job_title='Data Analyst', company=cls.company,
             status=JobListing.Status.ACTIVE)
-        JobSkill.objects.create(job=cls.job, skill=python)
-        JobSkill.objects.create(job=cls.job, skill=sql)
+        for skill in cls.skills:
+            JobSkill.objects.create(job=cls.job, skill=skill)
         StudentSkill.objects.create(
             student=cls.student, skill=python)
         cls.application = JobApplication.objects.create(
@@ -357,9 +359,9 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
         company_view = client.get('/api/job-listings/company/applications/').json()
         company_score = company_view[0]['match_score']
 
-        # Python is held, SQL is not.
-        self.assertEqual(student_score, 50)
-        self.assertEqual(company_score, 50)
+        # One of the four skills is held.
+        self.assertEqual(student_score, 25)
+        self.assertEqual(company_score, 25)
 
     def test_anonymous_visitor_gets_no_score_rather_than_zero(self):
         row = next(
@@ -373,15 +375,55 @@ class MatchScoreIsTheSameOnBothSidesTests(TestCase):
             job_title='Scraped Analyst',
             source_type=JobListing.SourceType.SCRAPED,
             source_url='https://example.test/scored')
-        JobSkill.objects.create(
-            job=scraped, skill=Skill.objects.get(skill_name='Python'))
+        for skill in self.skills:
+            JobSkill.objects.create(job=scraped, skill=skill)
 
+        row = self._scraped_row(scraped)
+
+        self.assertEqual(row['match_score'], 25)
+        self.assertEqual(row['skill_match'], {'held': 1, 'listed': 4})
+
+    def _scraped_row(self, job, user=None):
         client = APIClient()
-        client.force_authenticate(self.student_user)
-        row = next(
-            row for row in client.get('/api/scrape-jobs/scraped/').json()
-            if row['id'] == scraped.id)
+        client.force_authenticate(user or self.student_user)
+        return next(row for row in client.get('/api/scrape-jobs/scraped/').json()
+                    if row['id'] == job.id)
 
+    def _short_advert(self, *skills):
+        job = JobListing.objects.create(
+            job_title='HR Executive',
+            source_type=JobListing.SourceType.SCRAPED,
+            source_url=f'https://example.test/short-{len(skills)}')
+        for skill in skills:
+            JobSkill.objects.create(job=job, skill=skill)
+        return job
+
+    def test_too_few_skills_give_a_count_instead_of_a_percentage(self):
+        soft = Skill.objects.create(
+            skill_name='Teamwork', skill_category='Soft Skill')
+        one = self._scraped_row(self._short_advert(self.skills[0]))
+        self.assertIsNone(one['match_score'])
+        self.assertEqual(one['skill_match'], {'held': 1, 'listed': 1})
+
+        # A soft skill does not make up the numbers.
+        two = self._scraped_row(self._short_advert(*self.skills[:2], soft))
+        self.assertIsNone(two['match_score'])
+        self.assertEqual(two['skill_match'], {'held': 1, 'listed': 2})
+
+    def test_an_advert_with_no_technical_skills_has_no_count_either(self):
+        self.assertIsNone(self._scraped_row(self._short_advert())['skill_match'])
+
+    def test_nobody_but_a_student_gets_a_count(self):
+        job = self._short_advert(self.skills[0])
+        self.assertIsNone(
+            self._scraped_row(job, self.company_user)['skill_match'])
+
+    def test_the_employer_still_sees_a_percentage_for_a_short_advert(self):
+        JobSkill.objects.filter(job=self.job).exclude(
+            skill=self.skills[0]).delete()
+        client = APIClient()
+        client.force_authenticate(self.company_user)
+        row = client.get('/api/job-listings/company/applications/').json()[0]
         self.assertEqual(row['match_score'], 100)
 
     def test_scraped_feed_states_each_skills_relationship_and_no_level(self):

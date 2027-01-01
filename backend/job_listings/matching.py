@@ -81,6 +81,18 @@ def snapshot_skill_ids(application):
     return student_skill_ids(application.student)
 
 
+#: Fewest technical skills an advert must list before a student is shown a
+#: percentage. An advert naming only Microsoft Office told every student who
+#: had it that they were a 100% match for an HR post.
+MIN_SKILLS_FOR_PERCENTAGE = 3
+
+
+def technical_requirements(job):
+    """The advert's skill links that count towards the technical score."""
+    return [row for row in job.job_skills.all()
+            if not is_soft_skill(row.skill)]
+
+
 def match_score(job, held_skill_ids):
     """Percentage match between a listing and the skills a student holds.
 
@@ -92,10 +104,7 @@ def match_score(job, held_skill_ids):
     ``job.job_skills`` should be prefetched by the caller; this function does
     not query when it has been.
     """
-    requested = [
-        row for row in job.job_skills.all()
-        if not is_soft_skill(row.skill)
-    ]
+    requested = technical_requirements(job)
     if not requested:
         return None
 
@@ -108,7 +117,12 @@ def match_score(job, held_skill_ids):
 
 
 class MatchScoreMixin:
-    """Adds a per-request ``match_score`` to a job serializer.
+    """Adds a per-request ``match_score`` and ``skill_match`` to a job serializer.
+
+    ``match_score`` is null when the advert lists too few technical skills for
+    a percentage to mean anything; ``skill_match`` still says how many of them
+    the student has. An employer reading an application is not affected: they
+    chose the skills, and that view calls match_score() directly.
 
     The student's skills are read once per serialization rather than once per
     listing, so scoring a page of jobs stays at one extra query.
@@ -133,4 +147,18 @@ class MatchScoreMixin:
         # student to compare the advert against.
         if self.request_student() is None:
             return None
+        if len(technical_requirements(obj)) < MIN_SKILLS_FOR_PERCENTAGE:
+            return None
         return match_score(obj, self.held_skill_ids())
+
+    def get_skill_match(self, obj):
+        if self.request_student() is None:
+            return None
+        requested = technical_requirements(obj)
+        if not requested:
+            return None
+        held = self.held_skill_ids()
+        return {
+            'held': sum(row.skill_id in held for row in requested),
+            'listed': len(requested),
+        }
