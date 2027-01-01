@@ -113,10 +113,11 @@ class JobFeedTests(APITestCase):
         self.assertEqual(page["count"], 115)
 
     def test_pages_follow_the_order_the_browser_used_to_sort_into(self):
-        """Scored best first, then unscored, ties newest first."""
+        """Best score first, then short adverts that fit, ties newest first."""
         everything = self.client.get(FEED).json()
         expected = sorted(everything, key=lambda row: (
-            row["match_score"] is None, -(row["match_score"] or 0)))
+            -(row["match_score"] or 0),
+            not (row["skill_match"] or {"held": 0})["held"]))
 
         paged = []
         for page in (1, 2, 3):
@@ -134,9 +135,26 @@ class JobFeedTests(APITestCase):
         listed = {row["id"]: row for row in rows}[short.pk]
         self.assertIsNone(listed["match_score"])
         self.assertEqual(listed["skill_match"], {"held": 1, "listed": 1})
-        scored = [row["match_score"] is not None for row in rows]
-        self.assertTrue(scored[0])
-        self.assertEqual(scored, sorted(scored, reverse=True))
+        self.assertGreater(rows[0]["match_score"], 0)
+
+    def test_a_short_advert_that_fits_goes_above_a_zero_match(self):
+        """Having the skills an advert lists beats having none of them."""
+        held, missing = self.skills[:3], self.skills[3:]
+        # Created oldest first, so the newest-first tie-break alone would put
+        # them in the opposite order.
+        low = make_advert(201, [(s, "REQUIRED") for s in (held[0], *missing)])
+        fits = make_advert(202, [(s, "REQUIRED") for s in held[:2]])
+        zero = make_advert(203, [(s, "REQUIRED") for s in missing])
+        does_not_fit = make_advert(204, [(missing[0], "REQUIRED")])
+        soft_only = make_advert(205, [(self.soft, "REQUIRED")])
+        StudentSkill.objects.create(student=self.student, skill=self.soft)
+
+        rows = self.client.get(
+            FEED + "?rank=match&page=1&page_size=100").json()["results"]
+        ours = {low.pk, fits.pk, zero.pk, does_not_fit.pk, soft_only.pk}
+        self.assertEqual(
+            [row["id"] for row in rows if row["id"] in ours],
+            [low.pk, fits.pk, soft_only.pk, does_not_fit.pk, zero.pk])
 
     def test_a_student_with_no_skills_is_still_answered(self):
         user, _ = make_student("empty@example.com")

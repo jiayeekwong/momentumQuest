@@ -13,9 +13,10 @@ import re
 from collections import OrderedDict
 
 from django.db.models import (
-    Case, Count, F, FloatField, Func, OuterRef, Prefetch, Q, Subquery, Sum,
-    Value, When,
+    Case, Count, Exists, F, FloatField, Func, OuterRef, Prefetch, Q, Subquery,
+    Sum, Value, When,
 )
+from django.db.models.functions import NullIf
 from rest_framework.pagination import PageNumberPagination
 
 from job_listings.matching import (
@@ -66,12 +67,16 @@ def job_skills_for_cards():
 
 
 def order_by_match(listings, held_skill_ids):
-    """Best match first, then adverts with nothing to score, newest first.
+    """Best match first, then short adverts the student fits, then the rest.
 
     The same arithmetic as job_listings.matching.match_score, which still
     produces the number on the card. This only decides the order, so that page
-    one holds the best matches of the whole feed. An advert listing too few
-    skills for a percentage is unscored here too, so it cannot come first.
+    one holds the best matches of the whole feed.
+
+    An advert listing too few skills for a percentage is unscored here too, so
+    it cannot come first. It still goes above a 0% match when the student has
+    one of its skills. Within the last two groups the newest comes first. The
+    jobs page sorts the cards it has loaded by the same rule.
     """
     weight = Case(
         *[When(requirement_status=status, then=Value(value))
@@ -91,10 +96,17 @@ def order_by_match(listings, held_skill_ids):
         .filter(listed__gte=MIN_SKILLS_FOR_PERCENTAGE)
         .values("score")
     )
+    has_a_listed_skill = Exists(
+        JobSkill.objects
+        .filter(job=OuterRef("pk"), skill_id__in=held_skill_ids or {0})
+        .exclude(IS_SOFT_SKILL))
     return (listings
-            .annotate(match_rank=Subquery(score, output_field=FloatField()))
+            .annotate(
+                match_rank=NullIf(Subquery(score, output_field=FloatField()),
+                                  Value(0.0)),
+                has_a_listed_skill=has_a_listed_skill)
             .order_by(F("match_rank").desc(nulls_last=True),
-                      "-posted_time", "-id"))
+                      "-has_a_listed_skill", "-posted_time", "-id"))
 
 
 def region_of(location):

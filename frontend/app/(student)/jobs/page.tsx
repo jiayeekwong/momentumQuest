@@ -562,14 +562,12 @@ export default function JobListingsPage() {
       if (wanted && regionOf(job.location).toLowerCase() !== wanted) return false;
       return true;
     });
-    // Scored jobs first, best match first. Unmatched jobs keep the order the
-    // API returned them in (newest first) rather than being ranked arbitrarily.
-    return visible.sort((a, b) => {
-      if (a.matchScore === null && b.matchScore === null) return 0;
-      if (a.matchScore === null) return 1;
-      if (b.matchScore === null) return -1;
-      return b.matchScore - a.matchScore;
-    });
+    // Best match first, then short adverts that list a skill the student has,
+    // then the rest, 0% matches included. Ties keep the order the API returned
+    // them in (newest first). Kept in step with order_by_match on the server.
+    const fits = (job: MappedJob) => Number((job.skillMatch?.held ?? 0) > 0);
+    return visible.sort((a, b) =>
+      (b.matchScore ?? 0) - (a.matchScore ?? 0) || fits(b) - fits(a));
   }, [mappedJobs, view, source, location]);
 
   // Everything that matches, not just the cards loaded so far. An advert
