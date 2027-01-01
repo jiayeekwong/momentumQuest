@@ -93,7 +93,7 @@ export default function ReviewApplicationsPage() {
   const openCV = async (app: Application) => {
     const res = await apiFetch(`/api/job-listings/applications/${app.id}/cv/`);
     if (!res.ok) {
-      alert('That CV is no longer available. The applicant may have removed it.');
+      alert('That CV is no longer available. CVs are deleted six months after the application.');
       return;
     }
     const url = URL.createObjectURL(await res.blob());

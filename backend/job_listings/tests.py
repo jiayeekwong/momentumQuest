@@ -2110,41 +2110,20 @@ class TheCVReachesTheEmployerTests(APITestCase):
         self.assertFalse(PrivacyAuditLog.objects.filter(
             action=PrivacyAuditLog.Action.CV_VIEWED_BY_ADMIN).exists())
 
-    # ---- the student takes it back -------------------------------------------
+    # ---- nobody takes it back ------------------------------------------------
 
-    def test_the_student_can_remove_it(self):
-        self.client.force_authenticate(self.student_user)
+    def test_a_submitted_cv_cannot_be_removed(self):
+        """Notice 1.8: the employer can rely on what they were sent."""
+        for user in (self.student_user, self.company_user):
+            with self.subTest(role=user.role):
+                self.client.force_authenticate(user)
 
-        response = self.client.delete(self._url())
+                self.assertEqual(
+                    self.client.delete(self._url()).status_code, 405)
 
-        self.assertEqual(response.status_code, 204)
-        self.application.refresh_from_db()
-        self.assertEqual(self.application.cv_path, "")
-
-    def test_removing_it_does_not_withdraw_the_application(self):
-        """The notice says so in as many words."""
-        self.client.force_authenticate(self.student_user)
-
-        self.client.delete(self._url())
-
-        self.assertTrue(JobApplication.objects.filter(
-            pk=self.application.pk).exists())
-
-    def test_the_employer_cannot_remove_it(self):
-        """An employer who could delete a CV could remove the evidence of what
-        they were sent."""
-        self.client.force_authenticate(self.company_user)
-
-        self.assertEqual(self.client.delete(self._url()).status_code, 404)
-        self.application.refresh_from_db()
-        self.assertNotEqual(self.application.cv_path, "")
-
-    def test_a_removed_cv_cannot_be_opened_afterwards(self):
-        self.client.force_authenticate(self.student_user)
-        self.client.delete(self._url())
-        self.client.force_authenticate(self.company_user)
-
-        self.assertEqual(self.client.get(self._url()).status_code, 404)
+                self.application.refresh_from_db()
+                self.assertNotEqual(self.application.cv_path, "")
+                self.assertEqual(self.client.get(self._url()).status_code, 200)
 
     def test_deleting_the_application_deletes_its_cv(self):
         from resources import private_storage

@@ -407,8 +407,11 @@ class CVParseView(APIView):
 
 class ApplicationCVView(APIView):
     """
-    GET    /api/job-listings/applications/<int:pk>/cv/  — open the CV
-    DELETE /api/job-listings/applications/<int:pk>/cv/  — the student removes it
+    GET /api/job-listings/applications/<int:pk>/cv/  — open the CV
+
+    There is no way to remove it here. Since notice 1.8 a submitted CV stays
+    with its application until purge_expired_cvs deletes it at six months, so
+    an employer can rely on what they were sent.
 
     Who may open it, and nobody else: the employer this application was sent
     to, the student who sent it, and an administrator investigating a problem.
@@ -455,8 +458,8 @@ class ApplicationCVView(APIView):
         if not application.cv_path:
             raise Http404(
                 "This application has no CV. Applications submitted before "
-                "the CV was retained keep none, and the student may have "
-                "removed it.")
+                "the CV was retained keep none, and a CV is deleted six "
+                "months after the application.")
 
         stream = private_storage.open_stored(application.cv_path)
         if stream is None:
@@ -482,23 +485,6 @@ class ApplicationCVView(APIView):
         # and not left in a browser cache after the employer closes it.
         response["Cache-Control"] = "no-store, private"
         return response
-
-    def delete(self, request, pk):
-        """The student withdraws the file without withdrawing the application.
-
-        Notice 1.3 offers this in as many words, so it is the student's alone:
-        an employer who could delete a CV could remove the evidence of what
-        they were sent.
-        """
-        application, role = self._application(pk, request)
-        if application is None or role != "student":
-            raise Http404("No such application.")
-
-        if application.cv_path:
-            private_storage.delete(application.cv_path)
-            application.cv_path = ""
-            application.save(update_fields=["cv_path"])
-        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class SkillExtractionView(APIView):

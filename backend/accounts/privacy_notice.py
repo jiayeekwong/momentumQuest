@@ -28,6 +28,10 @@ from datetime import date
 
 from django.conf import settings
 
+# 1.8 keeps a submitted CV with its application: the student can no longer
+# remove it, so an employer can rely on what they were sent. 1.3 to 1.7 said it
+# could be removed at any time. It is still deleted after six months.
+#
 # 1.7 stops recording skill levels. Students choose skills only, and a grade is
 # used solely to tell whether a subject was completed.
 #
@@ -52,7 +56,7 @@ from django.conf import settings
 # document function asks for its acknowledgement at the point of use and
 # records it against whatever version is current, so the next upload is itself
 # the re-acknowledgement.
-CURRENT_VERSION = "1.7"
+CURRENT_VERSION = "1.8"
 
 # The wording 1.6 was published with. Kept so that version still reads as it did
 # when students agreed to it.
@@ -1257,6 +1261,34 @@ def _separate_resume_declaration(notice):
 NOTICES["1.6"] = _separate_resume_declaration(NOTICES["1.5"])
 
 
+def _rewrite_wording(notice, replacements):
+    """Return `notice` with each (old, new) wording replaced wherever it appears.
+
+    Every old wording must be found, so a later edit to an earlier version
+    cannot silently leave a superseded promise behind.
+    """
+    used = set()
+
+    def rewrite(value):
+        if isinstance(value, dict):
+            return {key: rewrite(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [rewrite(item) for item in value]
+        if isinstance(value, str):
+            for old, new in replacements:
+                if old in value:
+                    used.add(old)
+                    value = value.replace(old, new)
+        return value
+
+    updated = rewrite(notice)
+    unmatched = [old for old, _new in replacements if old not in used]
+    if unmatched:
+        raise ValueError(
+            f"Wording not found in notice {notice['version']}: {unmatched}")
+    return updated
+
+
 def _remove_skill_levels(notice):
     """1.7: skills are held or not held, and no level is recorded."""
     import copy
@@ -1265,9 +1297,7 @@ def _remove_skill_levels(notice):
     updated["version"] = "1.7"
     updated["effective_date"] = date(2026, 12, 29)
 
-    # (1.6 wording, 1.7 wording). Each must match, so a later edit to an
-    # earlier version cannot silently leave a promise about levels behind.
-    replacements = [
+    updated = _rewrite_wording(updated, [
         ("You choose Beginner, Intermediate or Advanced for every recognised "
          "skill you keep, then separately confirm that those self-declared "
          "claims are accurate",
@@ -1306,25 +1336,7 @@ def _remove_skill_levels(notice):
          "skills recognised from them. A grade is used only to tell whether "
          "you completed the subject; it is not treated as a measure of your "
          "skill."),
-    ]
-    used = set()
-
-    def rewrite(value):
-        if isinstance(value, dict):
-            return {key: rewrite(item) for key, item in value.items()}
-        if isinstance(value, list):
-            return [rewrite(item) for item in value]
-        if isinstance(value, str):
-            for old, new in replacements:
-                if old in value:
-                    used.add(old)
-                    value = value.replace(old, new)
-        return value
-
-    updated = rewrite(updated)
-    unmatched = [old for old, _new in replacements if old not in used]
-    if unmatched:
-        raise ValueError(f"Notice 1.7 wording not found in 1.6: {unmatched}")
+    ])
 
     updated["resume_notice"]["accuracy_declaration_version"] = (
         RESUME_ACCURACY_DECLARATION_VERSION)
@@ -1332,6 +1344,50 @@ def _remove_skill_levels(notice):
 
 
 NOTICES["1.7"] = _remove_skill_levels(NOTICES["1.6"])
+
+
+def _a_submitted_cv_stays(notice):
+    """1.8: a CV cannot be removed once the application is submitted."""
+    import copy
+
+    updated = copy.deepcopy(notice)
+    updated["effective_date"] = date(2027, 1, 1)
+    updated = _rewrite_wording(updated, [
+        ("I can remove it at any time.",
+         "I cannot remove it after I submit, and it is deleted six months "
+         "after I apply."),
+        ("It is deleted six months after you apply, and you can remove it "
+         "yourself at any time without withdrawing your application.",
+         "You cannot remove or replace it after you submit, so check it "
+         "first. It is deleted six months after you apply."),
+        ("It is deleted six months after you apply. You can also remove it "
+         "yourself at any time from your applications page, which does not "
+         "withdraw the application.",
+         "You cannot remove or replace it after you submit, so that the "
+         "employer can rely on what they were sent. It is deleted six months "
+         "after you apply. To ask for it to be deleted sooner, contact the "
+         "MomentumQuest administrator."),
+        ("Applications submitted before this version keep no CV. The files "
+         "were deleted under the previous notice, which promised they would "
+         "be, and none was retained.",
+         "Applications submitted before version 1.3 keep no CV. The files "
+         "were deleted under the notice of that time, which promised they "
+         "would be, and none was retained."),
+        # Inherited from 1.1 and untrue since 1.3 began keeping the file.
+        ("CV files are deleted immediately after they are read. They are "
+         "never retained.",
+         "A CV sent with a job application is kept for six months after you "
+         "apply and then deleted. A CV that is read but never submitted is "
+         "deleted."),
+        ("Transcripts are deleted immediately after they are read, in the "
+         "same way as CV files.",
+         "Transcripts are deleted immediately after they are read."),
+    ])
+    updated["version"] = "1.8"
+    return updated
+
+
+NOTICES["1.8"] = _a_submitted_cv_stays(NOTICES["1.7"])
 
 
 def get_notice(version=None):

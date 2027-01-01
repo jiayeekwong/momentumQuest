@@ -641,6 +641,28 @@ class PrivacyNoticeVersioningTests(TestCase):
             notice["consent_statements"]["CV_PROCESSING_CONSENT"],
         )
 
+    def test_1_8_no_longer_offers_to_remove_a_submitted_cv(self):
+        from accounts.privacy_notice import get_notice
+
+        notice = get_notice("1.8")
+        consent = notice["consent_statements"]["CV_PROCESSING_CONSENT"]
+
+        self.assertEqual(consent, notice["cv_notice"]["acknowledgement"])
+        self.assertIn("cannot remove it after I submit", consent)
+        text = json.dumps(notice)
+        self.assertNotIn("remove it yourself", text)
+        self.assertNotIn("I can remove it", text)
+        self.assertNotIn("They are never retained", text)
+
+    def test_1_7_still_reads_as_students_agreed_to_it(self):
+        from accounts.privacy_notice import get_notice
+
+        notice = get_notice("1.7")
+
+        self.assertIn("I can remove it at any time.",
+                      notice["consent_statements"]["CV_PROCESSING_CONSENT"])
+        self.assertEqual(notice["effective_date"], "2026-12-29")
+
     def test_account_action_links_share_the_configured_timeout(self):
         from django.conf import settings
 

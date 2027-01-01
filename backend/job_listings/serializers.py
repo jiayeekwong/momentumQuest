@@ -704,8 +704,7 @@ class StudentApplicationSerializer(serializers.ModelSerializer):
         ]
 
     def get_has_cv(self, obj):
-        """Whether the CV is still attached, so the page can offer to remove
-        it -- and stop offering once it is gone."""
+        """Whether the CV is still attached, so the page can offer to open it."""
         return bool(obj.cv_path)
 
     def get_company_name(self, obj):

@@ -4,17 +4,17 @@
     "application_disclosure": "By submitting, you agree that the information in this application will be shared with the employer for recruitment purposes.",
     "consent_statements": {
       "APPLICATION_DISCLOSURE_ACKNOWLEDGEMENT": "By submitting, you agree that the information in this application will be shared with the employer for recruitment purposes.",
-      "CV_PROCESSING_CONSENT": "I agree to MomentumQuest reading this CV and sending it to the employer with my application. I can remove it at any time.",
+      "CV_PROCESSING_CONSENT": "I agree to MomentumQuest reading this CV and sending it to the employer with my application. I cannot remove it after I submit, and it is deleted six months after I apply.",
       "DOCUMENT_VERIFICATION_CONSENT": "I agree to MomentumQuest processing documents I submit to add self-declared resume or certificate skills, or recognise transcript skills.",
       "PRIVACY_NOTICE_ACKNOWLEDGEMENT": "I have read and understood the MomentumQuest Privacy Notice."
     },
     "contact_email": "momentumquest.system@gmail.com",
     "cv_notice": {
-      "acknowledgement": "I agree to MomentumQuest reading this CV and sending it to the employer with my application. I can remove it at any time.",
-      "body": "Your CV is read so that MomentumQuest can suggest the skills, education and experience to include in your application. You can edit or remove anything that was read from it before you submit.\n\nThe file itself is kept and sent to the employer with your application, because reading a CV loses things a person would notice.\n\nOnly the employer you applied to can open it, and only for that application. It is deleted six months after you apply, and you can remove it yourself at any time without withdrawing your application.",
+      "acknowledgement": "I agree to MomentumQuest reading this CV and sending it to the employer with my application. I cannot remove it after I submit, and it is deleted six months after I apply.",
+      "body": "Your CV is read so that MomentumQuest can suggest the skills, education and experience to include in your application. You can edit or remove anything that was read from it before you submit.\n\nThe file itself is kept and sent to the employer with your application, because reading a CV loses things a person would notice.\n\nOnly the employer you applied to can open it, and only for that application. You cannot remove or replace it after you submit, so check it first. It is deleted six months after you apply.",
       "heading": "How we use your CV"
     },
-    "effective_date": "2026-12-29",
+    "effective_date": "2027-01-01",
     "resume_notice": {
       "accuracy_declaration": "I confirm that the skills I selected are accurate to the best of my knowledge. I understand that this information is self-declared and may be used for skill-gap analysis, learning recommendations and job recommendations. I can correct this information later.",
       "accuracy_declaration_version": "1.1",
@@ -194,11 +194,11 @@
             "type": "paragraph"
           },
           {
-            "text": "It is deleted six months after you apply. You can also remove it yourself at any time from your applications page, which does not withdraw the application.",
+            "text": "You cannot remove or replace it after you submit, so that the employer can rely on what they were sent. It is deleted six months after you apply. To ask for it to be deleted sooner, contact the MomentumQuest administrator.",
             "type": "paragraph"
           },
           {
-            "text": "Applications submitted before this version keep no CV. The files were deleted under the previous notice, which promised they would be, and none was retained.",
+            "text": "Applications submitted before version 1.3 keep no CV. The files were deleted under the notice of that time, which promised they would be, and none was retained.",
             "type": "paragraph"
           },
           {
@@ -270,11 +270,11 @@
       {
         "blocks": [
           {
-            "text": "CV files are deleted immediately after they are read. They are never retained.",
+            "text": "A CV sent with a job application is kept for six months after you apply and then deleted. A CV that is read but never submitted is deleted.",
             "type": "paragraph"
           },
           {
-            "text": "Transcripts are deleted immediately after they are read, in the same way as CV files. Only the subjects, grades and skills read from them are kept.",
+            "text": "Transcripts are deleted immediately after they are read. Only the subjects, grades and skills read from them are kept.",
             "type": "paragraph"
           },
           {
@@ -368,6 +368,6 @@
       "body": "This certificate is stored privately and can be opened only by you. MomentumQuest does not ask an administrator or the issuing organisation to verify it.\n\nThe skills you choose are self-declared. They are added to your skill profile and used for skill gaps and job recommendations immediately. MomentumQuest does not extract or store any identification number shown in the certificate.",
       "heading": "Self-declared certificate skills"
     },
-    "version": "1.7"
+    "version": "1.8"
   }
 }
