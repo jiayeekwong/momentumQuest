@@ -75,6 +75,7 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        self._check_reopening_date(attrs)
         if 'required_skills' not in attrs:
             return attrs
 
@@ -111,6 +112,22 @@ class JobListingWriteSerializer(serializers.ModelSerializer):
         if errors:
             raise serializers.ValidationError({'required_skills': errors})
         return attrs
+
+    def _check_reopening_date(self, attrs):
+        """A closed listing needs a closing date that has not passed to reopen.
+
+        Students are never shown a listing past its closing date, so reopening
+        one unchanged would read ACTIVE to the company and reach nobody.
+        """
+        active = JobListing.Status.ACTIVE
+        if (self.instance is None or attrs.get('status') != active
+                or self.instance.status == active):
+            return
+        closing_date = attrs.get('closing_date', self.instance.closing_date)
+        if closing_date and closing_date < timezone.localdate():
+            raise serializers.ValidationError({'closing_date': [
+                'This closing date has passed. Choose today or a later date '
+                'to reopen the listing.']})
 
     def _sync_skills(self, job, skill_specs):
         # Requirements are rebuilt from scratch on every edit, so a

@@ -508,6 +508,86 @@ class RequiredSkillWriteTests(TestCase):
             relation.requirement_status,
             JobSkill.RequirementStatus.PREFERRED)
 
+
+class ReopenExpiredListingTests(TestCase):
+    """An expired listing needs a new closing date before it is active again."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.company_user = User.objects.create_user(
+            email='reopen@business.test', password='Strong1!',
+            role=User.Role.COMPANY)
+        cls.company = Company.objects.create(
+            user=cls.company_user, company_name='Reopen Ltd')
+
+    def setUp(self):
+        self.client = APIClient()
+        self.client.force_authenticate(self.company_user)
+        self.today = timezone.localdate()
+
+    def _closed(self, closing_date):
+        return JobListing.objects.create(
+            company=self.company, job_title='Data Scientist',
+            closing_date=closing_date, status=JobListing.Status.CLOSED)
+
+    def _patch(self, job, **payload):
+        response = self.client.patch(
+            f'/api/job-listings/jobs/{job.pk}/', payload, format='json')
+        job.refresh_from_db()
+        return response
+
+    def _students_see(self, job):
+        rows = APIClient().get('/api/job-listings/public/').json()
+        rows = rows['results'] if isinstance(rows, dict) else rows
+        return job.pk in [row['id'] for row in rows]
+
+    def test_an_expired_listing_cannot_reopen_on_its_old_date(self):
+        job = self._closed(self.today - timedelta(days=1))
+
+        response = self._patch(job, status='ACTIVE')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('closing_date', response.json())
+        self.assertEqual(job.status, JobListing.Status.CLOSED)
+
+    def test_another_past_date_is_refused_and_not_saved(self):
+        old = self.today - timedelta(days=30)
+        job = self._closed(old)
+
+        response = self._patch(
+            job, status='ACTIVE',
+            closing_date=str(self.today - timedelta(days=1)))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(job.closing_date, old)
+
+    def test_a_new_date_reopens_it_and_students_see_it(self):
+        job = self._closed(self.today - timedelta(days=1))
+        self.assertFalse(self._students_see(job))
+
+        response = self._patch(
+            job, status='ACTIVE', closing_date=str(self.today))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(job.status, JobListing.Status.ACTIVE)
+        self.assertTrue(self._students_see(job))
+
+    def test_a_listing_that_has_not_expired_reopens_directly(self):
+        for closing_date in (self.today, self.today + timedelta(days=5), None):
+            with self.subTest(closing_date=closing_date):
+                job = self._closed(closing_date)
+                self.assertEqual(
+                    self._patch(job, status='ACTIVE').status_code, 200)
+                self.assertEqual(job.status, JobListing.Status.ACTIVE)
+
+    def test_an_expired_listing_can_still_be_closed_or_edited(self):
+        job = self._closed(self.today - timedelta(days=1))
+        self.assertEqual(
+            self._patch(job, job_title='Analyst').status_code, 200)
+        JobListing.objects.filter(pk=job.pk).update(status='ACTIVE')
+        self.assertEqual(self._patch(job, status='CLOSED').status_code, 200)
+
+
 class CompanyVisibilityTests(TestCase):
     """What an employer learns about an applicant, and what stays private.
 

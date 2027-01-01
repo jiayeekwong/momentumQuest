@@ -44,6 +44,10 @@ const statusVariants: Record<string, 'success' | 'neutral' | 'warning'> = {
 const workModes = ['On-site', 'Hybrid', 'Remote'];
 const experienceLevels = ['Entry Level', 'Mid Level', 'Senior Level', 'Internship'];
 
+// Today in Malaysia as YYYY-MM-DD, the day the server compares closing dates with.
+const todayInMalaysia = () =>
+  new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+
 export default function ManageListingsPage() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,6 +62,8 @@ export default function ManageListingsPage() {
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState('');
   const [editId, setEditId] = useState<number | null>(null);
+  // True when the panel was opened to give an expired listing a new closing date.
+  const [reopening, setReopening] = useState(false);
 
   // Edit form fields
   const [eTitle, setETitle] = useState('');
@@ -86,8 +92,9 @@ export default function ManageListingsPage() {
       .catch(() => {});
   }, []);
 
-  const openEdit = async (id: number) => {
+  const openEdit = async (id: number, toReopen = false) => {
     setEditId(id);
+    setReopening(toReopen);
     setEditOpen(true);
     setEditError('');
     setEditLoading(true);
@@ -120,6 +127,7 @@ export default function ManageListingsPage() {
   const closeEdit = () => {
     setEditOpen(false);
     setEditId(null);
+    setReopening(false);
     setESkillInput('');
     setEditError('');
   };
@@ -134,6 +142,10 @@ export default function ManageListingsPage() {
 
   const saveEdit = async () => {
     if (!editId) return;
+    if (reopening && (!eClosing || eClosing < todayInMalaysia())) {
+      setEditError('Choose a closing date that is today or later to reopen this listing.');
+      return;
+    }
     setEditSaving(true);
     setEditError('');
 
@@ -148,6 +160,7 @@ export default function ManageListingsPage() {
     if (eCategoryId) payload.category = Number(eCategoryId);
     if (eSalaryMin)  payload.salary_min = Number(eSalaryMin);
     if (eSalaryMax)  payload.salary_max = Number(eSalaryMax);
+    if (reopening)   payload.status = 'ACTIVE';
 
     try {
       const res = await apiFetch(`/api/job-listings/jobs/${editId}/`, {
@@ -158,7 +171,10 @@ export default function ManageListingsPage() {
       if (res.ok) {
         setListings(prev => prev.map(l =>
           l.id === editId
-            ? { ...l, job_title: eTitle, work_mode: eWorkMode, experience_level: eExperience, closing_date: eClosing || null }
+            ? {
+                ...l, job_title: eTitle, work_mode: eWorkMode, experience_level: eExperience,
+                closing_date: eClosing || null, status: reopening ? 'ACTIVE' : l.status,
+              }
             : l
         ));
         closeEdit();
@@ -175,6 +191,12 @@ export default function ManageListingsPage() {
 
   const toggleStatus = async (listing: Listing) => {
     const newStatus = listing.status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE';
+    // Students never see a listing past its closing date, so an expired one
+    // needs a new date before it can be active again.
+    if (newStatus === 'ACTIVE' && listing.closing_date && listing.closing_date < todayInMalaysia()) {
+      openEdit(listing.id, true);
+      return;
+    }
     const res = await apiFetch(`/api/job-listings/jobs/${listing.id}/`, {
       method: 'PATCH',
       body: JSON.stringify({ status: newStatus }),
@@ -291,8 +313,10 @@ export default function ManageListingsPage() {
             {/* Header */}
             <div className="flex items-center justify-between px-8 py-5 border-b border-neutral-100">
               <div>
-                <h2 className="text-lg font-bold text-neutral-900">Edit Job Listing</h2>
-                <p className="text-xs text-neutral-400 mt-0.5">Changes are saved immediately</p>
+                <h2 className="text-lg font-bold text-neutral-900">{reopening ? 'Reopen Job Listing' : 'Edit Job Listing'}</h2>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  {reopening ? 'Students will see this job again after you save' : 'Changes are saved immediately'}
+                </p>
               </div>
               <button onClick={closeEdit} className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-neutral-100 transition-colors">
                 <X size={18} />
@@ -310,6 +334,12 @@ export default function ManageListingsPage() {
                   {editError && (
                     <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-medium">
                       {editError}
+                    </div>
+                  )}
+
+                  {reopening && !editError && (
+                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800 font-medium">
+                      The closing date for this job has passed. Choose a new closing date to reopen it.
                     </div>
                   )}
 
@@ -357,7 +387,9 @@ export default function ManageListingsPage() {
                     <div className="relative">
                       <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                       <input type="date" value={eClosing} onChange={e => setEClosing(e.target.value)}
-                        className="w-full h-10 pl-9 pr-3 bg-white border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
+                        aria-label="Closing Date" autoFocus={reopening} min={reopening ? todayInMalaysia() : undefined}
+                        className={cn('w-full h-10 pl-9 pr-3 bg-white border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20',
+                          reopening && eClosing < todayInMalaysia() ? 'border-amber-500' : 'border-neutral-300')} />
                     </div>
                   </div>
 
@@ -402,7 +434,7 @@ export default function ManageListingsPage() {
               <Button variant="outline" fullWidth onClick={closeEdit}>Cancel</Button>
               <Button fullWidth onClick={saveEdit} disabled={editSaving || editLoading}>
                 <Save size={15} className="mr-2" />
-                {editSaving ? 'Saving...' : 'Save Changes'}
+                {editSaving ? 'Saving...' : reopening ? 'Save and Reopen' : 'Save Changes'}
               </Button>
             </div>
           </div>
