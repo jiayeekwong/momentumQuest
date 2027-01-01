@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Search, CheckCircle2, XCircle, Clock, ChevronDown, Star, BadgeCheck, FileText, Mail } from 'lucide-react';
 import { DashboardLayout } from '@/src/components/Layout';
 import { Card, Badge, Button } from '@/src/components/ui';
+import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { cn } from '@/src/lib/utils';
 import { apiFetch } from '@/src/lib/apiFetch';
 
@@ -80,6 +81,7 @@ export default function ReviewApplicationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [actionError, setActionError] = useState('');
+  const [rejecting, setRejecting] = useState<Application | null>(null);
 
   /** Open an applicant's CV in a new tab.
    *
@@ -110,9 +112,6 @@ export default function ReviewApplicationsPage() {
   const updateStatus = async (id: number, status: AppStatus) => {
     const application = applications.find(a => a.id === id);
     if (!application || application.status === status) return;
-    if (status === 'REJECTED' && !window.confirm(
-      `Reject ${application.student_name}'s application? The student will be notified in MomentumQuest.`
-    )) return;
 
     setActionError('');
     setActionLoading(id);
@@ -343,7 +342,7 @@ export default function ReviewApplicationsPage() {
                         {!['ACCEPTED', 'REJECTED'].includes(app.status) && <Button size="sm" variant="outline"
                           className="h-9 text-xs text-danger border-danger/30 hover:bg-danger/5 flex items-center gap-1.5"
                           disabled={actionLoading === app.id}
-                          onClick={() => updateStatus(app.id, 'REJECTED')}>
+                          onClick={() => setRejecting(app)}>
                           <XCircle size={14} /> Reject
                         </Button>}
                       </div>
@@ -365,6 +364,22 @@ export default function ReviewApplicationsPage() {
           </div>
         )}
       </div>
+
+      {rejecting && (
+        <ConfirmDialog
+          title="Reject this application?"
+          confirmLabel="Reject Application"
+          onCancel={() => setRejecting(null)}
+          onConfirm={() => {
+            setRejecting(null);
+            updateStatus(rejecting.id, 'REJECTED');
+          }}
+        >
+          <strong className="text-neutral-900">{rejecting.student_name}</strong> applied for{' '}
+          <strong className="text-neutral-900">{rejecting.job_title}</strong> and will be notified in
+          MomentumQuest. This cannot be undone.
+        </ConfirmDialog>
+      )}
     </DashboardLayout>
   );
 }
