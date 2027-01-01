@@ -8,6 +8,7 @@ import {
 import { motion } from 'motion/react';
 import { DashboardLayout } from '@/src/components/Layout';
 import { Card, Badge, Button } from '@/src/components/ui';
+import { useAuth } from '@/src/context/AuthContext';
 import { cn } from '@/src/lib/utils';
 import { apiFetch } from '@/src/lib/apiFetch';
 import { cachedJson } from '@/src/lib/cachedJson';
@@ -202,6 +203,7 @@ const METHOD_LABELS: Record<string, string> = {
 };
 
 export default function SkillGapPage() {
+  const { setTargetRoles } = useAuth();
   const [gap, setGap] = useState<SkillGap | null>(null);
   const [areas, setAreas] = useState<ScopeArea[]>([]);
   const [coverage, setCoverage] = useState<ScopeResponse['coverage'] | null>(null);
@@ -390,6 +392,9 @@ export default function SkillGapPage() {
         body: JSON.stringify({ target_roles: [selectedRole] }),
       });
       if (res.ok) {
+        // Profile and Dashboard read the target from the signed-in user.
+        const data = await res.json().catch(() => null);
+        setTargetRoles(data?.target_roles ?? [{ market_role: selectedRole }]);
         setSavedRole(selectedRole);
         setTargetMessage(`${selectedRole} is now your career target.`);
       } else {

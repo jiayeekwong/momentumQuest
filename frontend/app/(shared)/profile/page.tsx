@@ -28,7 +28,7 @@ interface VerifiedCertificate {
 }
 
 export default function ProfilePage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, setTargetRoles } = useAuth();
   const { departments } = useDepartments();
   const isCompany = user?.role === 'company';
   // Named positively rather than as "not a company". Everything below that a
@@ -70,6 +70,20 @@ export default function ProfilePage() {
     if (!isStudent) return;
     loadSkills();
   }, [isStudent, loadSkills]);
+
+  // The signed-in user was saved at login, so a target chosen since then, or on
+  // another device, is asked for here. If it fails, the saved one still shows.
+  useEffect(() => {
+    if (!isStudent) return;
+    let cancelled = false;
+    apiFetch('/api/auth/profile/')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!cancelled && Array.isArray(data?.target_roles)) setTargetRoles(data.target_roles);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [isStudent, setTargetRoles]);
 
   // Profile completion measured from real signals, not a fixed number.
   const completionItems = [

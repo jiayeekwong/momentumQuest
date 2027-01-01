@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, UserRole, TargetRole } from '@/src/types';
 import { API_BASE } from '@/src/lib/apiFetch';
 
@@ -25,6 +25,8 @@ interface AuthContextType {
   logout: () => void;
   signup: (name: string, email: string, role: UserRole) => void;
   updateUser: (user: User) => void;
+  /** Record the career target the server holds, for every page that shows it. */
+  setTargetRoles: (targetRoles: TargetRole[]) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -171,8 +173,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('mq_user', JSON.stringify(updatedUser));
   };
 
+  // Stable, and reads the user it changes rather than one captured earlier, so
+  // a page can call it when a request finishes without undoing another edit.
+  const setTargetRoles = useCallback((targetRoles: TargetRole[]) => {
+    setUser(current => (current ? { ...current, targetRoles } : current));
+    const saved = localStorage.getItem('mq_user');
+    if (!saved) return;
+    try {
+      localStorage.setItem('mq_user', JSON.stringify({ ...JSON.parse(saved), targetRoles }));
+    } catch {
+      // Unreadable storage is replaced at the next login.
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, isAuthenticated: !!user, login, loginFromBackend, logout, signup, updateUser }}>
+    <AuthContext.Provider value={{ user, isLoading, isAuthenticated: !!user, login, loginFromBackend, logout, signup, updateUser, setTargetRoles }}>
       {children}
     </AuthContext.Provider>
   );
