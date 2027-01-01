@@ -1,11 +1,20 @@
 import logging
 
+from django.db import transaction
 from django.utils import timezone
 
 from scrape_jobs.models import Skill
 from .models import LearningResource, ResourceScrapeLog
 
 logger = logging.getLogger(__name__)
+
+#: Rows per statement when a mapping is written.
+MAPPING_BATCH = 1000
+
+
+def _batches(items, size=MAPPING_BATCH):
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
 
 
 def save_learning_resource(resource_data):
@@ -169,61 +178,94 @@ def map_catalogue_to_skills(platform_name="Coursera", categories=None):
     # A course and an advert are both prose about skills, so they get the same
     # reader -- which also means alias handling, contextual-alias gating and
     # the C#/C++/.NET fixes apply here for free.
-    from scrape_jobs.skill_extractor import extract_skills_from_text
+    from scrape_jobs.skill_extractor import (build_skill_terms,
+                                             extract_skills_from_text)
 
+    # Everything is read once, here, and compared in memory. Left to itself the
+    # extractor re-reads the whole skill and alias tables for every text it is
+    # given: an estimated half a megabyte per course, which over the whole
+    # catalogue is gigabytes of transfer from a hosted database.
+    terms = build_skill_terms()
     rows = CourseCatalogue.objects.filter(platform=platform_name, is_active=True)
+    courses = list(rows.only("url", "title", "platform", "type", "card_text"))
     # Reviewed refusals, read once. A person looked at one of these pairings
     # and said no; mapping is re-run offline whenever the extractor changes,
     # and without this every one of those decisions would be silently undone.
-    rejected = {
-        (skill_id, url)
-        for skill_id, url in RejectedResourceMapping.objects
-        .values_list("skill_id", "url")
+    rejected = set(RejectedResourceMapping.objects
+                   .values_list("skill_id", "url"))
+    # Found by the course's URL rather than by platform: (skill, url) is what
+    # is unique, so a row another platform label owns must be updated, not
+    # collided with.
+    existing = {
+        (row.skill_id, row.url): row
+        for row in (LearningResource.objects
+                    .filter(url__in=rows.order_by().values("url"))
+                    .order_by())
     }
 
-    created = updated = unmapped = removed = refusals = 0
-    for course in rows:
+    to_create, to_change, unchanged_ids, stale_ids = [], [], [], []
+    unmapped = refusals = 0
+    matched_by_url = {}
+    now = timezone.now()
+    for course in courses:
         # Title and card text only -- never the phrase that found the course.
         # A search for "Root Cause Analysis" surfacing a Six Sigma course is
         # evidence about the search, not about the course, and filing it under
         # RCA on that basis is the mistake this whole pass exists to avoid.
         haystack = f"{course.title} {course.card_text}"
-        matched_ids = {skill.id for skill in extract_skills_from_text(haystack)}
+        matched_ids = {skill.id
+                       for skill in extract_skills_from_text(haystack, terms)}
         # A refusal removes the pairing entirely, so the stale-row sweep below
         # also deletes any row an earlier pass created for it.
         refused = {skill_id for skill_id in matched_ids
                    if (skill_id, course.url) in rejected}
         refusals += len(refused)
         matched_ids -= refused
+        matched_by_url[course.url] = (course.platform, matched_ids)
 
-        for skill_id in matched_ids:
-            _, was_created = LearningResource.objects.update_or_create(
-                skill_id=skill_id,
-                url=course.url,
-                defaults={
-                    "title":     course.title,
-                    "platform":  course.platform,
-                    "type":      course.type,
-                    "is_active": True,
-                },
-            )
-            if was_created:
-                created += 1
+        wanted = {"title": course.title, "platform": course.platform,
+                  "type": course.type, "is_active": True}
+        for skill_id in sorted(matched_ids):
+            row = existing.get((skill_id, course.url))
+            if row is None:
+                to_create.append(LearningResource(
+                    skill_id=skill_id, url=course.url, **wanted))
+            elif all(getattr(row, name) == value
+                     for name, value in wanted.items()):
+                unchanged_ids.append(row.id)
             else:
-                updated += 1
-        # Synchronise, do not merely add. An extractor fix that could only ever
-        # create rows would never undo a false positive: the 19 "Pivot Tables
-        # And Charts" mappings would outlive the guard that stopped producing
-        # them. Scoped to this course's own rows, so a resource from a platform
-        # that does not go through the catalogue is untouched.
-        stale = (LearningResource.objects
-                 .filter(url=course.url, platform=course.platform)
-                 .exclude(skill_id__in=matched_ids))
-        removed += stale.count()
-        stale.delete()
-
+                for name, value in wanted.items():
+                    setattr(row, name, value)
+                row.scraped_at = now
+                to_change.append(row)
         if not matched_ids:
             unmapped += 1
+
+    # Synchronise, do not merely add. An extractor fix that could only ever
+    # create rows would never undo a false positive: the 19 "Pivot Tables And
+    # Charts" mappings would outlive the guard that stopped producing them.
+    # Scoped to each course's own rows, so a resource from a platform that does
+    # not go through the catalogue is untouched.
+    for (skill_id, url), row in existing.items():
+        platform, matched_ids = matched_by_url.get(url, (None, ()))
+        if row.platform == platform and skill_id not in matched_ids:
+            stale_ids.append(row.id)
+
+    # All or nothing: a connection lost half way leaves the previous mapping.
+    with transaction.atomic():
+        for batch in _batches(stale_ids):
+            LearningResource.objects.filter(id__in=batch).delete()
+        LearningResource.objects.bulk_create(to_create, batch_size=MAPPING_BATCH)
+        LearningResource.objects.bulk_update(
+            to_change, ["title", "platform", "type", "is_active", "scraped_at"],
+            batch_size=MAPPING_BATCH)
+        # Still confirmed by this pass, and the admin list says when.
+        for batch in _batches(unchanged_ids):
+            LearningResource.objects.filter(id__in=batch).update(scraped_at=now)
+
+    created = len(to_create)
+    updated = len(to_change) + len(unchanged_ids)
+    removed = len(stale_ids)
 
     logger.info(
         "%s: mapped %d new and %d existing resource(s), removed %d that no "

@@ -4547,3 +4547,109 @@ class CompanyJobsAreSearchedTooTests(APITestCase):
 
     def test_no_search_returns_them_all(self):
         self.assertEqual(len(self._search("")), 2)
+
+
+class OrdinaryWordSkillNameTests(TestCase):
+    """A skill named after an ordinary word is not found in every sentence.
+
+    The rejected texts are real: each is what a course card or an advert said
+    when it was filed under the skill on 1 January 2027.
+    """
+
+    REJECTED = {
+        "CAN": "With .NET you can use popular microservice technologies",
+        "EXPLAIN": "Able to explain SQL performance to software engineers",
+        "TEXT": "Advanced Shell Scripting: Automation & Text Processing",
+        "FIX": "Write clean, tested code and fix issues",
+        "HTTPS": "Practice on Microsoft Learn at https://aka.ms/AZ400",
+        "AD": "Life, AD&D and disability cover; conduct ad hoc analysis",
+        "Teams": "Scalable Agile for Teams & Leaders; cross-functional teams",
+        "Less": "Python, SQL. Beginner \u00b7 Course \u00b7 Less Than 2 Hours",
+        "Kong": "The Hong Kong University of Science and Technology: API design",
+        "Elastic": "Skills: Amazon Elastic Compute Cloud, Amazon S3",
+        "Boost": "Boost Productivity with Gemini in BigQuery",
+        "Unity": "Data engineering with Azure Databricks and Unity Catalog",
+        "Canvas": "Build a canvas app in Power Apps, then publish Canvas Apps",
+        "Kernel": "LangChain, CrewAI and Semantic Kernel",
+        "Provider": "Search for a training provider to learn cloud development",
+        "Buffalo": "Go programming, University at Buffalo",
+        "hypothesis": "Python, Statistical Hypothesis Testing, R",
+        "Basis": "SAP support on a daily basis",
+        "Assembly": "Plastic Industries & Assembly Sdn. Bhd.",
+        "Substance": "Neurology, Substance Abuse, Patient-centred Care",
+        "SAS": "Apply stored access policies for SAS lifecycle management",
+    }
+    ACCEPTED = {
+        "CAN": "Communication protocols including CAN, LIN and Ethernet",
+        "EXPLAIN": "Tune SQL performance using EXPLAIN and pg_stat",
+        "TEXT": "Excel functions: SUMIFS, FILTER, TEXT",
+        "FIX": "Experience with the FIX protocol",
+        "HTTPS": "Knowledge of HTTP/HTTPS protocols",
+        "AD": "Core IAM services including AD, Entra ID and SSO",
+        "Teams": "Exchange Online, SharePoint Online, Teams, OneDrive",
+        "Less": "HTML5, CSS/LESS, JavaScript",
+        "Kong": "API gateways such as Kong or Apigee",
+        "Elastic": "Elastic Stack Monitoring: Kibana and Beats",
+        "Boost": "C++, Boost, STL",
+        "Unity": "Game engines (Unreal Engine, Unity, etc.)",
+        "Canvas": "SVG, Canvas and WebGL",
+        "Kernel": "Linux kernel middleware and device drivers",
+        "Provider": "Flutter state management tools such as Provider, Bloc",
+        "Buffalo": "Golang web frameworks: Gin, Buffalo",
+        "hypothesis": "Python testing with pytest and Hypothesis",
+        "Basis": "SAP Basis Consultant",
+        "Assembly": "C/C++, Assembly Language, firmware",
+        "Substance": "Photoshop, Substance Painter, ZBrush",
+        "SAS": "Proficient in Python, SQL and/or SAS",
+    }
+
+    @classmethod
+    def setUpTestData(cls):
+        for name in cls.REJECTED:
+            Skill.objects.get_or_create(skill_name=name)
+        for alias, name in (("cost estimation", "Infracost"),
+                            ("navigator", "URLNavigator"),
+                            ("plots", "Plots.jl"),
+                            ("primer", "Primer CSS"),
+                            ("blueprint", "BlueprintJS")):
+            skill, _ = Skill.objects.get_or_create(skill_name=name)
+            SkillAlias.objects.get_or_create(
+                alias_name=alias, defaults={"skill": skill})
+
+    def setUp(self):
+        from .skill_extractor import build_skill_terms
+        self.terms = build_skill_terms()
+
+    def _names(self, text):
+        from .skill_extractor import extract_skills_from_text
+        return {skill.skill_name
+                for skill in extract_skills_from_text(text, self.terms)}
+
+    def test_the_ordinary_word_is_not_the_skill(self):
+        for name, text in self.REJECTED.items():
+            with self.subTest(skill=name):
+                self.assertNotIn(name, self._names(text))
+
+    def test_the_skill_itself_is_still_found(self):
+        for name, text in self.ACCEPTED.items():
+            with self.subTest(skill=name):
+                self.assertIn(name, self._names(text))
+
+    def test_a_correct_mention_is_found_after_an_ordinary_one(self):
+        self.assertIn("CAN", self._names(
+            "You can work on vehicle networks over CAN and LIN"))
+
+    def test_an_alias_that_is_a_plain_word_needs_its_own_domain(self):
+        for name, text in (
+            ("Infracost", "Budgeting, Cost Estimation, Cash Flow"),
+            ("URLNavigator", "Available on AI Skills Navigator"),
+            ("Plots.jl", "Scatter Plots, Box Plots, Histogram"),
+            ("Primer CSS", "Amazon Neptune Service Primer"),
+            ("BlueprintJS", "AutoCAD, Blueprint Reading, Drafting"),
+        ):
+            with self.subTest(skill=name):
+                self.assertNotIn(name, self._names(text))
+        # The skill's own name is never in question.
+        self.assertIn("Infracost", self._names("Terraform with Infracost"))
+        self.assertIn("BlueprintJS", self._names(
+            "React and Blueprint component library"))

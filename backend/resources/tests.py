@@ -3791,3 +3791,82 @@ class TheAdminsCourseMappingReachesTheTranscriptTests(TestCase):
         Course.objects.create(title="Untitled", skill=self.js)
 
         self.assertEqual(resolve_skills(self._subjects("WIF2003")), [])
+
+
+class MappingReadsTheDatabaseOnceTests(TestCase):
+    """Mapping the catalogue must not cost a vocabulary read per course.
+
+    It did: the skill and alias tables were downloaded again for every course,
+    an estimated several gigabytes over ten thousand courses.
+    """
+
+    def setUp(self):
+        self.python, _ = Skill.objects.get_or_create(skill_name="Python")
+        self.docker, _ = Skill.objects.get_or_create(skill_name="Docker")
+
+    def _course(self, number, title="Python Basics", platform="Coursera"):
+        return CourseCatalogue.objects.create(
+            url=f"https://www.coursera.org/learn/course-{number}",
+            title=title, platform=platform, type="Course", card_text="")
+
+    def _map(self):
+        from .services import map_catalogue_to_skills
+        return map_catalogue_to_skills(platform_name="Coursera")
+
+    def _queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as captured:
+            self._map()
+        return [query["sql"] for query in captured.captured_queries]
+
+    def test_query_count_does_not_grow_with_the_catalogue(self):
+        self._course(1)
+        self._map()
+        few = self._queries()
+        for number in range(2, 30):
+            self._course(number)
+        self._map()
+        many = self._queries()
+
+        self.assertEqual(len(many), len(few))
+        vocabulary = [sql for sql in many if 'FROM "scrape_jobs_skill"' in sql]
+        self.assertEqual(len(vocabulary), 1)
+
+    def test_counts_cover_new_existing_and_unmatched_courses(self):
+        self._course(1)
+        self.assertEqual(self._map(), (1, 0, 0))
+        self._course(2, "Python and Docker")
+        self._course(3, "Watercolour Painting")
+        self.assertEqual(self._map(), (2, 1, 1))
+
+    def test_a_changed_course_updates_its_link_in_place(self):
+        course = self._course(1)
+        self._map()
+        link = LearningResource.objects.get(url=course.url)
+        LearningResource.objects.filter(pk=link.pk).update(is_active=False)
+        course.title = "Python Basics, Second Edition"
+        course.save()
+
+        self.assertEqual(self._map(), (0, 1, 0))
+        updated = LearningResource.objects.get(url=course.url)
+        self.assertEqual(updated.pk, link.pk)
+        self.assertEqual(updated.title, "Python Basics, Second Edition")
+        self.assertTrue(updated.is_active)
+        self.assertGreater(updated.scraped_at, link.scraped_at)
+
+    def test_a_link_that_no_longer_matches_goes_and_others_stay(self):
+        course = self._course(1)
+        LearningResource.objects.create(
+            skill=self.docker, url=course.url, title="x", platform="Coursera",
+            type="Course")
+        elsewhere = LearningResource.objects.create(
+            skill=self.docker, url="https://www.freecodecamp.org/learn/docker",
+            title="Docker", platform="freeCodeCamp", type="Course")
+        self._map()
+
+        self.assertEqual(
+            set(LearningResource.objects.filter(url=course.url)
+                .values_list("skill__skill_name", flat=True)), {"Python"})
+        self.assertTrue(
+            LearningResource.objects.filter(pk=elsewhere.pk).exists())

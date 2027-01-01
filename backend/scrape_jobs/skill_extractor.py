@@ -210,6 +210,154 @@ TERM_GUARDS.update({
     for product in AI_ASSISTANT_PRODUCTS
 })
 
+#: Skills named after an ordinary word, where the surroundings settle it.
+#:
+#: Found on 1 January 2027, when two thousand newly added skills were first
+#: mapped over ten thousand course descriptions. Each rejected reading below
+#: was observed on a real course; each ``require`` is the skill's own domain.
+TERM_GUARDS.update({
+    # "Statistical Hypothesis Testing" is not the Python testing library.
+    "hypothesis": {
+        "require": r"\b(?:python|pytest|unittest|property[- ]based|"
+                   r"unit\s+test\w*)\b",
+        "reject": r"\bhypothesis\s+(?:test\w*|generation|driven)|"
+                  r"\bstatistical\s+hypothesis|\bnull\s+hypothesis",
+    },
+    # Aliases that are plain words: Infracost, Plots.jl, Primer CSS,
+    # BlueprintJS and URLNavigator. Their full names are never gated.
+    "cost estimation": {
+        "require": r"\b(?:infracost|terraform|infrastructure\s+as\s+code|iac|"
+                   r"finops|cloud\s+cost\w*)\b",
+        "reject": r"\b(?:construction|quantity\s+survey\w*)\b",
+    },
+    "plots": {"require": r"\bjulia\b", "reject": r"\b(?:scatter|box)\s+plots\b"},
+    "primer": {
+        "require": r"\b(?:primer\s+(?:css|react|framework)|github(?:'s)?\s+"
+                   r"design\s+system)\b",
+        "reject": r"\b(?:service|an?|quick|short)\s+primer\b",
+    },
+    "blueprint": {
+        "require": r"\b(?:react(?:\.?js)?|palantir|typescript|ui\s+(?:toolkit|"
+                   r"library|components?))\b",
+        "reject": r"\bblueprint\s+(?:reading|drawing\w*)|\b(?:azure|aws|"
+                  r"architect\w*|unreal)\b",
+    },
+    "navigator": {
+        "require": r"\b(?:urlnavigator|swift|uikit|cocoapods|deep[- ]?link\w*)\b",
+        "reject": r"\bskills\s+navigator\b",
+    },
+    "provider": {
+        "require": r"\b(?:flutter|dart|riverpod|bloc|state\s+management)\b",
+        "reject": r"\b(?:training|service|cloud|healthcare|identity|solution)s?\s+"
+                  r"provider\b",
+    },
+    # The university, not the Go web framework.
+    "buffalo": {"require": r"\b(?:golang|go|web\s+framework)\b",
+                "reject": r"\b(?:university|suny|new\s+york)\b"},
+    "room": {"require": r"\b(?:android|jetpack|kotlin|sqlite)\b",
+             "reject": r"\b(?:meeting|operating|server|class|control)\s*rooms?\b"},
+    "combine": {"require": r"\b(?:swift|swiftui|uikit|ios|rxswift)\b",
+                "reject": r"(?!)"},
+    "basis": {"require": r"\b(?:sap|netweaver|abap|hana)\b",
+              "reject": r"\b(?:on\s+an?|the|\w+ly)\s+basis\b"},
+    "embark": {"require": r"\b(?:ethereum|blockchain|dapps?|solidity)\b",
+               "reject": r"\bembark\s+(?:on|up)\b"},
+    "logo": {"require": r"\b(?:logo\s+(?:programming|language)|turtle\s+graphics)\b",
+             "reject": r"(?!)"},
+    "ring": {"require": r"\bring\s+(?:programming|language|lang)\b",
+             "reject": r"(?!)"},
+    "frames": {"require": r"\bframes\s+(?:library|js)\b", "reject": r"(?!)"},
+    "tiles": {"require": r"\b(?:apache\s+tiles|struts|jsp|spring\s+mvc)\b",
+              "reject": r"(?!)"},
+    "realm": {"require": r"\b(?:mobile|mongodb|database|sqlite|ios|android|"
+                         r"react\s+native)\b",
+              "reject": r"\brealm\s+of\b"},
+    "invoke": {"require": r"\b(?:pyinvoke|fabric\s*,|python\s+task\s+runner)",
+               "reject": r"(?!)"},
+    "rollup": {"require": r"\b(?:webpack|vite|esbuild|parcel|bundl\w+|"
+                          r"javascript|npm)\b",
+               "reject": r"\brollup\s+(?:column|field)s?\b"},
+    "behave": {"require": r"\b(?:bdd|gherkin|cucumber|pytest|"
+                          r"behaviou?r[- ]driven)\b",
+               "reject": r"(?!)"},
+    "viewpoint": {"require": r"\b(?:vista|trimble|construction|erp)\b",
+                  "reject": r"(?!)"},
+    "ignition": {"require": r"\b(?:scada|hmi|plcs?|inductive\s+automation)\b",
+                 "reject": r"(?!)"},
+    "rocket": {"require": r"\b(?:rust|web\s+framework)\b",
+               "reject": r"\brocket\s+(?:science|engine\w*)\b"},
+    "substance": {"require": r"\b(?:substance\s+(?:painter|designer|3d)|swing|"
+                             r"look\s+and\s+feel|textur\w+|zbrush|maya|"
+                             r"photoshop)\b",
+                  "reject": r"\bsubstance\s+(?:abuse|use)\b"},
+    "assembly": {
+        "require": r"\b(?:assembly\s+(?:language|programming|code)|x86|arm|mips|"
+                   r"microcontrollers?|microprocessors?|embedded|firmware|"
+                   r"reverse\s+engineering|c\+\+)(?!\w)",
+        "reject": r"\bassembly\s+(?:drawing|management|lines?|process\w*)|"
+                  r"\b(?:warehouse|manufacturing|pcb|cable)\b",
+    },
+    "maya": {"require": r"\b(?:autodesk|3d|3ds|animat\w+|blender|render\w*|"
+                        r"modell?ing|vfx|zbrush|shaders?|cinematic)\b",
+             "reject": r"\bmaya(?:n)?\s+(?:culture|civili[sz]ation)\b"},
+    "liquid": {"require": r"\b(?:templat\w+|shopify|jekyll|power\s+pages)\b",
+               "reject": r"\b(?:liquid\s+(?:cooling|crystal|handling)|gas)\b"},
+    # A shared access signature on Azure Storage, not the SAS language.
+    "sas": {"require": r"\w",
+            "reject": r"\b(?:stored|shared)\s+access\b|\bsas\s+(?:tokens?|uris?)\b"},
+    # The chat product beside its own family, not "for Teams & Leaders".
+    "teams": {
+        "require": r"\b(?:(?:microsoft|ms|office)\s+teams|365|outlook|"
+                   r"sharepoint|onedrive|slack|zoom|skype|webex|teams\s+"
+                   r"(?:phone|rooms?|meetings?|apps?|chats?|channels?|calls?|"
+                   r"calling|admin\w*|premium))\b",
+        "reject": r"(?!)",
+    },
+})
+
+#: How a term must be *written* to be the skill, checked at the match itself.
+#:
+#: Matching ignores case, which is right for "python" and wrong for a name that
+#: is only a name when capitalised: every one of 218 new "CAN" links came from
+#: the verb. Where capitals are not enough, the rule also says what may stand
+#: next to the word -- Coursera prints "Less Than 2 Hours" on every short
+#: course, and "The Hong Kong University" is not the API gateway.
+#:
+#: Case-sensitive, and able to look at the characters either side.
+TERM_SHAPES = {
+    term: re.compile(shape) for term, shape in {
+        # An SQL keyword, a protocol or an acronym is written in capitals.
+        "can": r"CAN", "explain": r"EXPLAIN", "filter": r"FILTER",
+        "text": r"TEXT", "fix": r"FIX", "space": r"SPaCe", "ad": r"AD(?!\s*&(?:amp;)?\s*D\b)",
+        "arm": r"ARM|Arm",
+        # A URL is not a skill in HTTPS.
+        "https": r"(?i:https)(?!://)",
+        # Product names that are ordinary words in lower case.
+        "teams": r"Teams|TEAMS", "provider": r"Provider",
+        "room": r"Room", "combine": r"Combine", "basis": r"Basis|BASIS",
+        "embark": r"Embark", "tiles": r"Tiles", "realm": r"Realm",
+        "assembly": r"Assembly|ASSEMBLY|assembly(?= (?:language|code))",
+        "canvas": r"Canvas(?! [Aa]pp)|CANVAS",
+        "clarity": r"Clarity(?!,? (?:and|in|on|of)\b)",
+        "kernel": r"(?<!Semantic )[Kk]ernel",
+        "metal": r"(?<!Bare[- ])Metal",
+        "nano": r"(?<!Jetson )(?<!Arduino )[Nn]ano(?! Banana)",
+        "ray": r"(?<!X[- ])Ray(?! [Tt]racing)",
+        "segment": r"Segment(?=\s*(?:[,;/|)]|\.(?:\s|$)|CDP|$))",
+        "sketch": r"Sketch(?! (?:the|an?|your|out)\b)",
+        "bit": r"(?<!:)Bit(?! [Rr]ate)",
+        "catalyst": r"(?<!Azure )Catalyst",
+        "unity": r"Unity(?! Catalog)|UNITY",
+        "kong": r"(?<!Hong )(?<!HONG )(?:Kong|KONG)",
+        "elastic": r"(?<!Amazon )(?<!AWS )Elastic(?! (?:Compute|Load|Kubernetes|"
+                   r"Container|Block|Beanstalk|File|Map|IP|Network|Pool|"
+                   r"Transcoder|Disaster|Job)\w*)",
+        "boost": r"Boost(?=\s*(?:[,;/|)]|\.(?:\s|$|[A-Z])|C\+\+|[Ll]ibrar|$))",
+        "less": r"LESS(?! THAN)|(?:Less|less)(?=\s*(?:[/|)(]|CSS\b|css\b))|"
+                r"(?<=[/,] )Less(?=\s*(?:[,;.&]|and\b|$))|(?<=/)[Ll]ess\b",
+    }.items()
+}
+
 TERM_GUARD_PATTERNS = {
     term: (re.compile(rule["require"], re.IGNORECASE),
            re.compile(rule["reject"], re.IGNORECASE))
@@ -235,18 +383,29 @@ POSITIVE_CONTEXT = re.compile(
 
 def _accepted_in_context(text, match):
     """Whether an ambiguous match is really the skill, given its surroundings."""
+    term = match.group(0).strip().lower()
+
+    # How it is written comes first: no surroundings turn the verb "can" into
+    # the vehicle bus. Matched at this occurrence rather than searched for, so
+    # a correct spelling elsewhere cannot excuse this one.
+    shape = TERM_SHAPES.get(term)
+    if shape is not None and not shape.match(text, match.start()):
+        return False
+
     start = max(0, match.start() - CONTEXT_WINDOW)
     window = text[start:match.end() + CONTEXT_WINDOW]
 
     # A term with its own guard is judged by that guard alone. The generic
     # positive list would pass a cabling advert on the word "engineer", which
     # is the failure these exist to stop.
-    guard = TERM_GUARD_PATTERNS.get(match.group(0).strip().lower())
+    guard = TERM_GUARD_PATTERNS.get(term)
     if guard is not None:
         require, reject = guard
         if reject.search(window):
             return False
         return bool(require.search(window))
+    if shape is not None:
+        return True
 
     # An idiom that explains the match rules it out, wherever it sits.
     if NEGATIVE_PATTERN.search(window):
@@ -381,7 +540,8 @@ def extract_skill_matches(text, terms_by_skill=None):
             # to bypass.
             gated = (method == CONTEXTUAL_ALIAS
                      or (method == DIRECT_CANONICAL and ambiguous_name)
-                     or term.strip().lower() in TERM_GUARD_PATTERNS)
+                     or term.strip().lower() in TERM_GUARD_PATTERNS
+                     or term.strip().lower() in TERM_SHAPES)
 
             for found in pattern.finditer(text):
                 if gated and not _accepted_in_context(text, found):
