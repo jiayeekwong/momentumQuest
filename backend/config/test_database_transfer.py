@@ -343,6 +343,14 @@ class BatchCommandTransferTests(TestCase):
         self.assertEqual(len(stored), 3)
 
 
+class LiveServiceGuardTests(SimpleTestCase):
+
+    def test_the_suite_has_no_live_extraction_services(self):
+        self.assertEqual(settings.GEMINI_API_KEY, "")
+        self.assertFalse(settings.GEMINI_SKILL_EXTRACTION_ENABLED)
+        self.assertFalse(settings.STACKOVERFLOW_SKILL_VERIFICATION_ENABLED)
+
+
 class TestDatabaseGuardTests(SimpleTestCase):
 
     def load_settings(self, **extra):

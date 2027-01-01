@@ -381,6 +381,14 @@ SKILL_EXTRACTION_LEGACY_FALLBACK = os.getenv(
 # avoid admitting one-off or administrative tags.
 STACKOVERFLOW_SKILL_VERIFICATION_ENABLED = os.getenv(
     "STACKOVERFLOW_SKILL_VERIFICATION_ENABLED", "true").lower() == "true"
+
+# Tests never call either service. With a real key in .env, a test that runs an
+# extraction command spent live Gemini quota and waited on its retries. A test
+# of the integration turns it on for itself, with the client replaced.
+if _RUNNING_TESTS:
+    GEMINI_API_KEY = ""
+    GEMINI_SKILL_EXTRACTION_ENABLED = False
+    STACKOVERFLOW_SKILL_VERIFICATION_ENABLED = False
 STACKEXCHANGE_API_KEY = os.getenv("STACKEXCHANGE_API_KEY", "").strip()
 STACKEXCHANGE_SITE = os.getenv("STACKEXCHANGE_SITE", "stackoverflow").strip()
 STACKEXCHANGE_MIN_QUESTION_COUNT = int(os.getenv(
