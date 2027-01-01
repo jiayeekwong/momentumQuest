@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import status
+from rest_framework.exceptions import ErrorDetail, Throttled
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .audit import record_privacy_event
@@ -313,6 +314,17 @@ class RegisterView(generics.CreateAPIView):
 class CustomTokenObtainPairView(TokenObtainPairView):
     throttle_scope = "login"
     serializer_class = CustomTokenObtainPairSerializer
+
+    def throttled(self, request, wait):
+        """The login page shows this text as it is, so it is written for the user."""
+        error = Throttled(wait)
+        # Under a second still reads as 1: "0 seconds" would not be a wait.
+        seconds = max(error.wait or 0, 1)
+        unit = "second" if seconds == 1 else "seconds"
+        error.detail = ErrorDetail(
+            f"Too many login attempts. Please try again in {seconds} {unit}.",
+            code=error.default_code)
+        raise error
 
 
 class ProfileView(APIView):

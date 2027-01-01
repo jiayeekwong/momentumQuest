@@ -1214,6 +1214,32 @@ class AuthThrottleTests(TestCase):
         self.assertEqual(statuses[:3], [401, 401, 401])
         self.assertEqual(statuses[3], 429)
 
+    def test_blocked_login_says_how_long_to_wait(self):
+        from rest_framework.throttling import SimpleRateThrottle
+
+        payload = {"email": "nobody@example.com", "password": "wrong-password"}
+        started = 1_800_000_000.0
+
+        def attempt(after):
+            with mock.patch.object(SimpleRateThrottle, "timer",
+                                   staticmethod(lambda: started + after)):
+                return self.client.post(reverse("login"), payload, format="json")
+
+        for _ in range(3):
+            attempt(0)
+
+        blocked = attempt(15)
+        self.assertEqual(blocked.status_code, 429)
+        self.assertEqual(
+            blocked.data["detail"],
+            "Too many login attempts. Please try again in 45 seconds.")
+        self.assertEqual(blocked["Retry-After"], "45")
+        self.assertEqual(
+            attempt(59).data["detail"],
+            "Too many login attempts. Please try again in 1 second.")
+        # The wait it promised is true: a minute on, the password is checked.
+        self.assertEqual(attempt(60).status_code, 401)
+
     def test_registration_is_throttled(self):
         def register(n):
             return self.client.post(reverse("register"), {
