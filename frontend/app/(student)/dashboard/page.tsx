@@ -127,10 +127,10 @@ function timeAgo(iso: string): string {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-function greetingForHour(hour: number): 'Good morning' | 'Good afternoon' | 'Good night' {
+function greetingForHour(hour: number): 'Good morning' | 'Good afternoon' | 'Good evening' {
   if (hour >= 5 && hour < 12) return 'Good morning';
   if (hour >= 12 && hour < 18) return 'Good afternoon';
-  return 'Good night';
+  return 'Good evening';
 }
 
 function AnnouncementDetailModal({ a, onClose }: { a: Announcement; onClose: () => void }) {
@@ -207,7 +207,7 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const firstName = user?.name?.split(' ')[0] ?? 'there';
   // Start with a hydration-safe value, then use the browser's local time zone.
-  const [greeting, setGreeting] = useState<'Good morning' | 'Good afternoon' | 'Good night'>('Good morning');
+  const [greeting, setGreeting] = useState<'Good morning' | 'Good afternoon' | 'Good evening'>('Good morning');
   const [skillsCount,          setSkillsCount]          = useState<number | null>(null);
   const [applicationsCount,    setApplicationsCount]    = useState<number | null>(null);
   const [announcements,        setAnnouncements]        = useState<Announcement[]>([]);
