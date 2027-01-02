@@ -333,10 +333,6 @@ export default function DashboardPage() {
                 <h3 className="text-lg font-bold text-neutral-900">
                   {marketDemand?.title ?? 'Job Demand Trend'}
                 </h3>
-                <p className="text-xs text-neutral-400 font-medium mt-0.5">
-                  Unique scraped job postings by month. Monthly totals include listings that have since closed;
-                  missing collection periods are left blank.
-                </p>
               </div>
               <Badge
                 variant={marketDemand?.mode === 'TARGET' ? 'primary' : 'neutral'}
@@ -399,30 +395,8 @@ export default function DashboardPage() {
                   {/* connectNulls={false} is what makes an uncollected month
                       a break in the line rather than a straight edge drawn
                       through demand nobody measured. */}
-                  {/* The month still running is drawn, but hollow. A solid
-                      point among solid points would read as a finished month,
-                      and one day of October beside a full September is a
-                      collapse that never happened. */}
                   <Line name="Postings published" type="monotone" dataKey="job_count" connectNulls={false} stroke="#4f46e5" strokeWidth={3} activeDot={{ r: 6 }}
-                    dot={(props: { cx?: number; cy?: number; index?: number; key?: string }) => {
-                      const point = (marketDemand?.series ?? [])[props.index ?? -1];
-                      // A month nobody collected has no value and so no
-                      // position. Recharts skips those itself when the dot is
-                      // a plain object, but calls this for every point in the
-                      // series -- and a circle with no cy is drawn at the top
-                      // of the chart, which put a row of half dots above
-                      // every gap in the line.
-                      if (point?.job_count == null
-                          || !Number.isFinite(props.cx) || !Number.isFinite(props.cy)) {
-                        return <g key={props.key ?? `gap-${props.index}`} />;
-                      }
-                      const running = Boolean(point.partial);
-                      return (
-                        <circle key={props.key ?? `dot-${props.index}`} cx={props.cx} cy={props.cy} r={running ? 5 : 4}
-                          fill={running ? '#ffffff' : '#4f46e5'} stroke="#4f46e5" strokeWidth={running ? 2 : 0}
-                        />
-                      );
-                    }}
+                    dot={{ r: 4, fill: '#4f46e5', strokeWidth: 0 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
